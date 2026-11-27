@@ -60,14 +60,18 @@ input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border
 .org b{font:700 18px Newsreader,serif}.org small{color:var(--mut)}
 .post{display:flex;gap:10px}.vt{display:flex;flex-direction:column;align-items:center}
 details.bot summary{cursor:pointer;font-weight:700}.bot label{display:inline-flex;gap:6px;align-items:center;margin:4px 10px 4px 0;color:var(--tx);font-size:14px}.bot input[type=radio],.bot input[type=checkbox]{width:auto}
+#pop{border:0;border-radius:14px;padding:0;width:min(92vw,420px);background:var(--card);color:var(--tx);overflow:hidden}
+#pop::backdrop{background:#0009}#pop .ph{background:var(--navy);color:#fff;padding:16px;display:flex;gap:12px;align-items:center}
+#pop .ph img{width:48px;height:48px;border-radius:50%;background:#fff;flex:none}#pop .ph h3{font:700 19px/1.15 Newsreader,Georgia,serif;margin:0}#pop .pb{padding:14px 16px 16px}
 </style>
 </head>
 <body>
 <header>
- <div class="brand"><div class="mark"><img src="data:image/png;base64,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" alt="Logo da Escola de Química UFRJ"></div><div><h1>EQ Planner</h1><small>Escola de Química · UFRJ · Engenharia Química</small></div></div>
+ <div class="brand"><div class="mark"><img src="data:image/png;base64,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" alt="Logo da Escola de Química UFRJ"></div><div><h1>EQ Planner</h1><small>Escola de Química · UFRJ · Engenharia Química</small></div><button class="x" id="about" style="margin-left:auto;color:#fff;font-size:20px" aria-label="Sobre o projeto">ⓘ</button></div>
  <nav id="nav"></nav>
 </header>
 <main id="app"></main>
+<dialog id="pop" aria-label="Sobre o projeto"></dialog>
 <dialog id="dlg"><form method="dialog" id="frm"></form></dialog>
 <script>
 const KEY='eq-planner-v1';
@@ -81,7 +85,7 @@ courses:[
 {id:2,n:'Termodinâmica Química I',c:'EQE',p:'',r:'',sl:[{d:2,s:'10:00',e:'12:00'},{d:4,s:'10:00',e:'12:00'}],prev:60,dadas:0,falt:0,av:[]}],
 tasks:[],notes:[],vagas:[],emp:EMP}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.courses)S=seed();
-S.prof=S.prof||[];S.me=S.me||null;S.pf=S.pf||'';S.sel=S.sel||'';S.nick=S.nick||'';S.sort=S.sort||'top';S.open=S.open||0;S.chain=!!S.chain;S.cl=!!S.cl;S.posts=S.posts||[{id:1,t:'Bem-vindos ao fórum da EQ (versão alfa)',x:'Espaço para dúvidas, dicas de estágio e materiais. Nesta versão as postagens ficam salvas só no seu aparelho.',tag:'Geral',u:'claudinei',ts:Date.now(),v:1,my:0,cm:[]}];
+S.prof=S.prof||[];S.ov=S.ov||{};S.popOff=!!S.popOff;S.me=S.me||null;S.pf=S.pf||'';S.sel=S.sel||'';S.nick=S.nick||'';S.sort=S.sort||'top';S.open=S.open||0;S.chain=!!S.chain;S.cl=!!S.cl;S.posts=S.posts||[{id:1,t:'Bem-vindos ao fórum da EQ (versão alfa)',x:'Espaço para dúvidas, dicas de estágio e materiais. Nesta versão as postagens ficam salvas só no seu aparelho.',tag:'Geral',u:'claudinei',ts:Date.now(),v:1,my:0,cm:[]}];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Date.now()+Math.floor(Math.random()*999);
@@ -261,14 +265,115 @@ function vPlano(){
  '<p class="mut">Grade 2010. Pré e co-requisitos foram lidos das setas do fluxograma e podem ter imprecisões: confirme no SIGA antes de se matricular.</p>'}
 const DEP=['Diretoria','DPI','DPO','DEB','DEQ','Intercâmbio','Seção de ensino'];
 const DN={DPI:'Processos Inorgânicos',DPO:'Processos Orgânicos',DEB:'Engenharia Bioquímica',DEQ:'Engenharia Química'};
-function vProf(){const f=S.pf,k=(window._pq||'').toLowerCase();const l=S.prof.filter(p=>(!f||p.d==f)&&(p.n+p.e).toLowerCase().includes(k)).sort((a,b)=>a.n.localeCompare(b.n));
- return '<h2>Professores e contatos</h2><div class="sub" style="margin:0 0 8px">'+['',...DEP].map(d=>'<button class="b '+(f==d?'g':'o')+'" data-pf="'+d+'">'+(d||'Todos')+'</button>').join('')+'</div><input id="pq" placeholder="Buscar por nome ou e-mail" value="'+esc(window._pq||'')+'" style="margin-bottom:10px">'+
- (l.map(p=>'<div class="card row"><span><h3>'+esc(p.n)+'</h3><div class="mut">'+esc(p.d)+(p.r?' · sala '+esc(p.r):'')+'</div></span><span>'+(/^[^\s@]+@[^\s@]+$/.test(p.e)?'<a class="b" href="mailto:'+esc(p.e)+'" aria-label="Enviar e-mail para '+esc(p.n)+'">✉</a>':'')+'<button class="x" data-epf="'+p.id+'" aria-label="Editar">✎</button></span></div>').join('')||'<div class="empty">Nenhum contato'+(f?' em '+esc(f):'')+' ainda. Use “+ Professor” ou “Importar lista”.</div>')+
+const DOC=`Aryane Azevedo Marciniak|DPO|aryane-azevedo-marciniak
+Adelaide Maria S. Antunes|DPO|adelaide-maria-s-antunes
+Adriana dos Anjos Silva|DPO|adriana-dos-anjos-silva
+Ailton Cesar Lemes|DEB|ailton-cesar-lemes
+Alexandre de Castro Leiras Gomes|DPO|alexandre-de-castro-leiras-gomes
+Amaro Gomes Barreto Jr.|DEQ|amaro-gomes-barreto-jr
+Ana Lúcia do Amaral Vendramini|DEB|ana-lucia-do-amaral-vendramini
+Ana Maria Rocco|DPI|ana-maria-rocco
+Ana Mehl|DEQ|ana-mehl
+Andréa Medeiros Salgado|DEB|andrea-medeiros-salgado
+Andréa Parente|DEQ|andrea-parente
+Andrea Valdman|DEQ|andrea-valdman
+Armando Lucas Cherem da Cunha|DPI|armando-lucas-cherem-da-cunha
+Bernardo Dias Ribeiro|DEB|bernardo-dias-ribeiro
+Bettina Susanne Hoffmann|DPO|bettina-susanne-hoffmann
+Bruno Didier Olivier Capron|DEQ|bruno-didier-olivier-capron
+Caetano Moraes|DEQ|caetano-moraes
+Camila Guindani|DPO|camila-guindani
+Carla Luciane Manske Camargo|DEQ|carla-luciane-manske-camargo
+Carla Reis de Araújo|DPO|carla-reis-de-araujo
+Carlos Alberto das Chagas Jr.|DPI|carlos-alberto-das-chagas-jr
+Carlos André Vaz Jr.|DEQ|carlos-andre-vaz-jr
+Carlos Russo|DEQ|carlos-russo
+Chaline Detoni|DPI|chaline-detoni
+Clarice Campelo de Melo Ferraz|DEQ|clarice-campelo-de-melo-ferraz
+Claudinei de Souza Guimarães|DEB|claudinei-de-souza-guimaraes
+Daniel Tinôco Campos Neto|DEB|daniel-tinoco
+Daniel Weingart Barreto|DPO|daniel-weingart-barreto
+Donato Alexandre Gomes Aranda|DEQ|donato-alexandre-gomes-aranda
+Eduardo Falabella de Sousa-Aguiar|DPO|eduardo-falabella-de-sousa-aguiar
+Eduardo Mach Queiroz|DEQ|eduardo-mach-queiroz
+Élcio Ribeiro Borges|DEB|elcio-ribeiro-borges
+Eliana Flávia Camporese Sérvulo|DEB|eliana-flavia-camporese-servulo
+Eliana Mossé Alhadeff|DEB|eliana-mosse-alhadeff
+Érika Christina Ashton Nunes Chrisman|DPO|erika-christina-ashton-nunes-chrisman
+Estevão Freire|DPO|estevao-freire
+Eveline Lopes Almeida|DEB|eveline-lopes-almeida
+Everton Gripa|DPI|everton-gripa
+Fabiana Valéria da Fonseca|DPI|fabiana-valeria-da-fonseca
+Fábio de Almeida Oroski|DEQ|fabio-de-almeida-oroski
+Felipe Sombra dos Santos|DEB|felipe-sombra-dos-santos
+Flávia Chaves Alves|DEQ|flavia-chaves-alves
+Frederico Wanderley Tavares|DEQ|frederico-wanderley-tavares
+Gabriel Batalha Leoni|DPI|gabriel-batalha-leoni
+Gisele de Freitas Westphalen|DEQ|gisele-de-freitas-westphalen
+Heloísa Lajas Sanches Fernandes|DEQ|heloisa-lajas-sanches-fernandes
+Hubmaier Lucas Bernardes de Andrade|DPI|hubmaier-lucas-bernardes-de-andrade
+Ingrid Azevedo de Oliveira Young|DEQ|ingrid-azevedo-de-oliveira-young
+Isabelli Dias Bassin|DEB|isabelli-dias-bassin
+Ivaldo Itabaiana Jr.|DEB|ivaldo-itabaiana-jr
+Jose Angel Ramon Hernandez|DEB|jose-angel-ramon-hernandez
+José Luiz de Medeiros|DEQ|jose-luiz-de-medeiros
+Juacyara Carbonelli Campos|DPI|juacyara-carbonelli-campos
+Karen Signori Pereira|DEB|karen-signori-pereira
+Karina Moita de Almeida|DEQ|karina-moita-de-almeida
+Kese Pontes Freitas Alberton|DEQ|kese-pontes-freitas-alberton
+Krishnaswamy Rajagopal|DEQ|krishnaswamy-rajagopal
+Ladimir José de Carvalho|DPI|ladimir-jose-de-carvalho
+Lauro Luís Martins Medeiros de Melo|DEB|lauro-luis-martins-medeiros-de-melo
+Leila Yone Reznik|DPI|leila-yone-reznik
+Leonardo Travalloni|DEQ|leonardo-travalloni
+Lídia Yokoyama|DPI|lidia-yokoyama
+Luana Barros Furtado|DPO|luana-barros-furtado
+Luís Eduardo Duque Dutra|DEQ|luis-eduardo-duque-dutra
+Luiz Antonio d'Avila|DPO|luiz-antonio-davila
+Luiz Fernando Lopes Rodrigues Silva|DEQ|luiz-fernando-lopes-rodrigues-silva
+Marcelo Mendes Viana|DPI|marcelo-mendes-viana
+Márcio Nele de Souza|DEQ|marcio-nele-de-souza
+Maria Alice Zarur Coelho|DEB|maria-alice-zarur-coelho
+Maria Antonieta P. Gimenes Couto|DEB|maria-antonieta-p-gimenes-couto
+Maria José de Oliveira Cavalcanti Guimarães|DPO|maria-jose-de-oliveira-cavalcanti-guimaraes-2
+Mariana de Mattos Vieira Mello Souza|DPI|mariana-de-mattos-vieira-mello-souza
+Maurício Bezerra de Souza Jr.|DEQ|mauricio-bezerra-de-souza-jr
+Michelle Gonçalves Mothé|DPO|michelle-goncalves-mothe
+Mônica Antunes Pereira da Silva|DEQ|monica-antunes-pereira-da-silva
+Nei Pereira Jr.|DEB|nei-pereira-jr
+Papa Matar Ndiaye|DEQ|papa-matar-ndiaye
+Pedro Henrique Davi Constantino|DEQ|pedro-henrique-davi-constantino
+Priscilla Filomena Fonseca Amaral Secca|DEB|priscilla-filomena-fonseca-amaral-secca
+Raquel Massad Cavalcante|DEQ|raquel-massad-cavalcante
+Raquel Vieira Santana da Silva|DPO|raquel-vieira-santana-da-silva
+Ricardo de Andrade Medronho|DEQ|ricardo-de-andrade-medronho
+Ricardo Pires Peçanha|DEQ|ricardo-pires-pecanha
+Ricardo Schmitz Ongaratto|DEB|ricardo-schmitz-ongaratto
+Robinson Luciano Manfro|DPI|robinson-luciano-manfro
+Rodrigo Pires do Nascimento|DEB|rodrigo-pires-do-nascimento
+Rossana Odette Mattos Folly|DEQ|rossana-odette-mattos-folly
+Roymel Rodríguez Carpio|DEQ|roymel-rodriguez-carpio
+Selma Gomes Ferreira Leite|DEB|selma-gomes-ferreira-leite
+Silvia Maria Zanini Sebrão|DEQ|silvia-maria-zanini-sebrao
+Simone Louise Delarue C. Brasil|DPI|simone-louise-delarue-c-brasil
+Suely Pereira Freitas|DEQ|suely-pereira-freitas
+Suzana Borschiver|DPO|suzana-borschiver
+Tânia Suaiden Klein|DEQ|tania-suaiden-klein
+Tatiana Félix Ferreira|DPO|tatiana-felix-ferreira
+Valéria Castro de Almeida|DPI|valeria-castro-de-almeida
+Verônica Maria de A. Calado|DEQ|veronica-maria-de-a-calado
+Yordanka Reyes Cruz|DPO|yordanka-reyes-cruz`.split('\n').map(l=>{const a=l.split('|');return{id:a[2],n:a[0],d:a[1],s:a[2],e:'',r:''}});
+const allProf=()=>DOC.map(d=>Object.assign({},d,S.ov[d.id]||{})).concat(S.prof);
+function vProf(){const f=S.pf,k=(window._pq||'').toLowerCase();const l=allProf().filter(p=>(!f||p.d==f)&&(p.n+p.e).toLowerCase().includes(k)).sort((a,b)=>a.n.localeCompare(b.n));
+ return '<h2>Professores e contatos</h2><p class="mut">Docentes listados em eq.ufrj.br/docentes (nov/2026). A página não divulga e-mails nem salas: toque em ✎ para completar. O ícone de e-mail aparece quando há endereço.</p><div class="sub" style="margin:0 0 8px">'+['',...DEP].map(d=>'<button class="b '+(f==d?'g':'o')+'" data-pf="'+d+'">'+(d||'Todos')+'</button>').join('')+'</div><input id="pq" placeholder="Buscar por nome ou e-mail" value="'+esc(window._pq||'')+'" style="margin-bottom:10px">'+
+ (l.map(p=>'<div class="card row"><span><h3>'+esc(p.n)+'</h3><div class="mut">'+esc(p.d)+(p.r?' · sala '+esc(p.r):'')+'</div></span><span>'+(p.s?'<a class="b" style="margin-right:6px" target="_blank" rel="noopener" href="https://eq.ufrj.br/equipes/'+p.s+'/" aria-label="Perfil de '+esc(p.n)+'">Perfil</a>':'')+(/^[^\s@]+@[^\s@]+$/.test(p.e)?'<a class="b" href="mailto:'+esc(p.e)+'" aria-label="Enviar e-mail para '+esc(p.n)+'">✉</a>':'')+'<button class="x" data-epf="'+p.id+'" aria-label="Editar">✎</button></span></div>').join('')||'<div class="empty">Nenhum contato'+(f?' em '+esc(f):'')+' ainda. Use “+ Professor” ou “Importar lista”.</div>')+
  '<div class="sub"><button class="b o" id="imp">Importar lista</button></div><button class="b fab" id="add">+ Professor</button>'}
-function editProf(p){const n=!p;p=p||{id:uid(),n:'',d:S.pf&&DEP.includes(S.pf)?S.pf:'DEQ',e:'',r:''};
+function editProf(p){const n=!p;
+ if(p&&p.s){ask('Contato de '+p.n,[{k:'e',l:'E-mail',t:'email',v:p.e},{k:'r',l:'Sala',v:p.r}],o=>{S.ov[p.id]={e:o.e,r:o.r}});return}
+ p=p||{id:uid(),n:'',d:S.pf&&DEP.includes(S.pf)?S.pf:'DEQ',e:'',r:''};
  ask(n?'Novo contato':'Editar contato',[{k:'n',l:'Nome',v:p.n},{k:'d',l:'Departamento ou setor',t:'sel',o:DEP.map(d=>[d,d]),v:p.d},{k:'e',l:'E-mail',t:'email',v:p.e},{k:'r',l:'Sala',v:p.r}],o=>{Object.assign(p,{n:o.n||'Sem nome',d:o.d,e:o.e,r:o.r});if(n)S.prof.push(p)},n?null:()=>{S.prof=S.prof.filter(x=>x!=p)})}
 function impProf(){ask('Importar lista',[{k:'x',l:'Uma linha por pessoa: Nome;Depto;E-mail;Sala',t:'area',v:''}],o=>{o.x.split('\n').forEach((l,i)=>{const a=l.split(';').map(s=>s.trim());if(a[0])S.prof.push({id:uid()+i,n:a[0],d:DEP.includes(a[1])?a[1]:'DEQ',e:a[2]||'',r:a[3]||''})})})}
-function vOrg(){const b=d=>'<button class="org" data-org="'+d+'"><b>'+d+'</b><small>'+(DN[d]||'')+'</small><small>'+S.prof.filter(p=>p.d==d).length+' contato(s)</small></button>';
+function vOrg(){const b=d=>'<button class="org" data-org="'+d+'"><b>'+d+'</b><small>'+(DN[d]||'')+'</small><small>'+allProf().filter(p=>p.d==d).length+' contato(s)</small></button>';
  return '<h2>Estrutura da Escola de Química</h2><p class="mut">Toque num bloco para ver os contatos daquele setor.</p><div class="orgw">'+b('Diretoria')+'<div class="ln"></div><div class="orgr">'+DEP.slice(1).map(b).join('')+'</div></div>'}
 const TAGS=['Geral','Dúvida','Estágio','Provas','Materiais','Eventos'];
 const ago=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'};
@@ -292,7 +397,7 @@ function bindX(){
  const ch=$('#chain');if(ch)ch.onclick=()=>{S.chain=!S.chain;save();render()};
  q('[data-org]',b=>b.onclick=()=>{S.pf=b.dataset.org;S.tab='prof';save();render()});
  q('[data-pf]',b=>b.onclick=()=>{S.pf=b.dataset.pf;save();render()});
- q('[data-epf]',b=>b.onclick=()=>editProf(S.prof.find(p=>p.id==b.dataset.epf)));
+ q('[data-epf]',b=>b.onclick=()=>editProf(allProf().find(p=>p.id==b.dataset.epf)));
  const im=$('#imp');if(im)im.onclick=impProf;
  const pq=$('#pq');if(pq)pq.oninput=()=>{window._pq=pq.value;const p=pq.selectionStart;render();const n=$('#pq');n.focus();n.setSelectionRange(p,p)};
  q('[data-so]',b=>b.onclick=()=>{S.sort=b.dataset.so;save();render()});
@@ -303,7 +408,13 @@ function bindX(){
  q('[data-go]',b=>b.onclick=e=>{e.preventDefault();go(b.dataset.go)});
  const cs=$('#cl-save');if(cs)cs.onclick=()=>{S.me={sem:$('#cl-sem').value,obj:(document.querySelector('[name=cl-obj]:checked')||{}).value||'Meio termo',areas:[...document.querySelectorAll('[name=cl-ar]:checked')].map(x=>x.value)};S.cl=false;save();render()};
 }
+const PROJ={tit:'Feito por estudantes, para estudantes',txt:'O EQ Planner é um projeto educacional público de um grupo de alunos da Escola de Química. A ideia é facilitar a rotina de quem estuda aqui: aulas, notas, presença, plano de estudos, contatos de docentes e vagas de estágio em um só lugar.',pts:['Gratuito e aberto a toda a comunidade da EQ','Seus dados ficam só no seu aparelho','Sugestões e correções são bem-vindas'],nota:'Iniciativa de estudantes, sem vínculo oficial com a UFRJ.',link:'https://github.com/guerreiroj10/eq-planner/issues',btn:'Sugerir melhoria'};
+function popup(){const d=$('#pop');if(!d||!d.showModal||d.open)return;
+ d.innerHTML='<form method="dialog"><div class="ph"><img src="'+$('.mark img').src+'" alt=""><h3>'+esc(PROJ.tit)+'</h3></div><div class="pb"><p style="margin:0 0 8px">'+esc(PROJ.txt)+'</p><ul style="margin:0 0 8px;padding-left:18px">'+PROJ.pts.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="mut" style="margin:0 0 12px">'+esc(PROJ.nota)+'</p><div class="sub">'+(PROJ.link?'<a class="b" target="_blank" rel="noopener" href="'+esc(PROJ.link)+'">'+esc(PROJ.btn)+'</a>':'')+'<button class="b g" value="ok">Começar a usar</button><button class="b o" value="never">Não mostrar de novo</button></div></div></form>';
+ d.returnValue='';d.onclose=()=>{if(d.returnValue=='never'){S.popOff=true;save()}};d.showModal()}
 render();
+$('#about').onclick=popup;
+if(!S.popOff){let seen;try{seen=sessionStorage.getItem('eqpop')}catch(e){}if(!seen){try{sessionStorage.setItem('eqpop','1')}catch(e){}setTimeout(popup,900)}}
 </script>
 </body>
 </html>
