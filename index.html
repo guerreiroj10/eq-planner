@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EQ Planner · Escola de Química UFRJ</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@500;700&family=Public+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0213a6;--teal:#12806f;--amber:#c98a0b;--red:#b3261e;--bg:#f2f5f9;--card:#fff;--tx:#14223a;--mut:#5b6b82;--line:#d9e1ec;--navtx:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--navy:#0a2e5c;--teal:#3cc2ab;--amber:#f0b73e;--red:#ff8a80;--bg:#0c1524;--card:#14213a;--tx:#e8eef8;--mut:#9fb0c8;--line:#26365a}}
+:root[data-theme="dark"]{--teal:#3cc2ab;--amber:#f0b73e;--red:#ff8a80;--bg:#0c1524;--card:#14213a;--tx:#e8eef8;--mut:#9fb0c8;--line:#26365a}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 "Public Sans",system-ui,sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 16px 0;position:sticky;top:0;z-index:5}
+header h1{font:700 21px/1.1 Newsreader,Georgia,serif;margin:0}
+header small{opacity:.8;font-size:12px}
+.brand{display:flex;align-items:center;gap:10px;padding-bottom:10px}
+.mark{width:36px;height:36px;border-radius:50%;background:var(--teal);display:grid;place-items:center;font:700 15px Newsreader,serif;color:#fff;border:2px solid #fff}
+nav{display:flex;gap:2px;overflow-x:auto;margin:0 -16px;padding:0 12px}
+nav button{background:none;border:0;color:#fff;opacity:.7;padding:10px 12px;font:500 14px inherit;font-family:inherit;white-space:nowrap;border-bottom:3px solid transparent;cursor:pointer}
+nav button.on{opacity:1;border-color:var(--teal);font-weight:700}
+main{max-width:720px;margin:0 auto;padding:14px 14px 90px}
+h2{font:700 22px Newsreader,Georgia,serif;margin:6px 0 10px}
+h3{font:700 16px "Public Sans";margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 10px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.mut{color:var(--mut);font-size:13px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--mut)}
+.ok{color:var(--teal)}.warn{color:var(--amber)}.bad{color:var(--red)}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--teal)}
+button.b{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:8px 12px;font:500 14px "Public Sans";cursor:pointer}
+button.b.g{background:var(--teal)}button.b.o{background:none;color:var(--tx);border:1px solid var(--line)}
+button.x{background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer;padding:0 4px}
+a.b{display:inline-block;text-decoration:none;background:var(--navy);color:#fff;border-radius:8px;padding:8px 12px;font-weight:500;font-size:14px}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 4px 12px #0004;border-radius:99px;padding:12px 18px}
+.day{border-left:4px solid var(--teal);padding-left:10px;margin:0 0 8px}
+.day.today{border-color:var(--amber)}
+.star{color:var(--amber)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+dialog{border:0;border-radius:12px;padding:16px;width:min(92vw,420px);background:var(--card);color:var(--tx)}
+dialog::backdrop{background:#0008}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 2px}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.empty{text-align:center;color:var(--mut);padding:24px 10px}
+
+.mark{width:42px;height:42px;background:#fff;border:0;padding:2px;overflow:hidden}.mark img{width:100%;height:100%;display:block;border-radius:50%}
+.plan{display:flex;gap:8px;overflow-x:auto;margin:0 -14px 10px;padding:0 14px 10px}.col{min-width:136px;display:flex;flex-direction:column;gap:6px}
+.blk{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--tx);font:inherit;font-size:12px;line-height:1.25;cursor:pointer}
+.blk b{display:block;font-weight:600;margin:2px 0}.blk small{color:var(--mut);font-size:11px}
+.blk.mine{background:color-mix(in srgb,var(--teal) 16%,var(--card))}
+.blk.sel{background:var(--navy);color:#fff;border-color:var(--navy)}.blk.sel small{color:#dde}
+.blk.up{border:2px solid var(--amber)}.blk.dn{border:2px solid var(--teal)}.blk.co{border:2px dashed var(--tx)}.blk.dim{opacity:.2}
+.lg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.lg span{font-size:12px;padding:2px 8px;border-radius:6px;border:2px solid var(--line)}
+.orgw{display:flex;flex-direction:column;align-items:center}.ln{width:2px;height:18px;background:var(--navy)}
+.orgr{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;width:100%;border-top:2px solid var(--navy);padding-top:14px}
+.org{background:var(--card);border:2px solid var(--navy);border-radius:10px;padding:12px;color:var(--tx);font:inherit;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:150px}
+.org b{font:700 18px Newsreader,serif}.org small{color:var(--mut)}
+.post{display:flex;gap:10px}.vt{display:flex;flex-direction:column;align-items:center}
+details.bot summary{cursor:pointer;font-weight:700}.bot label{display:inline-flex;gap:6px;align-items:center;margin:4px 10px 4px 0;color:var(--tx);font-size:14px}.bot input[type=radio],.bot input[type=checkbox]{width:auto}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="mark"><img src="data:image/png;base64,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" alt="Logo da Escola de Química UFRJ"></div><div><h1>EQ Planner</h1><small>Escola de Química · UFRJ · Engenharia Química</small></div></div>
+ <nav id="nav"></nav>
+</header>
+<main id="app"></main>
+<dialog id="dlg"><form method="dialog" id="frm"></form></dialog>
+<script>
+const KEY='eq-planner-v1';
+const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const TABS=[['home','Início'],['aulas','Aulas'],['plano','Plano de estudos'],['notas','Notas'],['pres','Presença'],['agenda','Agenda'],['notes','Anotações'],['emp','Empresas'],['prof','Professores'],['org','Estrutura'],['forum','Fórum']];
+const li=q=>'https://www.linkedin.com/search/results/companies/?keywords='+encodeURIComponent(q);
+const EMP=[['Petrobras','Petróleo e gás',1],['Braskem','Petroquímica',1],['Vale','Mineração e metais',1],['Suzano','Celulose e papel',1],['Unilever','Bens de consumo',0],['Ambev','Bebidas',0],['BASF','Química',0],['Dow','Química',0],['Oxiteno','Química especial',0],['Reckitt','Higiene e saúde',0]].map(e=>({n:e[0],s:e[1],d:!!e[2]}));
+function seed(){return{tab:'home',
+courses:[
+{id:1,n:'Fenômenos de Transporte I',c:'EQE',p:'',r:'',sl:[{d:1,s:'08:00',e:'10:00'},{d:3,s:'08:00',e:'10:00'}],prev:60,dadas:0,falt:0,av:[]},
+{id:2,n:'Termodinâmica Química I',c:'EQE',p:'',r:'',sl:[{d:2,s:'10:00',e:'12:00'},{d:4,s:'10:00',e:'12:00'}],prev:60,dadas:0,falt:0,av:[]}],
+tasks:[],notes:[],vagas:[],emp:EMP}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.courses)S=seed();
+S.prof=S.prof||[];S.me=S.me||null;S.pf=S.pf||'';S.sel=S.sel||'';S.nick=S.nick||'';S.sort=S.sort||'top';S.open=S.open||0;S.chain=!!S.chain;S.cl=!!S.cl;S.posts=S.posts||[{id:1,t:'Bem-vindos ao fórum da EQ (versão alfa)',x:'Espaço para dúvidas, dicas de estágio e materiais. Nesta versão as postagens ficam salvas só no seu aparelho.',tag:'Geral',u:'claudinei',ts:Date.now(),v:1,my:0,cm:[]}];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Date.now()+Math.floor(Math.random()*999);
+const $=s=>document.querySelector(s);
+const cname=id=>(S.courses.find(c=>c.id==id)||{}).n||'Geral';
+const today=()=>new Date().toISOString().slice(0,10);
+const left=d=>Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5);
+const fmt=n=>n.toFixed(1).replace('.',',');
+
+function ask(title,fields,ok,del){
+ const f=$('#frm');
+ f.innerHTML='<h3>'+esc(title)+'</h3>'+fields.map(x=>'<label>'+esc(x.l)+'</label>'+(x.t=='area'?'<textarea name="'+x.k+'" rows="5">'+esc(x.v)+'</textarea>':x.t=='sel'?'<select name="'+x.k+'">'+x.o.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]==x.v?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>':'<input name="'+x.k+'" type="'+(x.t||'text')+'" value="'+esc(x.v)+'"'+(x.t=='number'?' step="any"':'')+'>')).join('')+
+ '<div class="sub"><button class="b g" value="ok">Salvar</button><button class="b o" value="no">Cancelar</button>'+(del?'<button class="b o bad" value="del">Excluir</button>':'')+'</div>';
+ const d=$('#dlg');d.returnValue='';
+ d.onclose=()=>{if(d.returnValue=='ok'){const o={};new FormData(f).forEach((v,k)=>o[k]=v);ok(o);save();render()}else if(d.returnValue=='del'){del();save();render()}};
+ d.showModal();
+}
+const CS=()=>[['','Geral']].concat(S.courses.map(c=>[c.id,c.n]));
+function parseSlots(t){const r=[];(t||'').replace(/(Dom|Seg|Ter|Qua|Qui|Sex|Sáb|Sab)\w*\s*(\d{1,2}:\d{2})\s*[-–a]+\s*(\d{1,2}:\d{2})/gi,(m,d,s,e)=>{const i=DIAS.findIndex(x=>x.toLowerCase()==d.slice(0,3).toLowerCase().replace('sab','sáb'));if(i>=0)r.push({d:i,s:s.padStart(5,'0'),e:e.padStart(5,'0')})});return r}
+const slotTxt=c=>c.sl.map(s=>DIAS[s.d]+' '+s.s+'-'+s.e).join(', ');
+function media(c){const g=c.av.filter(a=>a.g!==''&&a.g!=null);const w=g.reduce((a,b)=>a+ +b.w,0),s=g.reduce((a,b)=>a+b.g*b.w,0);return{w,s,m:w?s/w:null,need:w<100?(500-s)/(100-w):null}}
+function pres(c){const lim=Math.floor(c.prev*.25);return{lim,rest:lim-c.falt}}
+
+function editCourse(c){const n=!c;c=c||{id:uid(),n:'',c:'',p:'',r:'',sl:[],prev:60,dadas:0,falt:0,av:[]};
+ ask(n?'Nova disciplina':'Editar disciplina',[{k:'n',l:'Nome',v:c.n},{k:'c',l:'Código',v:c.c},{k:'p',l:'Professor(a)',v:c.p},{k:'r',l:'Sala / bloco',v:c.r},{k:'sl',l:'Horários (ex.: Seg 08:00-10:00, Qua 08:00-10:00)',v:slotTxt(c)},{k:'prev',l:'Aulas previstas no semestre',t:'number',v:c.prev}],
+ o=>{Object.assign(c,{n:o.n||'Sem nome',c:o.c,p:o.p,r:o.r,sl:parseSlots(o.sl),prev:+o.prev||60});if(n)S.courses.push(c)},
+ n?null:()=>{S.courses=S.courses.filter(x=>x!=c)})}
+function editAv(c,a){const n=!a;a=a||{id:uid(),n:'',w:20,g:''};
+ ask(n?'Nova avaliação':'Editar avaliação',[{k:'n',l:'Nome (ex.: P1, Relatório)',v:a.n},{k:'w',l:'Peso (%)',t:'number',v:a.w},{k:'g',l:'Nota (deixe vazio se ainda não saiu)',t:'number',v:a.g}],
+ o=>{Object.assign(a,{n:o.n||'Avaliação',w:+o.w||0,g:o.g===''?'':+o.g});if(n)c.av.push(a)},n?null:()=>{c.av=c.av.filter(x=>x!=a)})}
+function editTask(t){const n=!t;t=t||{id:uid(),t:'',c:'',due:today(),done:false};
+ ask(n?'Novo trabalho':'Editar trabalho',[{k:'t',l:'Título',v:t.t},{k:'c',l:'Disciplina',t:'sel',o:CS(),v:t.c},{k:'due',l:'Entrega',t:'date',v:t.due}],
+ o=>{Object.assign(t,{t:o.t||'Trabalho',c:o.c,due:o.due});if(n)S.tasks.push(t)},n?null:()=>{S.tasks=S.tasks.filter(x=>x!=t)})}
+function editNote(t){const n=!t;t=t||{id:uid(),t:'',c:'',x:''};
+ ask(n?'Nova anotação':'Editar anotação',[{k:'t',l:'Título',v:t.t},{k:'c',l:'Disciplina',t:'sel',o:CS(),v:t.c},{k:'x',l:'Texto',t:'area',v:t.x}],
+ o=>{Object.assign(t,{t:o.t||'Sem título',c:o.c,x:o.x});if(n)S.notes.unshift(t)},n?null:()=>{S.notes=S.notes.filter(x=>x!=t)})}
+function editVaga(v){const n=!v;v=v||{id:uid(),e:'',r:'',l:'',due:'',st:'Interessado'};
+ ask(n?'Divulgar ou salvar vaga':'Editar vaga',[{k:'e',l:'Empresa',v:v.e},{k:'r',l:'Cargo / área',v:v.r},{k:'l',l:'Link da vaga (LinkedIn ou site)',v:v.l},{k:'due',l:'Prazo de inscrição',t:'date',v:v.due},{k:'st',l:'Situação',t:'sel',o:['Interessado','Candidatei','Em processo','Aprovado','Encerrada'].map(x=>[x,x]),v:v.st}],
+ o=>{Object.assign(v,{e:o.e||'Empresa',r:o.r,l:o.l,due:o.due,st:o.st});if(n)S.vagas.unshift(v)},n?null:()=>{S.vagas=S.vagas.filter(x=>x!=v)})}
+function editEmp(){ask('Adicionar empresa',[{k:'n',l:'Nome da empresa',v:''},{k:'s',l:'Setor',v:''}],o=>{if(o.n)S.emp.push({n:o.n,s:o.s,d:false})})}
+const go=t=>{S.tab=t;save();render()};
+const q=(sel,f)=>document.querySelectorAll(sel).forEach(f);
+
+function aulasHoje(){const d=new Date().getDay(),r=[];S.courses.forEach(c=>c.sl.filter(s=>s.d==d).forEach(s=>r.push({c,s})));return r.sort((a,b)=>a.s.s.localeCompare(b.s.s))}
+function vHome(){
+ const h=aulasHoje(),pend=S.tasks.filter(t=>!t.done).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,4);
+ const risco=S.courses.filter(c=>pres(c).rest<=1&&c.dadas>0),nota=S.courses.filter(c=>{const m=media(c);return m.m!==null&&m.m<5});
+ const vg=S.vagas.filter(v=>v.due&&v.st!='Encerrada'&&left(v.due)>=0&&left(v.due)<=7);
+ return claudi()+'<h2>Hoje, '+DIAS[new Date().getDay()]+'</h2>'+
+ '<div class="card">'+(h.length?h.map(x=>'<div class="day today"><b>'+x.s.s+'–'+x.s.e+'</b> '+esc(x.c.n)+'<div class="mut">'+esc(x.c.r||'Sala a definir')+'</div></div>').join(''):'<div class="mut">Sem aulas hoje.</div>')+'</div>'+
+ '<h2>Próximas entregas</h2><div class="card">'+(pend.length?pend.map(t=>{const d=left(t.due);return'<div class="row"><span>'+esc(t.t)+'<div class="mut">'+esc(cname(t.c))+'</div></span><span class="'+(d<0?'bad':d<=2?'warn':'')+'">'+(d<0?'atrasado':d==0?'hoje':d+' d')+'</span></div>'}).join('<hr style="border:0;border-top:1px solid var(--line)">'):'<div class="mut">Nenhum trabalho pendente.</div>')+'</div>'+
+ '<h2>Alertas</h2><div class="card">'+
+ (risco.map(c=>'<p class="bad">⚠ '+esc(c.n)+': restam '+Math.max(0,pres(c).rest)+' falta(s) permitida(s).</p>').join('')+
+ nota.map(c=>'<p class="warn">● '+esc(c.n)+': média atual '+fmt(media(c).m)+'.'+(media(c).need!==null?' Precisa de '+fmt(Math.max(0,media(c).need)/10)+' no restante.':'')+'</p>').join('')+
+ vg.map(v=>'<p class="warn">★ Vaga '+esc(v.e)+' encerra em '+left(v.due)+' dia(s).</p>').join('')||'<div class="mut">Tudo em ordem.</div>')+'</div>'}
+function vAulas(){
+ let h='<h2>Mapa de aulas</h2>';const t=new Date().getDay();
+ [1,2,3,4,5,6].forEach(d=>{const it=[];S.courses.forEach(c=>c.sl.filter(s=>s.d==d).forEach(s=>it.push({c,s})));it.sort((a,b)=>a.s.s.localeCompare(b.s.s));
+ h+='<div class="card"><h3'+(d==t?' class="warn"':'')+'>'+DIAS[d]+(d==t?' (hoje)':'')+'</h3>'+(it.length?it.map(x=>'<div class="day'+(d==t?' today':'')+'" style="margin-top:8px"><b>'+x.s.s+'–'+x.s.e+'</b> '+esc(x.c.n)+'<div class="mut">'+esc([x.c.c,x.c.r,x.c.p].filter(Boolean).join(' · '))+'</div></div>').join(''):'<div class="mut">Livre</div>')+'</div>'});
+ h+='<h3>Disciplinas</h3>'+S.courses.map(c=>'<div class="card row"><span>'+esc(c.n)+'<div class="mut">'+esc(slotTxt(c)||'sem horário')+'</div></span><button class="b o" data-ec="'+c.id+'">Editar</button></div>').join('');
+ return h+'<button class="b fab" id="add">+ Disciplina</button>'}
+function vNotas(){
+ return '<h2>Notas</h2><p class="mut">Média ponderada por peso. Aprovação direta com média 5,0 (confira o regulamento da sua unidade).</p>'+(S.courses.map(c=>{const m=media(c);
+ return '<div class="card"><div class="row"><h3>'+esc(c.n)+'</h3><b class="'+(m.m===null?'':m.m>=5?'ok':'bad')+'">'+(m.m===null?'—':fmt(m.m))+'</b></div>'+
+ c.av.map(a=>'<div class="row" style="margin-top:6px"><span>'+esc(a.n)+' <span class="tag">'+a.w+'%</span></span><button class="b o" data-ea="'+c.id+'/'+a.id+'">'+(a.g===''?'sem nota':fmt(a.g))+'</button></div>').join('')+
+ (m.need!==null&&m.w>0?'<p class="mut">Para chegar a 5,0 você precisa de '+fmt(Math.max(0,m.need)/10)+' nos '+(100-m.w)+'% restantes.</p>':'')+
+ '<div class="sub"><button class="b g" data-na="'+c.id+'">+ Avaliação</button></div></div>'}).join('')||'<div class="empty">Cadastre disciplinas na aba Aulas.</div>')}
+function vPres(){
+ return '<h2>Presença</h2><p class="mut">Limite de 25% de faltas sobre as aulas previstas.</p>'+S.courses.map(c=>{const p=pres(c),pc=Math.min(100,c.falt/Math.max(1,p.lim)*100);
+ return '<div class="card"><div class="row"><h3>'+esc(c.n)+'</h3><span class="tag">'+c.dadas+' de '+c.prev+' aulas</span></div><div class="bar"><i style="width:'+pc+'%;background:'+(p.rest<=1?'var(--red)':p.rest<=2?'var(--amber)':'var(--teal)')+'"></i></div>'+
+ '<div class="'+(p.rest<=1?'bad':'')+'">'+c.falt+' falta(s) · restam '+Math.max(0,p.rest)+' de '+p.lim+'</div>'+
+ '<div class="sub"><button class="b g" data-p="'+c.id+'/p">Presente</button><button class="b" data-p="'+c.id+'/f">Faltei</button><button class="b o" data-p="'+c.id+'/u">Desfazer</button></div></div>'}).join('')}
+function vAgenda(){
+ const l=[...S.tasks].sort((a,b)=>a.done-b.done||a.due.localeCompare(b.due));
+ return '<h2>Agenda de trabalhos</h2>'+(l.map(t=>{const d=left(t.due);return '<div class="card row"><label style="display:flex;gap:10px;align-items:center;margin:0;color:var(--tx);font-size:15px"><input type="checkbox" style="width:20px" data-tk="'+t.id+'"'+(t.done?' checked':'')+'><span style="'+(t.done?'text-decoration:line-through;opacity:.6':'')+'">'+esc(t.t)+'<div class="mut">'+esc(cname(t.c))+' · '+t.due.split('-').reverse().join('/')+'</div></span></label><span><span class="'+(!t.done&&d<=2?'warn':'mut')+'">'+(t.done?'ok':d<0?'atrasado':d+' d')+'</span><button class="x" data-et="'+t.id+'">✎</button></span></div>'}).join('')||'<div class="empty">Nenhum trabalho. Toque em “+ Trabalho”.</div>')+'<button class="b fab" id="add">+ Trabalho</button>'}
+function vNotes(){
+ return '<h2>Anotações</h2><input id="qs" placeholder="Buscar nas anotações" value="'+esc(window._q||'')+'" style="margin-bottom:10px">'+(S.notes.filter(n=>(n.t+n.x).toLowerCase().includes((window._q||'').toLowerCase())).map(n=>'<div class="card"><div class="row"><h3>'+esc(n.t)+'</h3><button class="x" data-en="'+n.id+'">✎</button></div><div class="mut">'+esc(cname(n.c))+'</div><p style="white-space:pre-wrap;margin:6px 0 0">'+esc(n.x)+'</p></div>').join('')||'<div class="empty">Nenhuma anotação ainda.</div>')+'<button class="b fab" id="add">+ Anotação</button>'}
+function vEmp(){
+ const card=e=>'<div class="card"><h3>'+(e.d?'<span class="star">★</span> ':'')+esc(e.n)+'</h3><div class="mut">'+esc(e.s)+'</div><div class="sub"><a class="b" target="_blank" rel="noopener" href="'+li(e.n)+'">LinkedIn</a><button class="b o" data-star="'+esc(e.n)+'">'+(e.d?'Remover destaque':'Destacar')+'</button></div></div>';
+ return '<h2>Ecossistema de empresas</h2><p class="mut">Lista de exemplo com empresas do setor, não representa parcerias formais. Edite e destaque as suas.</p>'+
+ '<h3>Em destaque</h3><div class="grid" style="margin-top:8px">'+(S.emp.filter(e=>e.d).map(card).join('')||'<div class="mut">Destaque empresas abaixo.</div>')+'</div>'+
+ '<div class="row" style="margin:14px 0 8px"><h3>Vagas de estágio</h3><a class="b g" target="_blank" rel="noopener" href="https://www.linkedin.com/jobs/search/?keywords='+encodeURIComponent('estágio engenharia química')+'&location=Rio%20de%20Janeiro">Buscar no LinkedIn</a></div>'+
+ (S.vagas.map(v=>'<div class="card"><div class="row"><h3>'+esc(v.e)+'</h3><span class="tag">'+esc(v.st)+'</span></div><div class="mut">'+esc(v.r)+(v.due?' · até '+v.due.split('-').reverse().join('/'):'')+'</div><div class="sub">'+(v.l&&/^https?:\/\//.test(v.l)?'<a class="b" target="_blank" rel="noopener" href="'+esc(v.l)+'">Abrir vaga</a>':'')+'<button class="b o" data-ev="'+v.id+'">Editar</button></div></div>').join('')||'<div class="empty">Nenhuma vaga salva. Use “+ Vaga” para divulgar ou acompanhar uma.</div>')+
+ '<div class="row" style="margin:14px 0 8px"><h3>Todas as empresas</h3><button class="b o" id="ae">+ Empresa</button></div><div class="grid">'+S.emp.filter(e=>!e.d).map(card).join('')+'</div><button class="b fab" id="add">+ Vaga</button>'}
+const V={home:vHome,aulas:vAulas,plano:vPlano,notas:vNotas,pres:vPres,agenda:vAgenda,notes:vNotes,emp:vEmp,prof:vProf,org:vOrg,forum:vForum};
+function render(){
+ $('#nav').innerHTML=TABS.map(t=>'<button class="'+(S.tab==t[0]?'on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join('');
+ $('#app').innerHTML=V[S.tab]();
+ q('[data-t]',b=>b.onclick=()=>go(b.dataset.t));bindX();
+ const A=$('#add');if(A)A.onclick=()=>({aulas:()=>editCourse(),agenda:()=>editTask(),notes:()=>editNote(),emp:()=>editVaga(),prof:()=>editProf(),forum:()=>editPost()})[S.tab]();
+ q('[data-ec]',b=>b.onclick=()=>editCourse(S.courses.find(c=>c.id==b.dataset.ec)));
+ q('[data-na]',b=>b.onclick=()=>editAv(S.courses.find(c=>c.id==b.dataset.na)));
+ q('[data-ea]',b=>b.onclick=()=>{const[i,j]=b.dataset.ea.split('/'),c=S.courses.find(c=>c.id==i);editAv(c,c.av.find(a=>a.id==j))});
+ q('[data-p]',b=>b.onclick=()=>{const[i,k]=b.dataset.p.split('/'),c=S.courses.find(c=>c.id==i);
+  if(k=='p')c.dadas++;else if(k=='f'){c.dadas++;c.falt++}else if(c.dadas>0){c.dadas--;if(c.falt>0&&c.falt>c.dadas)c.falt--}save();render()});
+ q('[data-tk]',b=>b.onchange=()=>{const t=S.tasks.find(t=>t.id==b.dataset.tk);t.done=b.checked;save();render()});
+ q('[data-et]',b=>b.onclick=()=>editTask(S.tasks.find(t=>t.id==b.dataset.et)));
+ q('[data-en]',b=>b.onclick=()=>editNote(S.notes.find(t=>t.id==b.dataset.en)));
+ q('[data-ev]',b=>b.onclick=()=>editVaga(S.vagas.find(t=>t.id==b.dataset.ev)));
+ q('[data-star]',b=>b.onclick=()=>{const e=S.emp.find(e=>e.n==b.dataset.star);e.d=!e.d;save();render()});
+ const ae=$('#ae');if(ae)ae.onclick=editEmp;
+ const qs=$('#qs');if(qs)qs.oninput=()=>{window._q=qs.value;const p=qs.selectionStart;render();const n=$('#qs');n.focus();n.setSelectionRange(p,p)};
+}
+
+const SEMS=['2026.1','2026.2','2027.1','2027.2'],OBJ=['Indústria','Meio termo','Academia'];
+const AREAS={'Operações Unitárias':['EQE357','EQE368','EQE476','EQE473','EQE482'],'Cinética':['EQE364','IQF241','EQE400','IQF351'],'Óleo e Gás':['EQE357','EQE359','EQE473','EQE482','EQE592'],'Energia':['EQE359','EQE368','IQF351','EQE489'],'Ambiental':['EQB485','EQB353','EQB367','EQE592'],'Tratamento de Efluentes':['EQB485','EQB353','EQE476','EQI471']};
+const PL=`MAC118|Cálculo Diferencial e Integral I|1|6||
+EQE112|Introdução a Cálculo de Processos|1|3||
+EQW112|Introdução a Processos Químicos e Bioquímicos|1|3||
+IQG115|Química Geral EQ|1|4||
+EEG111|Fundamentos de Desenho Técnico|1|3||
+CDR001|Escolha Restrita I|1|2||
+MAC128|Cálculo Diferencial e Integral II|2|4|MAC118|
+FIT112|Física I-A|2|4||MAC118
+FIS111|Física Experimental I|2|1||FIT112
+IQA121|Química Analítica|2|4|IQG115|
+IQA122|Química Analítica Exp. I|2|2||IQA121
+IQO130|Química Orgânica Exp. I EQ|2|2||IQO128
+IQO128|Química Orgânica I EQ|2|4|IQG115|
+MAC238|Cálculo Diferencial e Integral III|3|4|MAC128|
+FIM230|Física III-A|3|4|FIT112,MAC128|
+FIN231|Física Experimental III|3|1|FIS111|FIM230
+IQF241|Termodinâmica Clássica|3|4|MAC128,IQG115|
+IQG231|Química Experimental EQ|3|2|IQA122|
+IQA243|Química Analítica Exp. II|3|1|IQA122|
+IQO235|Química Orgânica II EQ|3|4|IQO128|
+MAC248|Cálculo Diferencial e Integral IV|4|4|MAC238|
+MAE245|Álgebra Linear II EQ|4|4|MAC128|
+IQF353|Equilíbrio de Fases Multicomponentes|4|2|IQF241|
+IQF351|Fenômenos de Superfície e Eletroquímica|4|4|IQF241|
+IQB248|Bioquímica EQ|4|5|IQO128|
+IQO246|Química Orgânica Exp. II EQ|4|2|IQO130|IQO235
+EQE357|Mecânica dos Fluidos|5|4|MAC238,FIT112|
+EQE358|Métodos Numéricos Aplicados a Proc. Químicos|5|3|MAC128|MAE245
+MAD469|Estatística|5|4|MAC128|
+EQE359|Termodinâmica|5|4|IQF241,IQF353|
+IQF367|Físico-Química Exp.|5|1|IQG231,IQF241|
+IQF361|Introdução à Química Quântica|5|4|MAC238,FIM230|
+EQB353|Microbiologia Industrial|5|3|IQB248|
+EQE368|Transferência de Calor|6|4|EQE357,EQE358|
+EQE364|Cinética Química e Reatores|6|5|EQE359,MAC248|
+EQE360|Ciências Sociais Int. Economia|6|3||
+IQG244|Química Inorgânica|6|4|IQF361,IQG231|
+IQA364|Análise Instrumental|6|2|IQA243,IQF361|
+EQB367|Fundamentos de Engenharia Bioquímica II|6|4|EQB353|
+EQI365|Ciência dos Materiais|6|4|IQO235,IQF351|
+EQE473|Operações Unitárias I|7|4|EQE357,EQE359|
+EQE476|Transferência de Massa|7|3|EQE357,EQE359|EQE368
+EQE400|Modelagem Dinâmica de Processos|7|3|EQE364,EQE358|
+EQE470|Administração e Organização Industrial|7|3|EQE360|
+EQI472|Processos Inorgânicos Exp.|7|2|IQG244|EQI471
+EQI471|Processos Inorgânicos I|7|4|IQG244|
+EQO475|Processos Orgânicos|7|4|EQI365|
+EQE482|Operações Unitárias II|8|5|EQE368,EQE473|EQE476
+EQE489|Engenharia de Processos|8|4|EQE400|
+EQE487|Controle e Instrumentação de Processos|8|4|EQE400|
+EQE486|Planejamento e Avaliação de Projetos|8|3|EQE470|
+EQB485|Engenharia do Meio Ambiente|8|4|EQB367|
+PROJ|Projeto ou Monografia (Escolha Restrita III)|9|2|EQE482|
+EQE598|Laboratório de Engenharia Química|9|2|EQE482|
+EQE592|Segurança e Prevenção de Perdas|9|3|EQE489|
+ER2|Escolha Restrita II|9|3||
+EQO595|Tecnologia Orgânica Exp.|9|2|EQO475|
+EQWU91|Estágio Supervisionado Obrigatório|10|2|EQE598|`.split('\n').map(l=>{const a=l.split('|');return{c:a[0],n:a[1],p:+a[2],cr:+a[3],pre:a[4]?a[4].split(','):[],co:a[5]?a[5].split(','):[]}});
+const PM={};PL.forEach(x=>PM[x.c]=x);
+function rel(c){const full=S.chain,up=new Set,dn=new Set;
+ const U=k=>PM[k].pre.forEach(p=>{if(!up.has(p)){up.add(p);if(full)U(p)}});U(c);
+ const D=k=>PL.forEach(x=>{if(x.pre.includes(k)&&!dn.has(x.c)){dn.add(x.c);if(full)D(x.c)}});D(c);
+ return{up,dn,co:new Set(PM[c].co.concat(PL.filter(x=>x.co.includes(c)).map(x=>x.c)))}}
+function vPlano(){
+ const sel=PM[S.sel]?S.sel:'',R=sel?rel(sel):null,mine=new Set(((S.me&&S.me.areas)||[]).flatMap(a=>AREAS[a]||[]));
+ const nm=a=>[...a].map(c=>c+' '+PM[c].n).join('; ')||'nenhum';
+ let cols='';
+ for(let p=1;p<=10;p++)cols+='<div class="col"><div class="mut" style="text-align:center">'+p+'º período</div>'+PL.filter(x=>x.p==p).map(x=>{let k='blk';if(sel)k+=x.c==sel?' sel':R.up.has(x.c)?' up':R.dn.has(x.c)?' dn':R.co.has(x.c)?' co':' dim';else if(mine.has(x.c))k+=' mine';return'<button class="'+k+'" data-pl="'+x.c+'"><small>'+x.c+'</small><b>'+esc(x.n)+'</b><small>'+x.cr+' créditos</small></button>'}).join('')+'</div>';
+ return '<h2>Plano de estudos</h2><p class="mut">Toque numa disciplina para ver o que ela exige e o que ela libera.</p><div class="lg"><span style="border-color:var(--amber)">pré-requisito</span><span style="border-color:var(--teal)">libera</span><span style="border-style:dashed;border-color:var(--tx)">co-requisito</span>'+(mine.size?'<span style="background:color-mix(in srgb,var(--teal) 16%,var(--card))">do seu perfil</span>':'')+'<button class="b o" id="chain">'+(S.chain?'Cadeia completa':'Só diretas')+'</button></div><div class="plan">'+cols+'</div>'+
+ (sel?'<div class="card"><h3>'+sel+' · '+esc(PM[sel].n)+'</h3><p class="mut">'+PM[sel].cr+' créditos · '+PM[sel].p+'º período</p><p><b>Exige:</b> '+esc(nm(R.up))+'</p><p><b>Co-requisitos:</b> '+esc(nm(R.co))+'</p><p><b>Libera:</b> '+esc(nm(R.dn))+'</p></div>':'')+
+ '<p class="mut">Grade 2010. Pré e co-requisitos foram lidos das setas do fluxograma e podem ter imprecisões: confirme no SIGA antes de se matricular.</p>'}
+const DEP=['Diretoria','DPI','DPO','DEB','DEQ','Intercâmbio','Seção de ensino'];
+const DN={DPI:'Processos Inorgânicos',DPO:'Processos Orgânicos',DEB:'Engenharia Bioquímica',DEQ:'Engenharia Química'};
+function vProf(){const f=S.pf,k=(window._pq||'').toLowerCase();const l=S.prof.filter(p=>(!f||p.d==f)&&(p.n+p.e).toLowerCase().includes(k)).sort((a,b)=>a.n.localeCompare(b.n));
+ return '<h2>Professores e contatos</h2><div class="sub" style="margin:0 0 8px">'+['',...DEP].map(d=>'<button class="b '+(f==d?'g':'o')+'" data-pf="'+d+'">'+(d||'Todos')+'</button>').join('')+'</div><input id="pq" placeholder="Buscar por nome ou e-mail" value="'+esc(window._pq||'')+'" style="margin-bottom:10px">'+
+ (l.map(p=>'<div class="card row"><span><h3>'+esc(p.n)+'</h3><div class="mut">'+esc(p.d)+(p.r?' · sala '+esc(p.r):'')+'</div></span><span>'+(/^[^\s@]+@[^\s@]+$/.test(p.e)?'<a class="b" href="mailto:'+esc(p.e)+'" aria-label="Enviar e-mail para '+esc(p.n)+'">✉</a>':'')+'<button class="x" data-epf="'+p.id+'" aria-label="Editar">✎</button></span></div>').join('')||'<div class="empty">Nenhum contato'+(f?' em '+esc(f):'')+' ainda. Use “+ Professor” ou “Importar lista”.</div>')+
+ '<div class="sub"><button class="b o" id="imp">Importar lista</button></div><button class="b fab" id="add">+ Professor</button>'}
+function editProf(p){const n=!p;p=p||{id:uid(),n:'',d:S.pf&&DEP.includes(S.pf)?S.pf:'DEQ',e:'',r:''};
+ ask(n?'Novo contato':'Editar contato',[{k:'n',l:'Nome',v:p.n},{k:'d',l:'Departamento ou setor',t:'sel',o:DEP.map(d=>[d,d]),v:p.d},{k:'e',l:'E-mail',t:'email',v:p.e},{k:'r',l:'Sala',v:p.r}],o=>{Object.assign(p,{n:o.n||'Sem nome',d:o.d,e:o.e,r:o.r});if(n)S.prof.push(p)},n?null:()=>{S.prof=S.prof.filter(x=>x!=p)})}
+function impProf(){ask('Importar lista',[{k:'x',l:'Uma linha por pessoa: Nome;Depto;E-mail;Sala',t:'area',v:''}],o=>{o.x.split('\n').forEach((l,i)=>{const a=l.split(';').map(s=>s.trim());if(a[0])S.prof.push({id:uid()+i,n:a[0],d:DEP.includes(a[1])?a[1]:'DEQ',e:a[2]||'',r:a[3]||''})})})}
+function vOrg(){const b=d=>'<button class="org" data-org="'+d+'"><b>'+d+'</b><small>'+(DN[d]||'')+'</small><small>'+S.prof.filter(p=>p.d==d).length+' contato(s)</small></button>';
+ return '<h2>Estrutura da Escola de Química</h2><p class="mut">Toque num bloco para ver os contatos daquele setor.</p><div class="orgw">'+b('Diretoria')+'<div class="ln"></div><div class="orgr">'+DEP.slice(1).map(b).join('')+'</div></div>'}
+const TAGS=['Geral','Dúvida','Estágio','Provas','Materiais','Eventos'];
+const ago=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'};
+const sc=p=>p.v+p.my;
+function cmts(p){return '<div style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px">'+p.cm.map(c=>'<p style="margin:4px 0"><span class="mut">u/'+esc(c.u)+':</span> '+esc(c.x)+'</p>').join('')+'<div class="row"><input id="ci" placeholder="Escreva um comentário"><button class="b g" data-ac="'+p.id+'">Enviar</button></div></div>'}
+function vForum(){const l=[...S.posts].sort((a,b)=>S.sort=='new'?b.ts-a.ts:sc(b)-sc(a));
+ return '<h2>Fórum</h2><div class="sub" style="margin:0 0 10px"><button class="b '+(S.sort=='top'?'g':'o')+'" data-so="top">Em alta</button><button class="b '+(S.sort=='new'?'g':'o')+'" data-so="new">Recentes</button></div>'+
+ l.map(p=>'<div class="card post"><div class="vt"><button class="x'+(p.my==1?' ok':'')+'" data-v="'+p.id+'/1" aria-label="Curtir">▲</button><b>'+sc(p)+'</b><button class="x'+(p.my==-1?' bad':'')+'" data-v="'+p.id+'/-1" aria-label="Não curtir">▼</button></div><div style="flex:1;min-width:0"><span class="tag">'+esc(p.tag)+'</span> <span class="mut">u/'+esc(p.u)+' · há '+ago(p.ts)+'</span><h3 style="margin:4px 0">'+esc(p.t)+'</h3><div style="white-space:pre-wrap">'+esc(p.x)+'</div><div class="sub"><button class="b o" data-cm="'+p.id+'">'+p.cm.length+' comentário(s)</button>'+(p.u==S.nick?'<button class="b o bad" data-dp="'+p.id+'">Excluir</button>':'')+'</div>'+(S.open==p.id?cmts(p):'')+'</div></div>').join('')+'<button class="b fab" id="add">+ Post</button>'}
+function editPost(){ask('Novo post',[{k:'u',l:'Apelido público',v:S.nick},{k:'tag',l:'Categoria',t:'sel',o:TAGS.map(t=>[t,t]),v:'Geral'},{k:'t',l:'Título',v:''},{k:'x',l:'Texto',t:'area',v:''}],o=>{S.nick=(o.u||'aluno').slice(0,20);if(o.t)S.posts.unshift({id:uid(),t:o.t,x:o.x,tag:o.tag,u:S.nick,ts:Date.now(),v:0,my:1,cm:[]})})}
+function claudi(){const m=S.me,as=(m&&m.areas)||[],ds=[...new Set(as.flatMap(a=>AREAS[a]||[]))].slice(0,6).map(c=>PM[c].n);
+ const tip={'Indústria':'Foque em estágio, inglês técnico e na aba Empresas.','Meio termo':'Equilibre estágio e iniciação científica.','Academia':'Procure professores do seu tema na aba Professores e pergunte sobre iniciação científica.'};
+ return '<details class="bot card"'+(!m||S.cl?' open':'')+'><summary>Claudinei · assistente de boas-vindas</summary>'+
+ '<p>Oi! Eu sou o Claudinei. Responda três perguntas e eu destaco o que importa para você no app.</p>'+
+ '<label for="cl-sem" style="display:block;margin:0">1. Qual o semestre?</label><select id="cl-sem">'+SEMS.map(s=>'<option'+(m&&m.sem==s?' selected':'')+'>'+s+'</option>').join('')+'</select>'+
+ '<label style="display:block;margin-top:10px">2. Objetivo acadêmico</label>'+OBJ.map(o=>'<label><input type="radio" name="cl-obj" value="'+o+'"'+((m?m.obj:'Meio termo')==o?' checked':'')+'>'+o+'</label>').join('')+
+ '<label style="display:block;margin-top:10px">3. Áreas de interesse</label>'+Object.keys(AREAS).map(a=>'<label><input type="checkbox" name="cl-ar" value="'+a+'"'+(as.includes(a)?' checked':'')+'>'+a+'</label>').join('')+
+ '<div class="sub"><button class="b g" id="cl-save">Salvar perfil</button></div>'+
+ (m?'<hr style="border:0;border-top:1px solid var(--line)"><p><b>Semestre '+m.sem+' · '+m.obj+'.</b> '+tip[m.obj]+'</p>'+(ds.length?'<p>Disciplinas em destaque no <a href="#" data-go="plano">Plano de estudos</a>: '+esc(ds.join(', '))+'.</p><p>Vagas no LinkedIn: '+as.map(a=>'<a target="_blank" rel="noopener" href="https://www.linkedin.com/jobs/search/?keywords='+encodeURIComponent('estágio '+a)+'&location=Rio%20de%20Janeiro">'+esc(a)+'</a>').join(' · ')+'</p>':'')+'<p class="mut">Sou um assistente de regras, sem IA generativa por enquanto.</p>':'')+'</details>'}
+function bindX(){
+ q('[data-pl]',b=>b.onclick=()=>{S.sel=S.sel==b.dataset.pl?'':b.dataset.pl;save();render()});
+ const ch=$('#chain');if(ch)ch.onclick=()=>{S.chain=!S.chain;save();render()};
+ q('[data-org]',b=>b.onclick=()=>{S.pf=b.dataset.org;S.tab='prof';save();render()});
+ q('[data-pf]',b=>b.onclick=()=>{S.pf=b.dataset.pf;save();render()});
+ q('[data-epf]',b=>b.onclick=()=>editProf(S.prof.find(p=>p.id==b.dataset.epf)));
+ const im=$('#imp');if(im)im.onclick=impProf;
+ const pq=$('#pq');if(pq)pq.oninput=()=>{window._pq=pq.value;const p=pq.selectionStart;render();const n=$('#pq');n.focus();n.setSelectionRange(p,p)};
+ q('[data-so]',b=>b.onclick=()=>{S.sort=b.dataset.so;save();render()});
+ q('[data-v]',b=>b.onclick=()=>{const[i,d]=b.dataset.v.split('/'),p=S.posts.find(p=>p.id==i);p.my=p.my==+d?0:+d;save();render()});
+ q('[data-cm]',b=>b.onclick=()=>{S.open=S.open==b.dataset.cm?0:+b.dataset.cm;save();render()});
+ q('[data-ac]',b=>b.onclick=()=>{const x=$('#ci').value.trim();if(!x)return;const p=S.posts.find(p=>p.id==b.dataset.ac),add=()=>p.cm.push({u:S.nick,x});if(S.nick){add();save();render()}else ask('Escolha um apelido',[{k:'u',l:'Apelido público',v:''}],o=>{S.nick=(o.u||'aluno').slice(0,20);add()})});
+ q('[data-dp]',b=>b.onclick=()=>{S.posts=S.posts.filter(p=>p.id!=b.dataset.dp);save();render()});
+ q('[data-go]',b=>b.onclick=e=>{e.preventDefault();go(b.dataset.go)});
+ const cs=$('#cl-save');if(cs)cs.onclick=()=>{S.me={sem:$('#cl-sem').value,obj:(document.querySelector('[name=cl-obj]:checked')||{}).value||'Meio termo',areas:[...document.querySelectorAll('[name=cl-ar]:checked')].map(x=>x.value)};S.cl=false;save();render()};
+}
+render();
+</script>
+</body>
+</html>
