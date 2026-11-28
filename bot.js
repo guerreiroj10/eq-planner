@@ -1,0 +1,103 @@
+/* Claudinei: assistente de início (wizard), chat com base de conhecimento e IA local opcional (WebLLM no navegador ou Ollama) */
+const BOT={pending:'',msgs:[],busy:false,eng:null,loading:'',prog:0};
+S.ai=S.ai||{mode:'basic',url:'http://localhost:11434',model:'llama3.2:1b',wm:'Llama-3.2-1B-Instruct-q4f16_1-MLC'};
+const WLM=[['Llama-3.2-1B-Instruct-q4f16_1-MLC','Llama 3.2 1B (~0,7 GB)'],['Llama-3.2-3B-Instruct-q4f16_1-MLC','Llama 3.2 3B (~2 GB)']];
+const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const STOP=new Set('a o as os de do da dos das e em um uma para por com que como qual quais eu meu minha sobre se ser ha tem'.split(' '));
+const toks=t=>norm(t).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>1&&!STOP.has(w));
+const KB=[
+ {k:'estagio estagiar obrigatorio nao obrigatorio horas resolucao creditos',t:'Estágio',a:'A aba Estágio resume a Resolução 03/2025 da Escola de Química e traz uma calculadora com os seus créditos concluídos (alimentada pelo Plano de estudos). Confira sempre as regras vigentes com a Seção de ensino.',go:'est'},
+ {k:'intercambio exterior internacional mobilidade universidade estrangeira bolsa',t:'Intercâmbio',a:'A aba Intercâmbio mostra um globo com destinos e orientações. Para dúvidas formais, procure a coordenação de intercâmbio da Escola de Química.',go:'inter'},
+ {k:'professor docente email contato sala departamento',t:'Professores',a:'Na aba Professores você filtra por departamento (DPI, DPO, DEB, DEQ), busca por nome e clica no ícone de e-mail para escrever. Os e-mails e salas ainda estão incompletos: dá para editar e importar uma lista.',go:'prof'},
+ {k:'diretoria coordenacao organograma estrutura departamento direcao chefe',t:'Estrutura',a:'A aba Estrutura mostra direção, coordenações e departamentos. Clicar num departamento abre o catálogo de professores já filtrado.',go:'org'},
+ {k:'plano estudos grade curricular periodo pre requisito corequisito disciplina arrastar concluida',t:'Plano de estudos',a:'No Plano de estudos, toque numa disciplina para ver o que ela exige e libera (painel à direita). Na esquerda, arraste cartões entre Pendentes, Cursando e Concluídas.',go:'plano'},
+ {k:'nota media aprovacao peso prova calcular quanto preciso',t:'Notas',a:'Na aba Notas você cadastra avaliações com peso e a plataforma calcula a média ponderada e quanto falta para a aprovação.',go:'notas'},
+ {k:'presenca falta faltas frequencia limite 25',t:'Presença',a:'A aba Presença controla as faltas: o limite é 25% das aulas previstas. Registre as faltas por disciplina.',go:'pres'},
+ {k:'agenda trabalho entrega prazo tarefa calendario google',t:'Agenda',a:'Na aba Agenda você cadastra trabalhos com prazo. O botão Conectar ao Google Agenda envia aulas e entregas ao seu calendário, ou exporta um arquivo .ics.',go:'agenda'},
+ {k:'aula horario mapa semana grade',t:'Aulas',a:'A aba Aulas mostra o mapa semanal e as disciplinas do semestre. Edite uma disciplina para informar horários, por exemplo "Seg 08:00-10:00, Qua 08:00-10:00".',go:'aulas'},
+ {k:'empresa vaga estagio linkedin divulgacao oportunidade',t:'Empresas',a:'A aba Empresas reúne empresas ligadas à Escola de Química e um quadro de vagas com atalho para o LinkedIn.',go:'emp'},
+ {k:'forum discussao pergunta comunidade',t:'Fórum',a:'O Fórum funciona como um mural de discussões entre alunos, no estilo Reddit.',go:'forum'},
+ {k:'dados privacidade armazenamento localstorage salvo perdi backup',t:'Dados',a:'Seus dados ficam só neste navegador (localStorage); nada é enviado a servidores. Limpar os dados do navegador apaga tudo, então use o .ics para guardar horários.'},
+ {k:'ia modelo llama local ollama webllm inteligencia',t:'IA local',a:'Em Ajustes do chat você pode ligar um modelo Llama: dentro do navegador (WebLLM, precisa de WebGPU e baixa ~0,7 GB uma vez) ou via Ollama no seu computador. Sem isso, respondo por busca na base do site.'}];
+function nameHits(t){const q=norm(t);return PL.filter(d=>q.includes(norm(d.c))||(norm(d.n).length>7&&q.includes(norm(d.n))))}
+function profHits(t){const w=toks(t);if(!w.length)return[];return allProf().filter(p=>{const n=norm(p.n);return w.filter(x=>x.length>3&&n.includes(x)).length>=1&&/prof|docente|email|contato|sala/.test(norm(t))}).slice(0,3)}
+function retrieve(text,n){const w=toks(text);if(!w.length)return[];return KB.map(e=>{const kw=norm(e.k+' '+e.t).split(' ');return{e,s:w.filter(x=>kw.some(k=>k==x||(x.length>4&&k.startsWith(x.slice(0,5)))) ).length}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,n||3).map(x=>x.e)}
+function courseFact(d){const pre=d.pre.map(c=>c+(PM[c]?' ('+PM[c].n+')':'')),dn=PL.filter(x=>x.pre.includes(d.c)).map(x=>x.c+' '+x.n);
+ return d.c+' · '+d.n+': '+d.p+'º período, '+d.cr+' créditos. Pré-requisitos: '+(pre.join('; ')||'nenhum')+'. Co-requisitos: '+(d.co.join(', ')||'nenhum')+'. Libera: '+(dn.slice(0,6).join('; ')||'nenhuma disciplina')+'.'}
+function context(text){const f=[];nameHits(text).slice(0,3).forEach(d=>f.push(courseFact(d)));profHits(text).forEach(p=>f.push('Professor(a) '+p.n+', '+p.d+(p.e?', e-mail '+p.e:', e-mail não cadastrado')+(p.r?', sala '+p.r:'')));
+ retrieve(text,3).forEach(e=>f.push(e.t+': '+e.a));
+ if(/\b(hoje|aula)/.test(norm(text))){const h=aulasHoje();f.push(h.length?'Aulas de hoje: '+h.map(x=>x.c.n+' '+x.s.s+'-'+x.s.e).join('; '):'Hoje não há aulas cadastradas.')}
+ if(/(trabalho|entrega|prazo)/.test(norm(text))){const t=S.tasks.filter(x=>!x.done).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,5);f.push(t.length?'Próximas entregas: '+t.map(x=>x.t+' ('+fmt(x.due)+')').join('; '):'Nenhum trabalho pendente.')}
+ if(/(credito|progresso|quanto falta)/.test(norm(text)))f.push('Você concluiu '+credDone()+' de '+totCr()+' créditos no Plano de estudos.');
+ return f}
+function basicAnswer(text){const c=context(text);if(!c.length)return{t:'Não encontrei isso na minha base. Tente perguntar sobre disciplinas (ex.: "pré-requisito de EQE359"), professores, estágio, intercâmbio, notas ou presença. Para algo oficial, fale com a Seção de ensino.'};
+ const go=retrieve(text,1)[0];return{t:c.join('\n\n'),go:go&&go.go}}
+const SYS='Você é o Claudinei, assistente da plataforma EQ Planner para alunos de Engenharia Química da Escola de Química da UFRJ. Responda em português do Brasil, de forma curta e clara. Use somente os fatos do CONTEXTO; se não houver resposta nele, diga que não sabe e sugira a Seção de ensino. Nunca invente datas, regras ou e-mails.';
+/* ---------- motores de IA ---------- */
+async function webllmEngine(){
+ if(BOT.eng&&BOT.engName==S.ai.wm)return BOT.eng;
+ if(!navigator.gpu)throw new Error('Este navegador não tem WebGPU. Use Chrome ou Edge atualizado no computador, ou o modo Ollama.');
+ const m=await import('https://esm.run/@mlc-ai/web-llm@0.2.89');
+ BOT.loading='Baixando o modelo…';upd();
+ BOT.eng=await m.CreateMLCEngine(S.ai.wm,{initProgressCallback:r=>{BOT.prog=r.progress||0;BOT.loading=r.text||'Carregando…';upd()}});BOT.engName=S.ai.wm;BOT.loading='';upd();return BOT.eng}
+async function llmStream(text,ctx,onTok){
+ const msgs=[{role:'system',content:SYS+'\n\nCONTEXTO:\n'+(ctx.join('\n')||'(vazio)')}].concat(BOT.msgs.filter(m=>!m.err&&m.t).slice(-7,-1).map(m=>({role:m.r=='u'?'user':'assistant',content:m.t})),[{role:'user',content:text}]);
+ if(S.ai.mode=='webllm'){const e=await webllmEngine(),st=await e.chat.completions.create({messages:msgs,stream:true,temperature:.3,max_tokens:400});for await(const ch of st){const d=ch.choices[0]&&ch.choices[0].delta.content;if(d)onTok(d)}return}
+ const r=await fetch(S.ai.url.replace(/\/$/,'')+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:S.ai.model,messages:msgs,stream:true,options:{temperature:.3}})});
+ if(!r.ok)throw new Error('O Ollama respondeu '+r.status+'. Confira se o modelo "'+S.ai.model+'" está instalado (ollama pull '+S.ai.model+').');
+ const rd=r.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(l){try{const j=JSON.parse(l);if(j.message&&j.message.content)onTok(j.message.content)}catch(e){}}}}}
+async function askBot(text){text=(text||'').trim();if(!text||BOT.busy)return;
+ BOT.msgs.push({r:'u',t:text});const m={r:'b',t:''};BOT.msgs.push(m);BOT.busy=true;draw();
+ const ctx=context(text);
+ try{if(S.ai.mode=='basic'){const a=basicAnswer(text);m.t=a.t;m.go=a.go}
+  else{await llmStream(text,ctx,d=>{m.t+=d;updLast()});if(!m.t.trim())m.t='Sem resposta do modelo.';const g=retrieve(text,1)[0];if(g)m.go=g.go}}
+ catch(er){const a=basicAnswer(text);m.t=(m.t?m.t+'\n\n':'')+'(IA local indisponível: '+er.message+')\n\n'+(m.t?'':a.t);m.go=a.go;m.err=1}
+ BOT.busy=false;draw()}
+/* ---------- tela do chat ---------- */
+const bmsg=m=>'<div class="bm '+m.r+'"><div class="bt">'+esc(m.t||'…').replace(/\n/g,'<br>')+'</div>'+(m.go&&TABS[m.go]?'<button class="b o" data-go="'+m.go+'">Abrir '+esc(TABS[m.go])+'</button>':'')+'</div>';
+function vBot(){const a=S.ai,sug=['Qual o pré-requisito de EQE359?','Quais são minhas aulas hoje?','Como funciona o estágio?','Quantos créditos já concluí?'];
+ const st=a.mode=='basic'?'Modo básico (busca na base do site)':a.mode=='webllm'?'IA no navegador: '+a.wm.split('-q')[0]:'Ollama: '+a.model;
+ return '<h2>Claudinei</h2><p class="mut">Tire dúvidas básicas sobre a plataforma e o curso. <span id="bst">'+esc(st)+'</span></p>'+
+ '<div class="chat"><div class="chat-l" id="chl" aria-live="polite">'+(BOT.msgs.length?BOT.msgs.map(bmsg).join(''):'<div class="bm b"><div class="bt">Oi! Sou o Claudinei. Pergunte sobre disciplinas, professores, estágio, notas ou como usar a plataforma.</div></div><div class="chips2 row2">'+sug.map(s=>'<button class="chip2" data-sg="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>')+'</div>'+
+ '<div class="prog" id="bprog" '+(BOT.loading?'':'hidden')+'><div class="mut" id="bpt">'+esc(BOT.loading)+'</div><div class="bar"><i id="bpb" style="width:'+Math.round(BOT.prog*100)+'%"></i></div></div>'+
+ '<form id="bf" class="chat-f"><input id="bi" autocomplete="off" placeholder="Digite sua dúvida" aria-label="Sua dúvida"><button class="b g" '+(BOT.busy?'disabled':'')+'>Enviar</button></form></div>'+
+ '<div class="sub"><button class="b o" id="bwz">Refazer apresentação inicial</button><button class="b o" id="bclr">Limpar conversa</button></div>'+
+ '<details class="card" id="bset"><summary><b>Ajustes de IA local</b></summary><label for="bmd" style="margin-top:10px">Modo</label><select id="bmd"><option value="basic"'+(a.mode=='basic'?' selected':'')+'>Básico (sem IA, funciona em qualquer aparelho)</option><option value="webllm"'+(a.mode=='webllm'?' selected':'')+'>Llama no navegador (WebLLM)</option><option value="ollama"'+(a.mode=='ollama'?' selected':'')+'>Llama via Ollama no meu computador</option></select>'+
+ '<div id="bw" '+(a.mode=='webllm'?'':'hidden')+'><label for="bwm">Modelo</label><select id="bwm">'+WLM.map(m=>'<option value="'+m[0]+'"'+(a.wm==m[0]?' selected':'')+'>'+m[1]+'</option>').join('')+'</select><p class="mut">Exige WebGPU (Chrome/Edge recentes). O download é feito uma vez e fica em cache; roda 100% no seu aparelho. Em celulares pode ser lento.</p><button class="b o" id="bld">Carregar agora</button></div>'+
+ '<div id="bo" '+(a.mode=='ollama'?'':'hidden')+'><label for="bou">Endereço do Ollama</label><input id="bou" value="'+esc(a.url)+'"><label for="bom">Modelo</label><input id="bom" value="'+esc(a.model)+'"><p class="mut">Instale o Ollama, rode <code>ollama pull '+esc(a.model)+'</code> e inicie com <code>OLLAMA_ORIGINS=*</code> (ou o endereço deste site) para permitir o acesso do navegador.</p></div></details>'}
+function draw(){if(S.tab=='bot')render();else updLast()}
+function updLast(){const l=$('#chl');if(!l)return;const m=BOT.msgs[BOT.msgs.length-1];if(!m||m.r!='b'){return}const els=l.querySelectorAll('.bm');const last=els[els.length-1];if(last){const t=last.querySelector('.bt');if(t)t.innerHTML=esc(m.t||'…').replace(/\n/g,'<br>')}l.scrollTop=l.scrollHeight}
+function upd(){const p=$('#bprog');if(!p)return;p.hidden=!BOT.loading;const t=$('#bpt'),b=$('#bpb');if(t)t.textContent=BOT.loading;if(b)b.style.width=Math.round(BOT.prog*100)+'%'}
+function bindBot(){if(S.tab!='bot')return;const l=$('#chl');if(l)l.scrollTop=l.scrollHeight;
+ if(BOT.pending){const t=BOT.pending;BOT.pending='';askBot(t);return}
+ $('#bf').onsubmit=e=>{e.preventDefault();const i=$('#bi'),v=i.value;i.value='';askBot(v)};
+ q('[data-sg]',b=>b.onclick=()=>askBot(b.dataset.sg));
+ $('#bwz').onclick=openWizard;$('#bclr').onclick=()=>{BOT.msgs=[];render()};
+ const md=$('#bmd');md.onchange=()=>{S.ai.mode=md.value;save();render();$('#bset').open=true};
+ const wm=$('#bwm');if(wm)wm.onchange=()=>{S.ai.wm=wm.value;save()};
+ const u=$('#bou'),m=$('#bom');if(u)u.onchange=()=>{S.ai.url=u.value.trim()||'http://localhost:11434';save()};if(m)m.onchange=()=>{S.ai.model=m.value.trim()||'llama3.2:1b';save()};
+ const ld=$('#bld');if(ld)ld.onclick=async()=>{ld.disabled=true;try{await webllmEngine();BOT.loading='Modelo pronto.';upd()}catch(er){BOT.loading='Erro: '+er.message;upd()}ld.disabled=false}}
+/* ---------- assistente inicial ---------- */
+function importDis(sel){sel.forEach(c=>{const d=PM[c];if(d&&!S.courses.some(x=>x.c==c))S.courses.push({id:uid(),n:d.n,c:d.c,p:'',r:'',sl:[],prev:d.cr>=4?60:30,dadas:0,falt:0,av:[]})});save()}
+function horarios(list){if(!list.length)return;ask('Horários das disciplinas',list.map(c=>({k:c.id,l:c.n+' (ex.: Seg 08:00-10:00, Qua 08:00-10:00)',t:'text',v:slotTxt(c)})),o=>{list.forEach(c=>{c.sl=parseSlots(o[c.id])});save();render()})}
+function openWizard(){const d=$('#cld'),W={sem:S.me?S.me.sem:SEMS[0],per:S.me&&S.me.per?S.me.per:1,obj:S.me?S.me.obj:OBJ[0],areas:new Set(S.me?S.me.areas:[]),sel:new Set(),prev:true},steps=['sem','obj','areas','dis'];let i=0;
+ const ap=Object.keys(AREAS);
+ const cand=()=>PL.filter(x=>x.p==W.per);
+ function paint(){const prog='<div class="wz-p"><i style="width:'+((i+1)/steps.length*100)+'%"></i></div>',head='<div class="row" style="justify-content:flex-start;gap:12px"><span class="cav">'+claudAvatar()+'</span><b>Claudinei</b><button class="x" value="x" aria-label="Fechar" style="margin-left:auto">✕</button></div>';let b='';
+  if(steps[i]=='sem')b='<p class="wz-q">Oi! Eu sou o Claudinei. Vamos montar seu semestre. <b>Qual semestre e período você está cursando?</b></p><div class="chips2 row2">'+SEMS.map(s=>'<button type="button" class="chip2'+(W.sem==s?' on':'')+'" data-v="sem:'+s+'">'+s+'</button>').join('')+'</div><label for="wp" style="margin-top:12px">Período do curso</label><select id="wp">'+[1,2,3,4,5,6,7,8,9,10].map(n=>'<option'+(W.per==n?' selected':'')+' value="'+n+'">'+n+'º período</option>').join('')+'</select>';
+  if(steps[i]=='obj')b='<p class="wz-q"><b>Qual é o seu objetivo acadêmico?</b></p><div class="chips2">'+OBJ.map(s=>'<button type="button" class="chip2'+(W.obj==s?' on':'')+'" data-v="obj:'+s+'">'+s+'</button>').join('')+'</div>';
+  if(steps[i]=='areas')b='<p class="wz-q"><b>Quais áreas despertam seu interesse?</b> Escolha quantas quiser.</p><div class="chips2 row2">'+ap.map(s=>'<button type="button" class="chip2'+(W.areas.has(s)?' on':'')+'" data-a="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>';
+  if(steps[i]=='dis'){const l=cand();if(!W.touched)l.forEach(x=>W.sel.add(x.c));b='<p class="wz-q"><b>Estas são as disciplinas do '+W.per+'º período.</b> Desmarque as que você não vai cursar; elas entram em Aulas.</p><div class="wz-l">'+l.map(x=>'<label class="ck2"><input type="checkbox" data-d="'+x.c+'"'+(W.sel.has(x.c)?' checked':'')+'><span>'+esc(x.c+' · '+x.n)+'</span></label>').join('')+'</div>'+(W.per>1?'<label class="ck2"><input type="checkbox" id="wprev"'+(W.prev?' checked':'')+'><span>Marcar os períodos anteriores como concluídos no Plano de estudos</span></label>':'')}
+  d.innerHTML='<form method="dialog" class="wz">'+head+prog+b+'<div class="sub" style="margin-top:14px">'+(i?'<button type="button" class="b o" id="wb">Voltar</button>':'')+'<button type="button" class="b g" id="wn">'+(i==steps.length-1?'Concluir':'Continuar')+'</button></div></form>';
+  q('[data-v]',e=>e.onclick=()=>{const[k,v]=e.dataset.v.split(':');W[k]=v;paint()});
+  q('[data-a]',e=>e.onclick=()=>{W.areas.has(e.dataset.a)?W.areas.delete(e.dataset.a):W.areas.add(e.dataset.a);paint()});
+  q('[data-d]',e=>e.onchange=()=>{W.touched=1;e.checked?W.sel.add(e.dataset.d):W.sel.delete(e.dataset.d)});
+  const wp=$('#wp');if(wp)wp.onchange=()=>{W.per=+wp.value;W.touched=0;W.sel=new Set()};
+  const wv=$('#wprev');if(wv)wv.onchange=()=>W.prev=wv.checked;
+  const wb=$('#wb');if(wb)wb.onclick=()=>{i--;paint()};
+  $('#wn').onclick=()=>{if(i<steps.length-1){i++;paint();return}finish()}}
+ function finish(){S.me={sem:W.sem,per:+W.per,obj:W.obj,areas:[...W.areas]};
+  if(W.prev&&W.per>1)PL.filter(x=>x.p<W.per&&!/^(ER|CDR)/.test(x.c)).forEach(x=>{if(!S.pst[x.c])S.pst[x.c]='done'});
+  W.sel.forEach(c=>{if(PM[c]&&S.pst[c]!='done')S.pst[c]='doing'});
+  importDis([...W.sel]);save();d.close();go('aulas');setTimeout(()=>horarios(S.courses.filter(c=>!c.sl.length)),250)}
+ paint();d.showModal()}

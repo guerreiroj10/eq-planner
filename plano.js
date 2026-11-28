@@ -1,0 +1,59 @@
+/* Plano de estudos: quadro estilo Trello à esquerda, diagrama no centro, detalhes em painel lateral */
+const stOf=c=>S.pst[c]||'todo';
+const totCr=()=>PL.reduce((a,x)=>a+x.cr,0);
+const credDone=()=>PL.filter(x=>stOf(x.c)=='done').reduce((a,x)=>a+x.cr,0);
+const availNow=x=>stOf(x.c)=='todo'&&x.pre.every(p=>stOf(p)=='done');
+const boardOpen=()=>S.plBd===undefined?window.innerWidth>=1000:!!S.plBd;
+const STL={todo:'Pendente',doing:'Cursando',done:'Concluída'};
+function kcard(x){const st=stOf(x.c);
+ return '<div class="kc '+st+(S.sel==x.c?' sel':'')+'" data-kc data-code="'+x.c+'"><span class="grip" data-grip aria-hidden="true">⋮⋮</span><span class="kt"><small>'+x.c+' · '+x.p+'º período · '+x.cr+' cr</small><b>'+esc(x.n)+'</b></span><button class="kmv" data-mv="'+x.c+'" title="'+(st=='done'?'Voltar para pendentes':'Marcar como concluída')+'" aria-label="'+(st=='done'?'Voltar '+esc(x.n)+' para pendentes':'Marcar '+esc(x.n)+' como concluída')+'">'+(st=='done'?'↺':'✓')+'</button></div>'}
+function board(){const cd=credDone(),tot=totCr(),pc=Math.round(cd/tot*100);
+ return '<aside class="pl-left" aria-label="Minhas disciplinas"><div class="pl-sum"><div class="row"><b>'+cd+' de '+tot+' créditos</b><span class="mut">'+pc+'%</span></div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="mut">Arraste as disciplinas entre as colunas.</div></div>'+
+ [['doing','Cursando'],['todo','Pendentes'],['done','Concluídas']].map(c=>{const l=PL.filter(x=>stOf(x.c)==c[0]);return '<div class="kb kb-'+c[0]+'" data-col="'+c[0]+'"><div class="kh"><b>'+c[1]+'</b><span class="tag">'+l.length+'</span></div><div class="kl">'+(l.map(kcard).join('')||'<div class="kempty">Solte uma disciplina aqui</div>')+'</div></div>'}).join('')+'</aside>'}
+function infoPanel(sel){
+ if(!sel)return '';
+ const x=PM[sel],R=rel(sel),st=stOf(sel);
+ const chips=set=>[...set].map(c=>'<button class="chip2 '+stOf(c)+'" data-pl="'+c+'">'+(stOf(c)=='done'?'✓ ':'')+c+' · '+esc(PM[c].n)+'</button>').join('')||'<span class="mut">nenhum</span>';
+ const ok=x.pre.every(p=>stOf(p)=='done');
+ return '<div class="pr-h"><div><small class="mut">'+x.c+' · '+x.p+'º período · '+x.cr+' créditos</small><h3>'+esc(x.n)+'</h3></div><button class="x" id="plclose" aria-label="Fechar detalhes">✕</button></div>'+
+ '<div class="seg" role="group" aria-label="Situação da disciplina">'+['todo','doing','done'].map(k=>'<button data-st="'+k+'" class="'+(st==k?'on':'')+'">'+STL[k]+'</button>').join('')+'</div>'+
+ (st=='todo'?'<p class="'+(ok?'ok':'warn')+'" style="margin:8px 0 0">'+(x.pre.length?(ok?'Você já concluiu os pré-requisitos: pode cursar.':'Faltam pré-requisitos concluídos.'):'Sem pré-requisitos: pode cursar.')+'</p>':'')+
+ '<h4>Exige</h4><div class="chips2">'+chips(R.up)+'</div><h4>Co-requisitos</h4><div class="chips2">'+chips(R.co)+'</div><h4>Libera</h4><div class="chips2">'+chips(R.dn)+'</div>'+
+ '<p class="mut" style="margin-top:12px">Grade 2010. Pré e co-requisitos lidos do fluxograma; confirme no SIGA antes de se matricular.</p>'}
+function vPlano(){
+ const sel=PM[S.sel]?S.sel:'',R=sel?rel(sel):null,mine=new Set(((S.me&&S.me.areas)||[]).flatMap(a=>AREAS[a]||[])),z=S.plz||1;
+ let cols='';
+ for(let p=1;p<=10;p++)cols+='<div class="col"><div class="col-h">'+p+'º período</div>'+PL.filter(x=>x.p==p&&!(S.plHide&&stOf(x.c)=='done')).map(x=>{const st=stOf(x.c);let k='blk st-'+st;
+  if(sel){k+=x.c==sel?' sel':R.up.has(x.c)?' up':R.dn.has(x.c)?' dn':R.co.has(x.c)?' co':' dim'}else if(mine.has(x.c))k+=' mine';if(availNow(x))k+=' avail';
+  return '<button class="'+k+'" data-pl="'+x.c+'" data-code="'+x.c+'" data-drag><small>'+x.c+'</small><b>'+esc(x.n)+'</b><small>'+x.cr+' créditos'+(st=='done'?' · ✓ concluída':st=='doing'?' · cursando':'')+'</small></button>'}).join('')+'</div>';
+ const bd=boardOpen();
+ return '<div class="pl-top"><div><h2 style="margin:0">Plano de estudos</h2><div class="mut">Toque numa disciplina para ver o que ela exige e libera.</div></div><div class="pl-tools"><button class="b o" id="plbd">'+(bd?'Ocultar minhas disciplinas':'Minhas disciplinas')+'</button><button class="b o" id="plhide">'+(S.plHide?'Mostrar concluídas':'Ocultar concluídas')+'</button><span class="zoom" role="group" aria-label="Zoom"><button class="b o" id="zm" aria-label="Diminuir blocos">−</button><button class="b o" id="zp" aria-label="Aumentar blocos">+</button></span></div></div>'+
+ '<div class="pl-wrap'+(bd?' bd':'')+(sel?' has-r':'')+'" style="--z:'+z+'">'+(bd?board():'')+'<section class="pl-main"><div class="lg"><span style="border-color:var(--amber)">pré-requisito</span><span style="border-color:var(--teal)">libera</span><span style="border-style:dashed;border-color:var(--tx)">co-requisito</span><span class="lg-done">concluída</span><span class="lg-av">pode cursar agora</span>'+(mine.size?'<span style="background:color-mix(in srgb,var(--teal) 16%,var(--card))">do seu perfil</span>':'')+'<button class="b o" id="chain">'+(S.chain?'Cadeia completa':'Só diretas')+'</button></div><div class="plan">'+cols+'</div></section></div>'+
+ '<aside class="pl-right'+(sel?' open':'')+'" id="plr" aria-label="Detalhes da disciplina">'+infoPanel(sel)+'</aside>'}
+
+/* ---------- arrastar e soltar (mouse e toque pela alça) ---------- */
+const DND={armed:false,on:false,code:null,el:null,sx:0,sy:0,ghost:null,just:false,over:null};let _dndInit=false;
+function setSt(code,st){if(st=='todo')delete S.pst[code];else S.pst[code]=st;save()}
+function dndEnd(){if(DND.ghost)DND.ghost.remove();if(DND.el)DND.el.classList.remove('dragging');document.body.classList.remove('dnd');q('.kb.over',k=>k.classList.remove('over'));DND.armed=false;DND.on=false;DND.ghost=null;DND.el=null;DND.over=null}
+function dndInit(){if(_dndInit)return;_dndInit=true;
+ document.addEventListener('pointermove',e=>{if(!DND.armed)return;
+  if(!DND.on){if(Math.hypot(e.clientX-DND.sx,e.clientY-DND.sy)<6)return;DND.on=true;const x=PM[DND.code],g=document.createElement('div');g.className='kc ghost '+stOf(DND.code);g.innerHTML='<span class="kt"><small>'+x.c+'</small><b>'+esc(x.n)+'</b></span>';document.body.appendChild(g);DND.ghost=g;DND.el.classList.add('dragging');document.body.classList.add('dnd')}
+  DND.ghost.style.left=(e.clientX+10)+'px';DND.ghost.style.top=(e.clientY+6)+'px';
+  const t=document.elementFromPoint(e.clientX,e.clientY),k=t&&t.closest?t.closest('.kb'):null;if(k!==DND.over){q('.kb.over',n=>n.classList.remove('over'));if(k)k.classList.add('over');DND.over=k}
+  const sc=document.querySelector('.kb-todo .kl');if(sc&&k&&k.contains(sc)){const r=sc.getBoundingClientRect();if(e.clientY<r.top+30)sc.scrollTop-=10;else if(e.clientY>r.bottom-30)sc.scrollTop+=10}});
+ document.addEventListener('pointerup',e=>{if(!DND.armed)return;if(DND.on){const col=DND.over&&DND.over.dataset.col;DND.just=true;setTimeout(()=>{DND.just=false},60);const c=DND.code;dndEnd();if(col){setSt(c,col)}render()}else dndEnd()});
+ document.addEventListener('pointercancel',()=>{if(DND.armed)dndEnd()});
+ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&S.tab=='plano'&&S.sel){S.sel='';save();render()}})}
+function bindPlano(){
+ if(S.tab!='plano')return;dndInit();
+ q('[data-pl]',b=>b.onclick=()=>{if(DND.just)return;S.sel=S.sel==b.dataset.pl&&!b.closest('.pl-right')?'':b.dataset.pl;save();render()});
+ q('[data-kc]',k=>k.addEventListener('click',e=>{if(DND.just||e.target.closest('[data-mv]'))return;S.sel=S.sel==k.dataset.code?'':k.dataset.code;save();render()}));
+ q('[data-mv]',b=>b.onclick=e=>{e.stopPropagation();const c=b.dataset.mv;setSt(c,stOf(c)=='done'?'todo':'done');render()});
+ q('[data-st]',b=>b.onclick=()=>{setSt(S.sel,b.dataset.st);render()});
+ q('[data-drag],[data-kc]',el=>el.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('[data-mv]'))return;if(e.pointerType!='mouse'&&!e.target.closest('[data-grip]'))return;DND.armed=true;DND.on=false;DND.code=el.dataset.code;DND.el=el;DND.sx=e.clientX;DND.sy=e.clientY}));
+ const cl=$('#plclose');if(cl)cl.onclick=()=>{S.sel='';save();render()};
+ $('#plbd').onclick=()=>{S.plBd=!boardOpen();save();render()};
+ $('#plhide').onclick=()=>{S.plHide=!S.plHide;save();render()};
+ $('#zm').onclick=()=>{S.plz=Math.max(.8,+((S.plz||1)-.1).toFixed(1));save();render()};
+ $('#zp').onclick=()=>{S.plz=Math.min(1.5,+((S.plz||1)+.1).toFixed(1));save();render()};
+}

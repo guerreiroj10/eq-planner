@@ -1,0 +1,39 @@
+/* Menu lateral recolhível */
+const NAV=[
+ ['',[['home','Início']]],
+ ['Estudos',[['aulas','Aulas'],['plano','Plano de estudos'],['notas','Notas'],['pres','Presença'],['agenda','Agenda'],['notes','Anotações']]],
+ ['Carreira',[['emp','Empresas'],['est','Estágio'],['inter','Intercâmbio']]],
+ ['Escola',[['prof','Professores'],['org','Estrutura']]],
+ ['Comunidade',[['bot','Claudinei'],['forum','Fórum']]]];
+const TABS=NAV.flatMap(g=>g[1]);
+const ICON={
+ home:'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+ aulas:'M4 5h16v15H4z M4 10h16 M8 3v4 M16 3v4',
+ plano:'M3 4h6v5H3z M15 4h6v5h-6z M9 16h6v5H9z M6 9v3h12V9 M12 12v4',
+ notas:'M2 9l10-5 10 5-10 5z M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5',
+ pres:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M8 12l3 3 5-6',
+ agenda:'M9 6h11 M9 12h11 M9 18h11 M3.5 6l1.5 1.5L7 5 M3.5 12l1.5 1.5L7 11 M3.5 18l1.5 1.5L7 17',
+ notes:'M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h7',
+ emp:'M4 21V5l8-2v18 M12 9h8v12 M7 8h2 M7 12h2 M7 16h2 M15 13h2 M15 17h2',
+ est:'M3 8h18v12H3z M9 8V5h6v3 M3 13h18',
+ inter:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18',
+ prof:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6 M17 5a3 3 0 0 1 0 6 M18.5 14.5c2 .6 3 2.5 3 5.5',
+ org:'M9 3h6v5H9z M3 16h6v5H3z M15 16h6v5h-6z M12 8v4 M6 16v-4h12v4',
+ bot:'M5 9a7 7 0 0 1 14 0v5a3 3 0 0 1-3 3h-1l-3 4v-4H8a3 3 0 0 1-3-3z M9.5 10v1.5 M14.5 10v1.5',
+ forum:'M4 4h16v12H9l-5 4z M8 9h8 M8 12h5'};
+const ico=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[k]+'"/></svg>';
+function renderNav(){
+ $('#nav').innerHTML=NAV.map(g=>(g[0]?'<div class="sb-g"><span>'+g[0]+'</span></div>':'')+g[1].map(t=>'<button class="nav-i'+(S.tab==t[0]?' on':'')+'" data-t="'+t[0]+'" title="'+t[1]+'" aria-label="'+t[1]+'"'+(S.tab==t[0]?' aria-current="page"':'')+'>'+ico(t[0])+'<span class="lab">'+t[1]+'</span></button>').join('')).join('');
+ 
+}
+const railAuto=()=>S.tab=='plano'&&window.innerWidth>860&&window.innerWidth<1700;
+const railOn=()=>railAuto()?!S.plOpen:!!S.sb;
+function applySb(){const on=railOn();document.body.classList.toggle('sb-collapsed',on);const tg=$('#sbtoggle');if(tg){tg.setAttribute('aria-expanded',String(!on));tg.setAttribute('aria-label',on?'Expandir menu':'Recolher menu');tg.title=on?'Expandir menu':'Recolher menu';const l=tg.querySelector('.lab');if(l)l.textContent=on?'Expandir menu':'Recolher menu'}}
+function initShell(){
+ applySb();
+ $('#sbtoggle').onclick=()=>{if(railAuto())S.plOpen=railOn();else S.sb=!S.sb;save();applySb()};
+ window.addEventListener('resize',applySb);
+ $('#burger').onclick=()=>document.body.classList.toggle('sb-open');
+ $('#scrim').onclick=()=>document.body.classList.remove('sb-open');
+ document.addEventListener('keydown',e=>{if(e.key=='Escape')document.body.classList.remove('sb-open')});
+}
