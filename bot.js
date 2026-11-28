@@ -18,6 +18,9 @@ const KB=[
  {k:'empresa vaga estagio linkedin divulgacao oportunidade',t:'Empresas',a:'A aba Empresas reúne empresas ligadas à Escola de Química e um quadro de vagas com atalho para o LinkedIn.',go:'emp'},
  {k:'forum discussao pergunta comunidade',t:'Fórum',a:'O Fórum funciona como um mural de discussões entre alunos, no estilo Reddit.',go:'forum'},
  {k:'dados privacidade armazenamento localstorage salvo perdi backup',t:'Dados',a:'Seus dados ficam só neste navegador (localStorage); nada é enviado a servidores. Limpar os dados do navegador apaga tudo, então use o .ics para guardar horários.'},
+ {k:'regimento norma regra exame final aprovacao media reprovacao frequencia trancamento horario sobreposto conselho coordenadores',t:'Normas e regimento',a:'A aba Normas e regimento resume o Regimento da EQ: média ≥ 7,0 aprova direto; entre 3,0 e 7,0 há exame final (nota final = média entre média e exame, aprova com ≥ 5,0); frequência mínima de 75%. Pedidos como horário sobreposto ou trancamento fora do prazo são julgados pelo Conselho de Coordenadores.',go:'normas'},
+ {k:'secreta bunker historia livro referencia bibliografia classico industria',t:'Seção Secreta',a:'A Seção Secreta reúne introdução, arquivo histórico, livros clássicos e conexão com a indústria de disciplinas-chave do curso.',go:'bunker'},
+ {k:'iniciativa empresa junior liga equipe competicao legado lieq hands fluxo minerva nautilus reditus',t:'Iniciativas UFRJ',a:'A aba Iniciativas UFRJ lista empresas juniores, ligas e equipes de competição da EQ e da Poli, com links.',go:'inic'},
  {k:'ia modelo llama local ollama webllm inteligencia',t:'IA local',a:'Em Ajustes do chat você pode ligar um modelo Llama: dentro do navegador (WebLLM, precisa de WebGPU e baixa ~0,7 GB uma vez) ou via Ollama no seu computador. Sem isso, respondo por busca na base do site.'}];
 function nameHits(t){const q=norm(t);return PL.filter(d=>q.includes(norm(d.c))||(norm(d.n).length>7&&q.includes(norm(d.n))))}
 function profHits(t){const w=toks(t);if(!w.length)return[];return allProf().filter(p=>{const n=norm(p.n);return w.filter(x=>x.length>3&&n.includes(x)).length>=1&&/prof|docente|email|contato|sala/.test(norm(t))}).slice(0,3)}
@@ -26,8 +29,13 @@ function courseFact(d){const pre=d.pre.map(c=>c+(PM[c]?' ('+PM[c].n+')':'')),dn=
  return d.c+' · '+d.n+': '+d.p+'º período, '+d.cr+' créditos. Pré-requisitos: '+(pre.join('; ')||'nenhum')+'. Co-requisitos: '+(d.co.join(', ')||'nenhum')+'. Libera: '+(dn.slice(0,6).join('; ')||'nenhuma disciplina')+'.'}
 function context(text){const f=[];nameHits(text).slice(0,3).forEach(d=>f.push(courseFact(d)));profHits(text).forEach(p=>f.push('Professor(a) '+p.n+', '+p.d+(p.e?', e-mail '+p.e:', e-mail não cadastrado')+(p.r?', sala '+p.r:'')));
  retrieve(text,3).forEach(e=>f.push(e.t+': '+e.a));
+ const qn=norm(text),qt=toks(text);
+ if(typeof DEST!='undefined')DEST.forEach(d=>{if(qn.includes(norm(d.n)))f.push('Parceiras em '+d.n+': '+d.p.map(p=>p.n+' ('+p.m.map(m=>MOD[m]).join(', ')+', via '+p.u+')').join('; ')+'. Fonte: lista de acordos SGRI-UFRJ; confirme vigência nos editais.')});
+ if(typeof INIC!='undefined')INIC.forEach(x=>{if(qn.includes(norm(x.n)))f.push(x.n+': '+x.d)});
+ if(typeof REG!='undefined'){const sc=REG.flatMap(t=>t[1]).map(a=>({a,s:qt.filter(w=>w.length>3&&norm(a[1]+' '+a[2]).includes(w)).length})).filter(x=>x.s>1).sort((x,y)=>y.s-x.s).slice(0,2);sc.forEach(x=>f.push('Regimento da EQ, art. '+x.a[0]+' ('+x.a[1]+'): '+x.a[2]))}
+ if(typeof BUNK!='undefined')nameHits(text).slice(0,1).forEach(d=>{const k=BUNK.find(x=>x.c==d.c||x.x==d.c);if(k)f.push('Sobre '+d.n+': '+k.i+' Na indústria: '+k.n)});
  if(/\b(hoje|aula)/.test(norm(text))){const h=aulasHoje();f.push(h.length?'Aulas de hoje: '+h.map(x=>x.c.n+' '+x.s.s+'-'+x.s.e).join('; '):'Hoje não há aulas cadastradas.')}
- if(/(trabalho|entrega|prazo)/.test(norm(text))){const t=S.tasks.filter(x=>!x.done).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,5);f.push(t.length?'Próximas entregas: '+t.map(x=>x.t+' ('+fmt(x.due)+')').join('; '):'Nenhum trabalho pendente.')}
+ if(/(trabalho|entrega|prazo)/.test(norm(text))){const t=S.tasks.filter(x=>!x.done).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,5);f.push(t.length?'Próximas entregas: '+t.map(x=>x.t+' ('+x.due.split('-').reverse().join('/')+')').join('; '):'Nenhum trabalho pendente.')}
  if(/(credito|progresso|quanto falta)/.test(norm(text)))f.push('Você concluiu '+credDone()+' de '+totCr()+' créditos no Plano de estudos.');
  return f}
 function basicAnswer(text){const c=context(text);if(!c.length)return{t:'Não encontrei isso na minha base. Tente perguntar sobre disciplinas (ex.: "pré-requisito de EQE359"), professores, estágio, intercâmbio, notas ou presença. Para algo oficial, fale com a Seção de ensino.'};
@@ -54,7 +62,8 @@ async function askBot(text){text=(text||'').trim();if(!text||BOT.busy)return;
  catch(er){const a=basicAnswer(text);m.t=(m.t?m.t+'\n\n':'')+'(IA local indisponível: '+er.message+')\n\n'+(m.t?'':a.t);m.go=a.go;m.err=1}
  BOT.busy=false;draw()}
 /* ---------- tela do chat ---------- */
-const bmsg=m=>'<div class="bm '+m.r+'"><div class="bt">'+esc(m.t||'…').replace(/\n/g,'<br>')+'</div>'+(m.go&&TABS[m.go]?'<button class="b o" data-go="'+m.go+'">Abrir '+esc(TABS[m.go])+'</button>':'')+'</div>';
+const tabName=k=>(TABS.find(t=>t[0]==k)||[])[1];
+const bmsg=m=>'<div class="bm '+m.r+'"><div class="bt">'+esc(m.t||'…').replace(/\n/g,'<br>')+'</div>'+(m.go&&tabName(m.go)?'<button class="b o sm" data-go="'+m.go+'">Abrir '+esc(tabName(m.go))+'</button>':'')+'</div>';
 function vBot(){const a=S.ai,sug=['Qual o pré-requisito de EQE359?','Quais são minhas aulas hoje?','Como funciona o estágio?','Quantos créditos já concluí?'];
  const st=a.mode=='basic'?'Modo básico (busca na base do site)':a.mode=='webllm'?'IA no navegador: '+a.wm.split('-q')[0]:'Ollama: '+a.model;
  return '<h2>Claudinei</h2><p class="mut">Tire dúvidas básicas sobre a plataforma e o curso. <span id="bst">'+esc(st)+'</span></p>'+
@@ -65,8 +74,8 @@ function vBot(){const a=S.ai,sug=['Qual o pré-requisito de EQE359?','Quais são
  '<details class="card" id="bset"><summary><b>Ajustes de IA local</b></summary><label for="bmd" style="margin-top:10px">Modo</label><select id="bmd"><option value="basic"'+(a.mode=='basic'?' selected':'')+'>Básico (sem IA, funciona em qualquer aparelho)</option><option value="webllm"'+(a.mode=='webllm'?' selected':'')+'>Llama no navegador (WebLLM)</option><option value="ollama"'+(a.mode=='ollama'?' selected':'')+'>Llama via Ollama no meu computador</option></select>'+
  '<div id="bw" '+(a.mode=='webllm'?'':'hidden')+'><label for="bwm">Modelo</label><select id="bwm">'+WLM.map(m=>'<option value="'+m[0]+'"'+(a.wm==m[0]?' selected':'')+'>'+m[1]+'</option>').join('')+'</select><p class="mut">Exige WebGPU (Chrome/Edge recentes). O download é feito uma vez e fica em cache; roda 100% no seu aparelho. Em celulares pode ser lento.</p><button class="b o" id="bld">Carregar agora</button></div>'+
  '<div id="bo" '+(a.mode=='ollama'?'':'hidden')+'><label for="bou">Endereço do Ollama</label><input id="bou" value="'+esc(a.url)+'"><label for="bom">Modelo</label><input id="bom" value="'+esc(a.model)+'"><p class="mut">Instale o Ollama, rode <code>ollama pull '+esc(a.model)+'</code> e inicie com <code>OLLAMA_ORIGINS=*</code> (ou o endereço deste site) para permitir o acesso do navegador.</p></div></details>'}
-function draw(){if(S.tab=='bot')render();else updLast()}
-function updLast(){const l=$('#chl');if(!l)return;const m=BOT.msgs[BOT.msgs.length-1];if(!m||m.r!='b'){return}const els=l.querySelectorAll('.bm');const last=els[els.length-1];if(last){const t=last.querySelector('.bt');if(t)t.innerHTML=esc(m.t||'…').replace(/\n/g,'<br>')}l.scrollTop=l.scrollHeight}
+function draw(){if(S.tab=='bot')render();else updLast();paintF()}
+function updLast(){['#fl'].forEach(s=>{const f=$(s);if(!f)return;const m=BOT.msgs[BOT.msgs.length-1];if(!m||m.r!='b')return;const e=f.querySelectorAll('.bm'),la=e[e.length-1];if(la){const t=la.querySelector('.bt');if(t)t.innerHTML=esc(m.t||'…').replace(/\n/g,'<br>')}f.scrollTop=f.scrollHeight});const l=$('#chl');if(!l)return;const m=BOT.msgs[BOT.msgs.length-1];if(!m||m.r!='b'){return}const els=l.querySelectorAll('.bm');const last=els[els.length-1];if(last){const t=last.querySelector('.bt');if(t)t.innerHTML=esc(m.t||'…').replace(/\n/g,'<br>')}l.scrollTop=l.scrollHeight}
 function upd(){const p=$('#bprog');if(!p)return;p.hidden=!BOT.loading;const t=$('#bpt'),b=$('#bpb');if(t)t.textContent=BOT.loading;if(b)b.style.width=Math.round(BOT.prog*100)+'%'}
 function bindBot(){if(S.tab!='bot')return;const l=$('#chl');if(l)l.scrollTop=l.scrollHeight;
  if(BOT.pending){const t=BOT.pending;BOT.pending='';askBot(t);return}
@@ -101,3 +110,17 @@ function openWizard(){const d=$('#cld'),W={sem:S.me?S.me.sem:SEMS[0],per:S.me&&S
   W.sel.forEach(c=>{if(PM[c]&&S.pst[c]!='done')S.pst[c]='doing'});
   importDis([...W.sel]);save();d.close();go('aulas');setTimeout(()=>horarios(S.courses.filter(c=>!c.sl.length)),250)}
  paint();d.showModal()}
+
+/* ---------- caixa flutuante do Claudinei ---------- */
+const FSUG=['Como funciona o exame final?','Quais universidades parceiras na França?','Como faço estágio?'];
+function paintF(){const l=$('#fl');if(!l)return;
+ l.innerHTML=BOT.msgs.length?BOT.msgs.map(bmsg).join(''):'<div class="bm b"><div class="bt">Oi! Sou o Claudinei. Pergunte sobre disciplinas, regras, estágio ou intercâmbio.</div></div><div class="fsg">'+FSUG.map(s=>'<button class="chip2" data-fsg="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>';
+ l.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{fopen(false);go(x.dataset.go)});l.querySelectorAll('[data-fsg]').forEach(x=>x.onclick=()=>askBot(x.dataset.fsg));
+ const st=$('#fst');if(st)st.textContent=S.ai.mode=='basic'?'Modo básico':S.ai.mode=='webllm'?'Llama no navegador':'Llama via Ollama';
+ const fb=$('#ff button');if(fb)fb.disabled=BOT.busy;l.scrollTop=l.scrollHeight}
+function fopen(on){const p=$('#fchat'),f=$('#fab');if(!p)return;p.hidden=!on;f.setAttribute('aria-expanded',String(on));document.body.classList.toggle('fc-open',on);if(on){paintF();setTimeout(()=>{const i=$('#fi');if(i&&window.innerWidth>860)i.focus()},50)}}
+function initFab(){const f=$('#fab');if(!f||f.dataset.ok)return;f.dataset.ok=1;
+ f.innerHTML='<span class="cav">'+claudAvatar()+'</span><span class="fab-l">Claudinei</span>';$('#fchat .cav').innerHTML=claudAvatar();
+ f.onclick=()=>fopen($('#fchat').hidden);$('#fx').onclick=()=>fopen(false);$('#fexp').onclick=()=>{fopen(false);go('bot')};
+ $('#ff').onsubmit=e=>{e.preventDefault();const i=$('#fi'),v=i.value;i.value='';askBot(v)};
+ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#fchat').hidden)fopen(false)})}

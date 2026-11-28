@@ -3,8 +3,8 @@ const NAV=[
  ['',[['home','Início']]],
  ['Estudos',[['aulas','Aulas'],['plano','Plano de estudos'],['notas','Notas'],['pres','Presença'],['agenda','Agenda'],['notes','Anotações']]],
  ['Carreira',[['emp','Empresas'],['est','Estágio'],['inter','Intercâmbio']]],
- ['Escola',[['prof','Professores'],['org','Estrutura']]],
- ['Comunidade',[['bot','Claudinei'],['forum','Fórum']]]];
+ ['Escola',[['prof','Professores'],['org','Estrutura'],['normas','Normas e regimento']]],
+ ['Comunidade',[['bot','Claudinei'],['forum','Fórum'],['inic','Iniciativas UFRJ'],['bunker','Seção Secreta']]]];
 const TABS=NAV.flatMap(g=>g[1]);
 const ICON={
  home:'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
@@ -20,7 +20,10 @@ const ICON={
  prof:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6 M17 5a3 3 0 0 1 0 6 M18.5 14.5c2 .6 3 2.5 3 5.5',
  org:'M9 3h6v5H9z M3 16h6v5H3z M15 16h6v5h-6z M12 8v4 M6 16v-4h12v4',
  bot:'M5 9a7 7 0 0 1 14 0v5a3 3 0 0 1-3 3h-1l-3 4v-4H8a3 3 0 0 1-3-3z M9.5 10v1.5 M14.5 10v1.5',
- forum:'M4 4h16v12H9l-5 4z M8 9h8 M8 12h5'};
+ forum:'M4 4h16v12H9l-5 4z M8 9h8 M8 12h5',
+ normas:'M12 3v18 M6 21h12 M4 7h16 M7 7l-3 7a3 3 0 0 0 6 0z M17 7l-3 7a3 3 0 0 0 6 0z',
+ inic:'M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z',
+ bunker:'M4 4h3v16H4z M9 4h3v16H9z M14.2 5.3l2.9-.8 4.1 15.5-2.9.8z M3 21h18'};
 const ico=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[k]+'"/></svg>';
 function renderNav(){
  $('#nav').innerHTML=NAV.map(g=>(g[0]?'<div class="sb-g"><span>'+g[0]+'</span></div>':'')+g[1].map(t=>'<button class="nav-i'+(S.tab==t[0]?' on':'')+'" data-t="'+t[0]+'" title="'+t[1]+'" aria-label="'+t[1]+'"'+(S.tab==t[0]?' aria-current="page"':'')+'>'+ico(t[0])+'<span class="lab">'+t[1]+'</span></button>').join('')).join('');

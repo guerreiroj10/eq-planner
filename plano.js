@@ -7,8 +7,14 @@ const boardOpen=()=>S.plBd===undefined?window.innerWidth>=1000:!!S.plBd;
 const STL={todo:'Pendente',doing:'Cursando',done:'Concluída'};
 function kcard(x){const st=stOf(x.c);
  return '<div class="kc '+st+(S.sel==x.c?' sel':'')+'" data-kc data-code="'+x.c+'"><span class="grip" data-grip aria-hidden="true">⋮⋮</span><span class="kt"><small>'+x.c+' · '+x.p+'º período · '+x.cr+' cr</small><b>'+esc(x.n)+'</b></span><button class="kmv" data-mv="'+x.c+'" title="'+(st=='done'?'Voltar para pendentes':'Marcar como concluída')+'" aria-label="'+(st=='done'?'Voltar '+esc(x.n)+' para pendentes':'Marcar '+esc(x.n)+' como concluída')+'">'+(st=='done'?'↺':'✓')+'</button></div>'}
-function board(){const cd=credDone(),tot=totCr(),pc=Math.round(cd/tot*100);
- return '<aside class="pl-left" aria-label="Minhas disciplinas"><div class="pl-sum"><div class="row"><b>'+cd+' de '+tot+' créditos</b><span class="mut">'+pc+'%</span></div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="mut">Arraste as disciplinas entre as colunas.</div></div>'+
+const curPer=()=>{if(S.plPer)return S.plPer;if(S.me&&S.me.per)return +S.me.per;const d=PL.filter(x=>stOf(x.c)=='doing').map(x=>x.p);return d.length?Math.min(...d):1};
+function board(){const cd=credDone(),tot=totCr(),pc=Math.round(cd/tot*100),P=curPer(),lp=PL.filter(x=>x.p==P),pt=lp.reduce((a,x)=>a+x.cr,0),
+ pd=lp.filter(x=>stOf(x.c)=='done').reduce((a,x)=>a+x.cr,0),pg=lp.filter(x=>stOf(x.c)=='doing').reduce((a,x)=>a+x.cr,0),pdp=pt?pd/pt*100:0,pgp=pt?pg/pt*100:0,
+ cur=PL.filter(x=>stOf(x.c)=='doing').reduce((a,x)=>a+x.cr,0),any=Object.keys(S.pst).length;
+ return '<aside class="pl-left" aria-label="Minhas disciplinas"><div class="pl-sum"><div class="row"><b>'+cd+' de '+tot+' créditos</b><span class="row" style="gap:6px"><span class="mut">'+pc+'%</span><button class="rcy'+(window._rcy?' arm':'')+'" id="rcy" title="Limpar Cursando e Concluídas" aria-label="Limpar todas as disciplinas de Cursando e Concluídas"'+(any?'':' disabled')+'>'+(window._rcy?'Confirmar?':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l-3 3 3 3 M4 7h10a6 6 0 0 1 0 12h-4 M17 20l3-3-3-3"/></svg>')+'</button></span></div><div class="bar"><i style="width:'+pc+'%"></i></div>'+
+ '<div class="row pper"><span class="row" style="gap:4px"><button class="pnav" data-pp="-1" aria-label="Período anterior"'+(P<=1?' disabled':'')+'>‹</button><b>'+P+'º período</b><button class="pnav" data-pp="1" aria-label="Próximo período"'+(P>=10?' disabled':'')+'>›</button></span><span class="mut">'+(pd+pg)+' de '+pt+' cr</span></div>'+
+ '<div class="bar bar2" role="img" aria-label="'+pd+' créditos concluídos e '+pg+' cursando de '+pt+' no '+P+'º período"><i class="bd" style="width:'+pdp+'%"></i><i class="bg2" style="width:'+pgp+'%"></i></div>'+
+ '<div class="mut lgd"><span><i class="dot bd"></i>'+pd+' concluídos</span><span><i class="dot bg2"></i>'+pg+' cursando</span><span>Semestre: '+cur+' cr em curso</span></div></div>'+
  [['doing','Cursando'],['todo','Pendentes'],['done','Concluídas']].map(c=>{const l=PL.filter(x=>stOf(x.c)==c[0]);return '<div class="kb kb-'+c[0]+'" data-col="'+c[0]+'"><div class="kh"><b>'+c[1]+'</b><span class="tag">'+l.length+'</span></div><div class="kl">'+(l.map(kcard).join('')||'<div class="kempty">Solte uma disciplina aqui</div>')+'</div></div>'}).join('')+'</aside>'}
 function infoPanel(sel){
  if(!sel)return '';
@@ -46,6 +52,8 @@ function dndInit(){if(_dndInit)return;_dndInit=true;
  document.addEventListener('keydown',e=>{if(e.key=='Escape'&&S.tab=='plano'&&S.sel){S.sel='';save();render()}})}
 function bindPlano(){
  if(S.tab!='plano')return;dndInit();
+ const rc=$('#rcy');if(rc)rc.onclick=()=>{if(!window._rcy){window._rcy=1;render();clearTimeout(window._rcyT);window._rcyT=setTimeout(()=>{window._rcy=0;if(S.tab=='plano')render()},3500);return}window._rcy=0;S.pst={};S.sel='';save();render()};
+ q('[data-pp]',b=>b.onclick=()=>{S.plPer=Math.max(1,Math.min(10,curPer()+ +b.dataset.pp));save();render()});
  q('[data-pl]',b=>b.onclick=()=>{if(DND.just)return;S.sel=S.sel==b.dataset.pl&&!b.closest('.pl-right')?'':b.dataset.pl;save();render()});
  q('[data-kc]',k=>k.addEventListener('click',e=>{if(DND.just||e.target.closest('[data-mv]'))return;S.sel=S.sel==k.dataset.code?'':k.dataset.code;save();render()}));
  q('[data-mv]',b=>b.onclick=e=>{e.stopPropagation();const c=b.dataset.mv;setSt(c,stOf(c)=='done'?'todo':'done');render()});

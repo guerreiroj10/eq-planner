@@ -10,3 +10,12 @@ Projeto educacional de estudantes, sem vínculo oficial com a UFRJ. Docentes con
 - **Plano de estudos** em tela cheia: quadros Pendentes/Cursando/Concluídas (arraste), diagrama com zoom e painel de detalhes à direita.
 - **Google Agenda**: botão nas abas Aulas e Agenda. Exportação `.ics` funciona sempre; a conexão direta exige um ID de cliente OAuth em `gcal.js` (`GCAL.clientId`) com a origem `https://guerreiroj10.github.io` autorizada.
 - **IA local** (aba Claudinei → Ajustes): modo básico (busca na base), Llama no navegador via WebLLM (WebGPU) ou Llama via Ollama (`OLLAMA_ORIGINS`).
+
+## Novidades (cientista, chat flutuante, novas abas)
+- **Início** com o cientista criado pelo autor do projeto (`cientista-1200.webp` / `cientista-720.webp`, 1:1 com fundo transparente): flutua, inclina com o cursor, olhos seguem o ponteiro, raios saem das pontas do cabelo e os tubos borbulham.
+- **Claudinei flutuante** no canto inferior direito de todas as abas.
+- **Intercâmbio**: guia escrito por alunos, layout largo e painel com universidades parceiras por país (toque no globo). Fonte dos acordos: listas da SGRI-UFRJ (mar/2024).
+- **Estrutura**: organograma clicável (Regimento da EQ + páginas oficiais) com membros de cada bloco; **Professores** com perfil individual, funções na EQ e campos de atuação editáveis/importáveis.
+- **Normas e regimento** (`docs/regimento-eq-2020.pdf`), **Seção Secreta** e **Iniciativas UFRJ**.
+- **Plano de estudos**: barra de créditos do período atual e botão de reciclar status.
+- **Notas** seguem o art. 54 do Regimento (aprovação direta com média 7,0; exame final entre 3,0 e 7,0).
