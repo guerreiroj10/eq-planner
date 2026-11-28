@@ -24,7 +24,7 @@ const ICON={
  normas:'M12 3v18 M6 21h12 M4 7h16 M7 7l-3 7a3 3 0 0 0 6 0z M17 7l-3 7a3 3 0 0 0 6 0z',
  inic:'M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z',
  bunker:'M4 4h3v16H4z M9 4h3v16H9z M14.2 5.3l2.9-.8 4.1 15.5-2.9.8z M3 21h18'};
-const ico=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[k]+'"/></svg>';
+const ico=k=>k=='bot'?'<img class="nav-av" src="claudinei.webp" alt="" aria-hidden="true">':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[k]+'"/></svg>';
 function renderNav(){
  $('#nav').innerHTML=NAV.map(g=>(g[0]?'<div class="sb-g"><span>'+g[0]+'</span></div>':'')+g[1].map(t=>'<button class="nav-i'+(S.tab==t[0]?' on':'')+'" data-t="'+t[0]+'" title="'+t[1]+'" aria-label="'+t[1]+'"'+(S.tab==t[0]?' aria-current="page"':'')+'>'+ico(t[0])+'<span class="lab">'+t[1]+'</span></button>').join('')).join('');
  

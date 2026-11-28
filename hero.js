@@ -18,7 +18,7 @@ function dash(){
  '<div class="card claud"><div class="row" style="justify-content:flex-start;gap:12px"><span class="cav">'+claudAvatar()+'</span><div><h3>Claudinei</h3><div class="mut">'+(m?esc('Semestre '+m.sem+(m.per?' · '+m.per+'º período':'')+' · '+m.obj):'Ainda não conheço você.')+'</div></div></div>'+
  '<form id="hq" class="hq"><input id="hqi" placeholder="Pergunte algo, ex.: como faço estágio?" aria-label="Pergunte ao Claudinei"><button class="b g">Perguntar</button></form><div class="sub"><button class="b o" data-wz>'+(m?'Atualizar meu perfil':'Fazer o perfil inicial')+'</button></div></div>'+
  '</div><h2 style="margin-top:22px">Atalhos</h2><div class="qgrid">'+quick.map(q=>'<button class="qt" data-go="'+q[0]+'">'+ico(q[0])+'<b>'+q[1]+'</b><span>'+q[2]+'</span></button>').join('')+'</div></div></section>'}
-function claudAvatar(){return '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="cg" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#6f86ff"/><stop offset="1" stop-color="#0213a6"/></radialGradient></defs><circle cx="24" cy="26" r="18" fill="url(#cg)"/><circle cx="17" cy="25" r="3.4" fill="#fff"/><circle cx="31" cy="25" r="3.4" fill="#fff"/><circle cx="17.8" cy="25.4" r="1.6" fill="#0b1240"/><circle cx="31.8" cy="25.4" r="1.6" fill="#0b1240"/><path d="M17 33c2 2.2 12 2.2 14 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M26 2l-5 9h4l-3 8 8-11h-4z" fill="#ffd54a"/></svg>'}
+function claudAvatar(){return '<img class="cav-img" src="claudinei.webp" alt="" width="48" height="48" decoding="async">'}
 function bindHome(){
  const c=$('#cta');if(c)c.onclick=()=>openWizard();
  q('[data-wz]',b=>b.onclick=()=>openWizard());
