@@ -50,4 +50,17 @@ function schUp(){const g=SD.drag;SD.drag=null;if(!g)return;document.body.classLi
  else schPaint(true)}
 document.addEventListener('pointermove',e=>{if(SD.drag)schMove(e)},{passive:false});
 document.addEventListener('pointerup',schUp);document.addEventListener('pointercancel',()=>{if(SD.drag&&SD.drag.ghost)SD.drag.ghost.remove();SD.drag=null;document.body.classList.remove('dnd');document.querySelectorAll('.sch-prev').forEach(p=>p.remove())});
-function bindSched(){if(S.tab!='aulas')return;q('#hor,#hor2',b=>b.onclick=openSched)}
+function bindSched(){if(S.tab!='aulas')return;q('#hor,#hor2',b=>b.onclick=openSched);const a=$('.ag'),t=$('.ag-hd .today');if(a&&t&&a.scrollWidth>a.clientWidth)a.scrollLeft=Math.max(0,t.offsetLeft-60)}
+/* ---------- Mapa de aulas: grade semanal em calendário ---------- */
+function vAulas(){const hh=52,all=[];S.courses.forEach(c=>c.sl.forEach((s,i)=>all.push({c,i,d:s.d,s:mm(s.s),e:mm(s.e)})));
+ const h0=Math.min(8,...all.map(x=>Math.floor(x.s/60))),h1=Math.max(18,...all.map(x=>Math.ceil(x.e/60))),hrs=[];for(let h=h0;h<h1;h++)hrs.push(h);
+ const now=new Date(),td=now.getDay(),nm2=now.getHours()*60+now.getMinutes(),sh=S.courses.filter(c=>!c.sl.length),tot=all.reduce((a,x)=>a+(x.e-x.s),0)/60;
+ const col=d=>{const l=lanes(all.filter(x=>x.d==d).map(x=>Object.assign({},x)));
+  return '<div class="ag-day'+(d==td?' today':'')+'" aria-label="'+DIAS[d]+'">'+l.map(x=>'<button class="ag-blk" data-ec="'+x.c.id+'" style="--c:'+ccol(x.c)+';top:'+((x.s-h0*60)/60*hh)+'px;height:'+Math.max(22,(x.e-x.s)/60*hh-3)+'px;left:calc('+(x.lane*100/x.n)+'% + 3px);width:calc('+(100/x.n)+'% - 6px)" title="'+esc(x.c.n+' · '+hm(x.s)+'–'+hm(x.e))+'"><b>'+esc(x.c.n)+'</b><small>'+hm(x.s)+'–'+hm(x.e)+'</small>'+(x.c.r?'<small class="ag-r">'+esc(x.c.r)+'</small>':'')+'</button>').join('')+
+  (d==td&&nm2>=h0*60&&nm2<=h1*60?'<div class="ag-now" style="top:'+((nm2-h0*60)/60*hh)+'px"><i></i></div>':'')+'</div>'};
+ return '<div class="ag-top"><div><h2>Mapa de aulas</h2><p class="mut">'+all.length+' aula(s) por semana · '+fmt(tot).replace(',0','')+' h em sala. Toque numa aula para editar sala e professor.</p></div><div class="sub" style="margin:0"><button class="b g" id="hor2">🗓 Editar horários</button></div></div>'+gBtn()+
+ (sh.length?'<div class="card ag-warn"><b>'+sh.length+' disciplina(s) sem horário:</b> '+sh.map(c=>esc(c.n)).join(', ')+'. <button class="b o sm" id="hor">Encaixar na semana</button></div>':'')+
+ (window.innerWidth<860?'<p class="mut" style="margin:0 0 6px">Deslize a grade para o lado para ver os outros dias.</p>':'')+'<div class="ag"><div class="ag-hd"><span></span>'+[1,2,3,4,5,6].map(d=>'<span class="'+(d==td?'today':'')+'">'+DIAS[d]+(d==td?' · hoje':'')+'</span>').join('')+'</div>'+
+ '<div class="ag-g" style="--hh:'+hh+'px;height:'+(h1-h0)*hh+'px"><div class="ag-t">'+hrs.map(h=>'<span style="top:'+(h-h0)*hh+'px">'+String(h).padStart(2,'0')+':00</span>').join('')+'</div>'+[1,2,3,4,5,6].map(col).join('')+'</div></div>'+
+ '<h3>Disciplinas do semestre</h3><div class="ag-list">'+S.courses.map(c=>'<button class="ag-c" data-ec="'+c.id+'" style="--c:'+ccol(c)+'"><i></i><span><b>'+esc(c.n)+'</b><small>'+esc(slotTxt(c)||'sem horário')+(c.r?' · '+esc(c.r):'')+'</small></span></button>').join('')+'</div>'+
+ '<button class="b fab" id="add">+ Disciplina</button>'}
