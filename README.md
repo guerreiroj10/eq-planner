@@ -19,3 +19,10 @@ Projeto educacional de estudantes, sem vínculo oficial com a UFRJ. Docentes con
 - **Normas e regimento** (`docs/regimento-eq-2020.pdf`), **Seção Secreta** e **Iniciativas UFRJ**.
 - **Plano de estudos**: barra de créditos do período atual e botão de reciclar status.
 - **Notas** seguem o art. 54 do Regimento (aprovação direta com média 7,0; exame final entre 3,0 e 7,0).
+
+## Conta e sincronização (Supabase)
+1. Crie um projeto em supabase.com e rode `supabase/schema.sql` no SQL Editor.
+2. Em Authentication → URL Configuration, use `https://guerreiroj10.github.io/eq-planner/` como Site URL e Redirect URL.
+3. Copie Project URL e anon key (Project Settings → API) para `SB.url` e `SB.key` em `cloud.js`. Para testar antes, use o botão Entrar → "Configurar Supabase".
+4. Opcional: `SB.google=true` após ativar o provedor Google; `SB.domains=['ufrj.br']` para aceitar só e-mails da UFRJ.
+Sem configuração, o app funciona em modo convidado (dados só no navegador).

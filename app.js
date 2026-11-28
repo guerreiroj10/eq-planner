@@ -9,7 +9,7 @@ courses:[
 tasks:[],notes:[],vagas:[],emp:EMP}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.courses)S=seed();
 S.prof=S.prof||[];S.ov=S.ov||{};S.est=S.est||{};S.od=S.od||'';S.dest=S.dest||'';S.etp=S.etp||'obr';S.eCr=S.eCr||'';S.eH=S.eH||'20';S.sb=!!S.sb;S.pst=S.pst||{};S.plz=S.plz||1;S.plHide=!!S.plHide;S.gc=S.gc||{};S.popOff=!!S.popOff;S.me=S.me||null;S.pf=S.pf||'';S.sel=S.sel||'';S.nick=S.nick||'';S.sort=S.sort||'top';S.open=S.open||0;S.chain=!!S.chain;S.cl=!!S.cl;S.posts=S.posts||[{id:1,t:'Bem-vindos ao fórum da EQ (versão alfa)',x:'Espaço para dúvidas, dicas de estágio e materiais. Nesta versão as postagens ficam salvas só no seu aparelho.',tag:'Geral',u:'claudinei',ts:Date.now(),v:1,my:0,cm:[]}];
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof cloudQueue=='function')cloudQueue()};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Date.now()+Math.floor(Math.random()*999);
 const $=s=>document.querySelector(s);

@@ -394,3 +394,13 @@ body.on-bot .cfab,body.fc-open .cfab{display:none}
 .ag-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-bottom:70px}
 .ag-c{display:flex;gap:10px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;color:var(--tx)}.ag-c i{display:none}.ag-c span{display:flex;flex-direction:column}.ag-c small{color:var(--mut);font-size:12px}
 @media(max-width:860px){.ag-hd,.ag-g{grid-template-columns:44px repeat(6,minmax(96px,1fr))}}
+
+/* conta */
+.nav-i.acct{align-items:center}.nav-i.acct svg{flex:none}.nav-i.acct .lab{display:flex;flex-direction:column;line-height:1.2;min-width:0}.nav-i.acct .lab small{font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc-av{flex:none;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--amber),#ff8a00);color:#1a1200;display:inline-flex;align-items:center;justify-content:center;font:800 13px Montserrat,sans-serif}.acc-av.big{width:48px;height:48px;font-size:20px}
+.acc-s.s-ok{color:#7ee2a8}.acc-s.s-err{color:#ff9b9b}.acc-s.s-pend,.acc-s.s-sync{color:#ffd54a}.acc .acc-s.s-ok{color:#2e9e6b}.acc .acc-s.s-pend,.acc .acc-s.s-sync{color:#b8860b}.acc .acc-s.s-err{color:#c0392b}
+#acd{border:0;border-radius:18px;padding:22px;max-width:440px;width:calc(100% - 28px);background:var(--card);color:var(--tx);box-shadow:0 20px 60px #0006}#acd::backdrop{background:#03083f99}
+.acc .row{display:flex;justify-content:space-between;align-items:center}.acc h3{font:700 20px Montserrat,sans-serif;margin:0}.acc .x{border:0;background:none;color:var(--tx);font-size:18px;cursor:pointer}
+.acc label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}.acc-u{display:flex;gap:12px;align-items:center;margin:14px 0}
+.acc-or{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--mut);font-size:12px}.acc-or::before,.acc-or::after{content:'';flex:1;height:1px;background:var(--line)}
+body.sb-collapsed .nav-i.acct .lab{display:none}
