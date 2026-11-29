@@ -409,3 +409,7 @@ body.sb-collapsed .nav-i.acct .lab{display:none}
 .hero-acc{position:absolute;top:18px;right:20px;z-index:4;display:flex;align-items:center;gap:8px;padding:9px 16px 9px 12px;border-radius:99px;border:1px solid #ffffff55;background:#ffffff1c;backdrop-filter:blur(6px);color:#fff;font:600 14px Poppins,sans-serif;cursor:pointer}
 .hero-acc svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.hero-acc:hover{background:#ffffff33}.hero-acc[hidden]{display:none}
 @media(max-width:860px){.hero-acc{display:none}}
+
+.acc-tabs{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:14px 0 4px}.acc-tabs button{flex:1;padding:9px;border:0;background:none;color:var(--tx);font:600 14px Poppins,sans-serif;cursor:pointer}.acc-tabs button.on{background:var(--navy);color:#fff}
+.b.wide{width:100%;margin-top:12px}.pw{position:relative}.pw input{padding-right:42px}.pw-v{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;font-size:15px;opacity:.6}
+.acc-lk{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}.lnk{border:0;background:none;color:var(--navy);font:500 13.5px Poppins,sans-serif;cursor:pointer;padding:0;text-decoration:underline}
