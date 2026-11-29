@@ -3,7 +3,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function vHome(){
  return '<section class="hero" id="hero"><div class="hero-title" aria-hidden="true"><span>EQ</span><span>PLANNER</span></div>'+
   '<canvas id="stage" aria-hidden="true"></canvas>'+
-  '<div class="hero-ui"><h1 class="sr">EQ Planner</h1><p class="hero-sub">Planejamento acadêmico para quem estuda na Escola de Química da UFRJ</p><button class="cta" id="cta">Vamos começar</button></div></section>'+dash()}
+  '<button class="hero-acc" id="acct3"></button><div class="hero-ui"><h1 class="sr">EQ Planner</h1><p class="hero-sub">Planejamento acadêmico para quem estuda na Escola de Química da UFRJ</p><button class="cta" id="cta">Vamos começar</button></div></section>'+dash()}
 function dash(){
  const h=aulasHoje(),pend=S.tasks.filter(t=>!t.done).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,4);
  const risco=S.courses.filter(c=>pres(c).rest<=1&&c.dadas>0),nota=S.courses.filter(c=>{const m=media(c);return m.m!==null&&m.m<7});

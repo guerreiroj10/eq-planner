@@ -41,7 +41,10 @@ async function cloudPush(force){if(!CL.user||!CL.sb)return;if(!navigator.onLine)
 /* ---------- interface ---------- */
 const AIC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0"/></svg>';
 const stTxt=()=>({off:'Modo convidado',out:'Entrar para salvar',sync:'Sincronizando…',pend:'Alterações pendentes',ok:'Sincronizado',offline:'Sem internet: salvo neste aparelho',err:'Erro de sincronização'})[CL.st]||'';
-function acctBtn(){const b=$('#acct');if(!b)return;const u=CL.user;b.innerHTML=(u?'<span class="acc-av">'+esc((u.email||'?')[0].toUpperCase())+'</span>':AIC)+'<span class="lab">'+(u?esc(u.email.split('@')[0])+'<small class="acc-s s-'+CL.st+'">'+stTxt()+'</small>':'Entrar')+'</span>';b.title=u?'Minha conta: '+stTxt():'Entrar ou criar conta';b.setAttribute('aria-label',b.title)}
+function acctBtn(){const u0=CL.user,t2=$('#acct2'),t3=$('#acct3');
+ if(t2){t2.innerHTML=u0?'<span class="acc-av">'+esc((u0.email||'?')[0].toUpperCase())+'</span>':'<span class="ta-in">'+AIC+'Entrar</span>';t2.setAttribute('aria-label',u0?'Minha conta':'Entrar');t2.onclick=openAcct}
+ if(t3){t3.hidden=!!u0;t3.innerHTML=AIC+'<span>Entrar e salvar na nuvem</span>';t3.onclick=openAcct}
+ const b=$('#acct');if(!b)return;const u=CL.user;b.innerHTML=(u?'<span class="acc-av">'+esc((u.email||'?')[0].toUpperCase())+'</span>':AIC)+'<span class="lab">'+(u?esc(u.email.split('@')[0])+'<small class="acc-s s-'+CL.st+'">'+stTxt()+'</small>':'Entrar')+'</span>';b.title=u?'Minha conta: '+stTxt():'Entrar ou criar conta';b.setAttribute('aria-label',b.title)}
 function toastC(m){CL.msg=m;acctPaint()}
 function acctPaint(){const d=$('#acd');if(!d||!d.open)return;const c=cfg(),u=CL.user;let h='<div class="acc"><div class="row"><h3>'+(u?'Minha conta':'Entrar no EQ Planner')+'</h3><button class="x" id="acx" aria-label="Fechar">✕</button></div>';
  if(!c.url||!c.key)h+='<p>A sincronização ainda não foi ativada neste site. Seus dados estão salvos só neste navegador.</p><details class="gc-adv" open><summary>Configurar Supabase (para quem mantém o projeto)</summary><label for="ac-u">Project URL</label><input id="ac-u" placeholder="https://xxxx.supabase.co" value="'+esc(c.url)+'"><label for="ac-k">anon public key</label><input id="ac-k" placeholder="eyJhbGciOi…" value="'+esc(c.key)+'"><p class="mut">Rode antes o arquivo supabase/schema.sql no SQL Editor. Depois de testar, fixe os valores em cloud.js.</p><button class="b g" id="ac-sv">Salvar e conectar</button></details>';
@@ -67,4 +70,4 @@ function acctPaint(){const d=$('#acd');if(!d||!d.open)return;const c=cfg(),u=CL.
  const del=$('#ac-del');if(del)del.onclick=async()=>{if(!del.dataset.arm){del.dataset.arm=1;del.textContent='Toque de novo para confirmar';return}
   const{error}=await CL.sb.rpc('delete_my_account');if(error){CL.st='err';CL.msg=error.message;acctPaint();return}await CL.sb.auth.signOut();CL.user=null;delete S._uid;save();CL.st='out';CL.msg='Conta excluída.';acctBtn();acctPaint()}}
 function openAcct(){const d=$('#acd');CL.msg=CL.st=='err'?CL.msg:'';if(!d.open)d.showModal();acctPaint()}
-function initCloud(){const b=$('#acct');if(!b||b.dataset.ok)return;b.dataset.ok=1;b.onclick=openAcct;acctBtn();cloudInit()}
+function initCloud(){acctBtn();const b=$('#acct');if(!b||b.dataset.ok)return;b.dataset.ok=1;b.onclick=openAcct;acctBtn();cloudInit()}

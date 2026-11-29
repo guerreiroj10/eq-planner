@@ -404,3 +404,8 @@ body.on-bot .cfab,body.fc-open .cfab{display:none}
 .acc label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}.acc-u{display:flex;gap:12px;align-items:center;margin:14px 0}
 .acc-or{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--mut);font-size:12px}.acc-or::before,.acc-or::after{content:'';flex:1;height:1px;background:var(--line)}
 body.sb-collapsed .nav-i.acct .lab{display:none}
+
+.top-acc{margin-left:auto}.top .top-acc{display:flex;align-items:center}.ta-in{display:flex;align-items:center;gap:6px;font:600 14px Poppins,sans-serif;background:#ffffff1f;border:1px solid #ffffff40;border-radius:99px;padding:5px 12px 5px 8px}.ta-in svg{width:18px!important;height:18px!important}
+.hero-acc{position:absolute;top:18px;right:20px;z-index:4;display:flex;align-items:center;gap:8px;padding:9px 16px 9px 12px;border-radius:99px;border:1px solid #ffffff55;background:#ffffff1c;backdrop-filter:blur(6px);color:#fff;font:600 14px Poppins,sans-serif;cursor:pointer}
+.hero-acc svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.hero-acc:hover{background:#ffffff33}.hero-acc[hidden]{display:none}
+@media(max-width:860px){.hero-acc{display:none}}
