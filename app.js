@@ -3,11 +3,12 @@ const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const li=q=>'https://www.linkedin.com/search/results/companies/?keywords='+encodeURIComponent(q);
 const EMP=[['Petrobras','Petróleo e gás',1],['Braskem','Petroquímica',1],['Vale','Mineração e metais',1],['Suzano','Celulose e papel',1],['Unilever','Bens de consumo',0],['Ambev','Bebidas',0],['BASF','Química',0],['Dow','Química',0],['Oxiteno','Química especial',0],['Reckitt','Higiene e saúde',0]].map(e=>({n:e[0],s:e[1],d:!!e[2]}));
 function seed(){return{tab:'home',
-courses:[
-{id:1,n:'Fenômenos de Transporte I',c:'EQE',p:'',r:'',sl:[{d:1,s:'08:00',e:'10:00'},{d:3,s:'08:00',e:'10:00'}],prev:60,dadas:0,falt:0,av:[]},
-{id:2,n:'Termodinâmica Química I',c:'EQE',p:'',r:'',sl:[{d:2,s:'10:00',e:'12:00'},{d:4,s:'10:00',e:'12:00'}],prev:60,dadas:0,falt:0,av:[]}],
+courses:[],
 tasks:[],notes:[],vagas:[],emp:EMP}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.courses)S=seed();
+/* remove as disciplinas de exemplo antigas (não existem na grade 2010) se o aluno não as usou */
+S.courses=S.courses.filter(c=>!((c.id==1&&c.n=='Fenômenos de Transporte I'||c.id==2&&c.n=='Termodinâmica Química I')&&c.c=='EQE'&&!c.av.length&&!c.falt&&!c.dadas&&!c.r&&!c.p));
+S.atv=S.atv||[];S.hist=S.hist||{};S.elet=S.elet||{cond:0,livre:0};
 S.prof=S.prof||[];S.ov=S.ov||{};S.est=S.est||{};S.od=S.od||'';S.dest=S.dest||'';S.etp=S.etp||'obr';S.eCr=S.eCr||'';S.eH=S.eH||'20';S.sb=!!S.sb;S.pst=S.pst||{};S.plz=S.plz||1;S.plHide=!!S.plHide;S.gc=S.gc||{};S.popOff=!!S.popOff;S.me=S.me||null;S.pf=S.pf||'';S.sel=S.sel||'';S.nick=S.nick||'';S.sort=S.sort||'top';S.open=S.open||0;S.chain=!!S.chain;S.cl=!!S.cl;S.posts=S.posts||[{id:1,t:'Bem-vindos ao fórum da EQ (versão alfa)',x:'Espaço para dúvidas, dicas de estágio e materiais. Nesta versão as postagens ficam salvas só no seu aparelho.',tag:'Geral',u:'claudinei',ts:Date.now(),v:1,my:0,cm:[]}];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof cloudQueue=='function')cloudQueue()};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -52,7 +53,7 @@ function editEmp(){ask('Adicionar empresa',[{k:'n',l:'Nome da empresa',v:''},{k:
 const go=t=>{S.tab=t;save();document.body.classList.remove('sb-open');render();window.scrollTo(0,0)};
 const q=(sel,f)=>document.querySelectorAll(sel).forEach(f);
 
-function aulasHoje(){const d=new Date().getDay(),r=[];S.courses.forEach(c=>c.sl.filter(s=>s.d==d).forEach(s=>r.push({c,s})));return r.sort((a,b)=>a.s.s.localeCompare(b.s.s))}
+function aulasHoje(){const d=new Date().getDay(),r=[];(typeof schItems=='function'?schItems():S.courses).forEach(c=>c.sl.filter(s=>s.d==d).forEach(s=>r.push({c,s})));return r.sort((a,b)=>a.s.s.localeCompare(b.s.s))}
 function vAulas(){
  let h='<div class="row" style="flex-wrap:wrap;gap:10px"><h2>Mapa de aulas</h2><button class="b g" id="hor2">🗓 Montar horário na semana</button></div>'+gBtn();const t=new Date().getDay();const sh=S.courses.filter(c=>!c.sl.length);if(sh.length)h+='<div class="card"><b>'+sh.length+' disciplina(s) sem horário</b><div class="mut">Defina os horários para vê-las no mapa semanal e no Início.</div><div class="sub"><button class="b g" id="hor">Definir horários</button></div></div>';
  [1,2,3,4,5,6].forEach(d=>{const it=[];S.courses.forEach(c=>c.sl.filter(s=>s.d==d).forEach(s=>it.push({c,s})));it.sort((a,b)=>a.s.s.localeCompare(b.s.s));
@@ -155,7 +156,7 @@ EQE489|Engenharia de Processos|8|4|EQE400|
 EQE487|Controle e Instrumentação de Processos|8|4|EQE400|
 EQE486|Planejamento e Avaliação de Projetos|8|3|EQE470|
 EQB485|Engenharia do Meio Ambiente|8|4|EQB367|
-PROJ|Projeto ou Monografia (Escolha Restrita III)|9|2|EQE482|
+PROJ|Projeto Final ou Monografia (Escolha Restrita III)|9|2|EQE482|
 EQE598|Laboratório de Engenharia Química|9|2|EQE482|
 EQE592|Segurança e Prevenção de Perdas|9|3|EQE489|
 ER2|Escolha Restrita II|9|3||

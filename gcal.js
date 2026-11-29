@@ -13,7 +13,7 @@ const ymd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
 const parseYmd=s=>{const a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2])};
 const addDays=(s,n)=>{const d=parseYmd(s);d.setDate(d.getDate()+n);return ymd(d)};
 function gEvents(o){const ev=[];
- if(o.aulas)S.courses.forEach(c=>c.sl.forEach((sl,i)=>{const d=parseYmd(o.s);while(d.getDay()!=sl.d)d.setDate(d.getDate()+1);if(ymd(d)>o.e)return;ev.push({k:'c:'+c.id+':'+i,t:c.n,loc:c.r||'',desc:[c.c,c.p?'Prof. '+c.p:''].filter(Boolean).join(' · '),date:ymd(d),a:sl.s,b:sl.e,until:o.e,dow:sl.d})}));
+ if(o.aulas)(typeof schItems=='function'?schItems():S.courses).forEach(c=>c.sl.forEach((sl,i)=>{const d=parseYmd(o.s);while(d.getDay()!=sl.d)d.setDate(d.getDate()+1);if(ymd(d)>o.e)return;ev.push({k:'c:'+c.id+':'+i,t:c.n,loc:c.r||'',desc:c.k?ATVK[c.k][0]:[c.c,c.p?'Prof. '+c.p:''].filter(Boolean).join(' · '),date:ymd(d),a:sl.s,b:sl.e,until:o.e,dow:sl.d})}));
  if(o.tarefas)S.tasks.filter(t=>!t.done&&t.due).forEach(t=>ev.push({k:'t:'+t.id,t:'Entrega: '+t.t,desc:cname(t.c),date:t.due,allday:true}));
  return ev}
 /* ---------- .ics ---------- */
@@ -48,7 +48,7 @@ async function gcalSync(o,say){
  S.gcLast=Date.now();save();return{novos,atual:atual}}
 /* ---------- janela ---------- */
 function openGcal(){
- const d=$('#gcd'),nA=S.courses.reduce((a,c)=>a+c.sl.length,0),nT=S.tasks.filter(t=>!t.done).length,g=S.gcr||{s:ymd(new Date()),e:addDays(ymd(new Date()),7*17),a:true,t:true},cid=gcid();
+ const d=$('#gcd'),nA=(typeof schItems=='function'?schItems():S.courses).reduce((a,c)=>a+c.sl.length,0),nT=S.tasks.filter(t=>!t.done).length,g=S.gcr||{s:ymd(new Date()),e:addDays(ymd(new Date()),7*17),a:true,t:true},cid=gcid();
  d.innerHTML='<form method="dialog" class="gc"><div class="row"><h3 style="font-size:19px">'+GIC+' Google Agenda</h3><button class="x" value="x" aria-label="Fechar">✕</button></div>'+
  '<p class="mut" style="margin:6px 0 4px">Envie suas aulas semanais e os trabalhos pendentes para o seu calendário.</p>'+
  '<div class="gc-dates"><div><label for="gc-s">Início do semestre</label><input id="gc-s" type="date" value="'+g.s+'"></div><div><label for="gc-e">Fim do semestre</label><input id="gc-e" type="date" value="'+g.e+'"></div></div>'+

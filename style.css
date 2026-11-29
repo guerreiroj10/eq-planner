@@ -420,3 +420,31 @@ body.sb-collapsed .nav-i.acct .lab{display:none}
 .f-cms{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:8px}.f-cm p{margin:2px 0}.f-ca{display:flex;gap:12px}.f-ca .lnk{font-size:12px}
 .f-cf{display:flex;gap:6px}.f-cf input{flex:1}
 .f-tags{justify-content:flex-start}.f-tags .chip{background:var(--card);color:var(--tx);border:1px solid var(--line)}.f-tags .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* seletor de disciplinas na grade */
+#cld:has(.wz-big){max-width:min(1240px,calc(100vw - 24px))}
+.wz-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wz-g2 label,.wz label{font-size:13px;color:var(--mut);display:block;margin:6px 0 4px}
+.wz-atv{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}.wz-atv.on{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 6%,var(--card))}
+.wz-res{margin:6px 0;padding-left:18px;line-height:1.7}
+.gp-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 8px}.gp-seg{flex:0 1 auto}.gp-seg button{padding:8px 12px}
+.gp-sum{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;font-weight:600}.gp-k.doing{color:var(--navy)}.gp-k.done{color:#2e9e6b}
+.gp-warn{background:color-mix(in srgb,var(--amber) 16%,var(--card));border:1px solid var(--amber);border-radius:10px;padding:8px 10px;font-size:13px;margin:0 0 8px}
+.gp-grid{display:grid;grid-template-columns:repeat(10,minmax(108px,1fr));gap:6px;overflow:auto;max-height:56vh;padding-bottom:6px}
+.gp-col{display:flex;flex-direction:column;gap:5px}.gp-h{position:sticky;top:0;z-index:1;background:var(--card);display:flex;justify-content:space-between;align-items:center;font:700 12px Montserrat,sans-serif;color:var(--mut);padding:2px 2px 4px}
+.gp-all{border:1px solid var(--line);background:var(--bg);color:var(--mut);border-radius:6px;font:600 10.5px Poppins,sans-serif;padding:1px 6px;cursor:pointer}.gp-all:hover{border-color:var(--navy);color:var(--navy)}
+.gp-b{position:relative;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--tx);border-radius:9px;padding:6px 7px;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:transform .1s}
+.gp-b:hover{border-color:var(--navy)}.gp-b small{font-size:10px;color:var(--mut)}.gp-b b{font-size:11.5px;line-height:1.2;font-weight:600}.gp-b i{position:absolute;top:4px;right:6px;font-style:normal;font-size:12px}
+.gp-b.doing{background:var(--navy);border-color:var(--navy);color:#fff}.gp-b.doing small{color:#cfd6ff}
+.gp-b.done{background:color-mix(in srgb,#2e9e6b 18%,var(--card));border-color:#2e9e6b}.gp-b.done i{color:#2e9e6b}
+.gp-b.warn{box-shadow:0 0 0 2px var(--amber)}.gp-tip{font-size:12.5px;margin:6px 0 0}
+/* atividades no calendário */
+.sch-ch.atv,.ag-c.atv{border-left-style:double}.sch-blk.atv{background-image:repeating-linear-gradient(135deg,#ffffff26 0 8px,transparent 8px 16px)}.ag-blk.atv{background:repeating-linear-gradient(135deg,#ffffff26 0 8px,transparent 8px 16px),var(--c)}
+/* plano: ocultar grade e eletivas */
+.pl-map{display:inline-flex;align-items:center;gap:6px}.pl-map svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.pl-wrap.nomap{grid-template-columns:minmax(0,1fr)}
+.pl-wrap.nomap .pl-left{position:static;height:auto;display:grid;grid-template-columns:minmax(260px,340px) repeat(3,minmax(0,1fr));align-items:stretch;gap:12px}
+.pl-wrap.nomap .kb{min-height:62vh}.pl-wrap.nomap .kl{max-height:none}
+.elet{display:flex;flex-direction:column;gap:4px;margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.elet label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mut)}
+.elet input{width:52px;padding:3px 6px;font-size:12px}.elet span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+@media(max-width:999px){.pl-wrap.nomap .pl-left{grid-template-columns:1fr}.pl-wrap.nomap .kb{min-height:0}}
+@media(max-width:640px){.wz-g2{grid-template-columns:1fr}.gp-grid{grid-template-columns:repeat(10,112px);max-height:50vh}}
