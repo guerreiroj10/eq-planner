@@ -21,6 +21,10 @@ function gradeApply(G){const sem=G.sem||(S.me&&S.me.sem)||'';
  Object.keys(PM).forEach(c=>{const v=G.sel[c];if(v)S.pst[c]=v;else if(S.pst[c])delete S.pst[c]});
  S.psem=S.psem||{};Object.keys(G.sel).forEach(c=>{if(G.sel[c]=='done'&&!S.psem[c])S.psem[c]=G.prevSem?'antes de '+sem:sem});
  const doing=Object.keys(G.sel).filter(c=>G.sel[c]=='doing');
+ /* disciplinas da grade que não estão mais marcadas como "cursando" saem do semestre atual;
+    as que têm notas, faltas ou sala vão para o histórico em vez de serem apagadas */
+ S.arch=S.arch||[];S.courses=S.courses.filter(c=>{if(!PM[c.c]||doing.includes(c.c))return true;
+  if(c.av.length||c.falt||c.dadas||c.r||c.p||c.sl.length)S.arch.push(Object.assign({},c,{sem:c.sem||'sem registro',arch:Date.now()}));return false});
  doing.forEach(c=>{const d=PM[c];if(!S.courses.some(x=>x.c==c))S.courses.push({id:uid()+Math.floor(Math.random()*1e4),n:d.n,c:d.c,p:'',r:'',sl:[],prev:d.cr>=4?60:30,dadas:0,falt:0,av:[],sem})});
  if(sem){S.hist[sem]=Object.assign({},S.hist[sem],{codes:doing,at:Date.now()})}
  return doing.length}

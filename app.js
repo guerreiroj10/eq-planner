@@ -8,7 +8,9 @@ tasks:[],notes:[],vagas:[],emp:EMP}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.courses)S=seed();
 /* remove as disciplinas de exemplo antigas (não existem na grade 2010) se o aluno não as usou */
 S.courses=S.courses.filter(c=>!((c.id==1&&c.n=='Fenômenos de Transporte I'||c.id==2&&c.n=='Termodinâmica Química I')&&c.c=='EQE'&&!c.av.length&&!c.falt&&!c.dadas&&!c.r&&!c.p));
-S.atv=S.atv||[];S.hist=S.hist||{};S.elet=S.elet||{cond:0,livre:0};
+S.atv=S.atv||[];S.hist=S.hist||{};S.arch=S.arch||[];
+/* limpa disciplinas da grade deixadas por versões antigas da apresentação: sem semestre, sem dados e não marcadas como cursando */
+function cleanStale(){if(S.me&&S.me.sem&&S.pst)S.courses=S.courses.filter(c=>!(c.c&&/^[A-Z]{3}\w+$/.test(c.c)&&!c.sem&&S.pst[c.c]!='doing'&&!c.av.length&&!c.falt&&!c.dadas&&!c.r&&!c.p&&!c.sl.length));S.elet=S.elet||{cond:0,livre:0};}cleanStale();
 S.prof=S.prof||[];S.ov=S.ov||{};S.est=S.est||{};S.od=S.od||'';S.dest=S.dest||'';S.etp=S.etp||'obr';S.eCr=S.eCr||'';S.eH=S.eH||'20';S.sb=!!S.sb;S.pst=S.pst||{};S.plz=S.plz||1;S.plHide=!!S.plHide;S.gc=S.gc||{};S.popOff=!!S.popOff;S.me=S.me||null;S.pf=S.pf||'';S.sel=S.sel||'';S.nick=S.nick||'';S.sort=S.sort||'top';S.open=S.open||0;S.chain=!!S.chain;S.cl=!!S.cl;S.posts=S.posts||[{id:1,t:'Bem-vindos ao fórum da EQ (versão alfa)',x:'Espaço para dúvidas, dicas de estágio e materiais. Nesta versão as postagens ficam salvas só no seu aparelho.',tag:'Geral',u:'claudinei',ts:Date.now(),v:1,my:0,cm:[]}];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof cloudQueue=='function')cloudQueue()};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
