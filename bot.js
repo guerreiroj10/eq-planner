@@ -37,7 +37,9 @@ function context(text){const f=[];nameHits(text).slice(0,3).forEach(d=>f.push(co
  if(typeof BUNK!='undefined')nameHits(text).slice(0,1).forEach(d=>{const k=BUNK.find(x=>x.c==d.c||x.x==d.c);if(k)f.push('Sobre '+d.n+': '+k.i+' Na indústria: '+k.n)});
  if(/\b(hoje|aula)/.test(norm(text))){const h=aulasHoje();f.push(h.length?'Aulas de hoje: '+h.map(x=>x.c.n+' '+x.s.s+'-'+x.s.e).join('; '):'Hoje não há aulas cadastradas.')}
  if(/(trabalho|entrega|prazo)/.test(norm(text))){const t=S.tasks.filter(x=>!x.done).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,5);f.push(t.length?'Próximas entregas: '+t.map(x=>x.t+' ('+x.due.split('-').reverse().join('/')+')').join('; '):'Nenhum trabalho pendente.')}
- if(/(credito|progresso|quanto falta)/.test(norm(text)))f.push('Você concluiu '+credDone()+' de '+totCr()+' créditos no Plano de estudos.');
+ if(/(credito|progresso|quanto falta|formar|obrigatori|eletiva)/.test(norm(text))){const ob=totCr()-20;
+  f.push('Créditos para se formar em Engenharia Química (grade 2010): '+ob+' créditos de disciplinas obrigatórias, mais 12 de eletivas de escolha condicionada e 8 de eletivas de escolha livre, total de '+totCr()+' créditos.');
+  f.push('No Plano de estudos, o aluno concluiu '+credDone()+' de '+totCr()+' créditos'+(typeof eletCr=='function'?' (dos quais '+eletCr()+' de eletivas)':'')+'.')}
  return f}
 function basicAnswer(text){const c=context(text);if(!c.length)return{t:'Não encontrei isso na minha base. Tente perguntar sobre disciplinas (ex.: "pré-requisito de EQE359"), professores, estágio, intercâmbio, notas ou presença. Para algo oficial, fale com a Seção de ensino.'};
  const go=retrieve(text,1)[0];return{t:c.join('\n\n'),go:go&&go.go}}
@@ -75,7 +77,7 @@ async function askBot(text){text=(text||'').trim();if(!text||BOT.busy)return;
 const tabName=k=>(TABS.find(t=>t[0]==k)||[])[1];
 const bmsg=m=>'<div class="bm '+m.r+'"><div class="bt">'+esc(m.t||'…').replace(/\n/g,'<br>')+'</div>'+(m.go&&tabName(m.go)?'<button class="b o sm" data-go="'+m.go+'">Abrir '+esc(tabName(m.go))+'</button>':'')+'</div>';
 function vBot(){const a=S.ai,sug=['Qual o pré-requisito de EQE359?','Quais são minhas aulas hoje?','Como funciona o estágio?','Quantos créditos já concluí?'];
- const st=a.mode=='cloud'?(cloudOn()?'IA na nuvem: Llama 3.3 70B':'IA na nuvem (entre na conta para ativar)'):a.mode=='basic'?'Modo básico (busca na base do site)':a.mode=='webllm'?'IA no navegador: '+a.wm.split('-q')[0]:'Ollama: '+a.model;
+ const st=a.mode=='cloud'?(cloudOn()?'IA na nuvem (Groq) ativa':'IA na nuvem (entre na conta para ativar)'):a.mode=='basic'?'Modo básico (busca na base do site)':a.mode=='webllm'?'IA no navegador: '+a.wm.split('-q')[0]:'Ollama: '+a.model;
  return '<h2>Claudinei</h2><p class="mut">Tire dúvidas básicas sobre a plataforma e o curso. <span id="bst">'+esc(st)+'</span></p>'+
  '<div class="chat"><div class="chat-l" id="chl" aria-live="polite">'+(BOT.msgs.length?BOT.msgs.map(bmsg).join(''):'<div class="bm b"><div class="bt">Oi! Sou o Claudinei. Pergunte sobre disciplinas, professores, estágio, notas ou como usar a plataforma.</div></div><div class="chips2 row2">'+sug.map(s=>'<button class="chip2" data-sg="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>')+'</div>'+
  '<div class="prog" id="bprog" '+(BOT.loading?'':'hidden')+'><div class="mut" id="bpt">'+esc(BOT.loading)+'</div><div class="bar"><i id="bpb" style="width:'+Math.round(BOT.prog*100)+'%"></i></div></div>'+

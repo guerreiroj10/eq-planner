@@ -3,7 +3,25 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const LIMITE_DIA = 40;
-const MODELOS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]; // o 2º é reserva se o 1º estiver no limite
+// ordem de preferência; a função confere no Groq quais existem hoje (modelos são aposentados com o tempo)
+const PREF = [
+  "llama-3.3-70b-versatile", "meta-llama/llama-4-maverick-17b-128e-instruct", "meta-llama/llama-4-scout-17b-16e-instruct",
+  "openai/gpt-oss-120b", "qwen/qwen3-32b", "llama-3.1-8b-instant", "openai/gpt-oss-20b",
+];
+let cache: { t: number; ids: string[] } | null = null;
+async function modelos(): Promise<string[]> {
+  if (cache && Date.now() - cache.t < 3600_000) return cache.ids;
+  let ids: string[] = [];
+  try {
+    const r = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: "Bearer " + Deno.env.get("GROQ_API_KEY") } });
+    if (r.ok) ids = ((await r.json()).data || []).filter((m: any) => m.active !== false).map((m: any) => m.id);
+  } catch (_) { /* usa a lista fixa */ }
+  const extra = ids.filter((id) => /llama|gpt-oss|qwen/i.test(id) && !/guard|prompt|whisper|tts|orpheus/i.test(id) && !PREF.includes(id));
+  const ok = ids.length ? PREF.filter((m) => ids.includes(m)).concat(extra) : PREF;
+  console.log("modelos disponíveis:", ok.slice(0, 4).join(", "));
+  cache = { t: Date.now(), ids: ok.length ? ok : PREF };
+  return cache.ids;
+}
 const ORIGENS = ["https://guerreiroj10.github.io", "http://127.0.0.1", "http://localhost"];
 const SYS =
   "Você é o Claudinei, assistente da plataforma EQ Planner para alunos de Engenharia Química da Escola de Química da UFRJ. " +
@@ -52,14 +70,19 @@ Deno.serve(async (req) => {
   if ((n as number) > LIMITE_DIA) return erro(429, `Você chegou ao limite de ${LIMITE_DIA} perguntas com IA hoje. Amanhã libera de novo.`);
 
   const msgs = [{ role: "system", content: SYS + "\n\nCONTEXTO:\n" + (contexto || "(vazio)") }, ...hist, { role: "user", content: pergunta }];
-  for (const model of MODELOS) {
+  for (const model of (await modelos()).slice(0, 3)) {
     const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: "Bearer " + Deno.env.get("GROQ_API_KEY"), "Content-Type": "application/json" },
-      body: JSON.stringify({ model, messages: msgs, stream: true, temperature: 0.3, max_tokens: 500 }),
+      body: JSON.stringify({
+        model, messages: msgs, stream: true, temperature: 0.3, max_tokens: 700,
+        ...(model.startsWith("qwen/") ? { reasoning_format: "hidden" } : {}),
+        ...(model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
+      }),
     });
     if (r.ok && r.body)
       return new Response(r.body, { headers: { ...h, "Content-Type": "text/event-stream", "Cache-Control": "no-cache", "X-Modelo": model } });
+    if (r.status === 404) { console.error("groq 404", model); cache = null; continue; }
     if (r.status !== 429 && r.status < 500) { console.error("groq", r.status, await r.text()); return erro(502, "A IA recusou o pedido (" + r.status + ")."); }
   }
   return erro(503, "A IA está ocupada agora. Tente em alguns minutos.");
