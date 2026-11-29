@@ -5,7 +5,7 @@ const SB={
  /* Preencha com os dados do projeto (Supabase → Project Settings → API).
     A anon key é pública por design: quem protege os dados são as regras do banco (supabase/schema.sql). */
  url:'https://jmvtfpidawhjkrzajxao.supabase.co',key:'sb_publishable_xXPTINgAB10T6wh_yAhJcw_2o8sTxEW',
- google:false,            /* true depois de ativar o provedor Google em Authentication → Providers */
+ google:true,            /* true depois de ativar o provedor Google em Authentication → Providers */
  domains:[],              /* ex.: ['ufrj.br','poli.ufrj.br'] para aceitar só e-mails da UFRJ */
  table:'planner_state'};
 const LOCAL_ONLY=['tab','sb','plOpen','popOff','hz','_ts','_uid'];
