@@ -1,6 +1,7 @@
 /* Claudinei: assistente de início (wizard), chat com base de conhecimento e IA local opcional (WebLLM no navegador ou Ollama) */
 const BOT={pending:'',msgs:[],busy:false,eng:null,loading:'',prog:0};
-S.ai=S.ai||{mode:'basic',url:'http://localhost:11434',model:'llama3.2:1b',wm:'Llama-3.2-1B-Instruct-q4f16_1-MLC'};
+S.ai=S.ai||{mode:'cloud',url:'http://localhost:11434',model:'llama3.2:1b',wm:'Llama-3.2-1B-Instruct-q4f16_1-MLC'};
+if(!S.ai.v2){S.ai.v2=1;if(S.ai.mode=='basic'||S.ai.mode=='webllm')S.ai.mode='cloud'}
 const WLM=[['Llama-3.2-1B-Instruct-q4f16_1-MLC','Llama 3.2 1B (~0,7 GB)'],['Llama-3.2-3B-Instruct-q4f16_1-MLC','Llama 3.2 3B (~2 GB)']];
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const STOP=new Set('a o as os de do da dos das e em um uma para por com que como qual quais eu meu minha sobre se ser ha tem'.split(' '));
@@ -48,7 +49,16 @@ async function webllmEngine(){
  const m=await import('https://esm.run/@mlc-ai/web-llm@0.2.89');
  BOT.loading='Baixando o modelo…';upd();
  BOT.eng=await m.CreateMLCEngine(S.ai.wm,{initProgressCallback:r=>{BOT.prog=r.progress||0;BOT.loading=r.text||'Carregando…';upd()}});BOT.engName=S.ai.wm;BOT.loading='';upd();return BOT.eng}
+/* IA na nuvem: função "claudinei" no Supabase, que chama o Llama 3.3 70B no Groq */
+const cloudOn=()=>typeof CL!='undefined'&&CL.sb&&CL.user;
+async function cloudStream(text,ctx,hist,onTok){
+ const{data}=await CL.sb.auth.getSession();if(!data.session)throw new Error('entre na sua conta para usar a IA');
+ const r=await fetch(SB.url+'/functions/v1/claudinei',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB.key,Authorization:'Bearer '+data.session.access_token},body:JSON.stringify({pergunta:text,contexto:ctx,historico:hist})});
+ if(!r.ok){let m='a IA respondeu '+r.status;try{m=(await r.json()).erro||m}catch(e){}const er=new Error(m);er.quota=r.status==429;throw er}
+ const rd=r.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+  while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!l.startsWith('data:'))continue;const p=l.slice(5).trim();if(p=='[DONE]')return;try{const d=JSON.parse(p).choices[0].delta.content;if(d)onTok(d)}catch(e){}}}}
 async function llmStream(text,ctx,onTok){
+ if(S.ai.mode=='cloud')return cloudStream(text,ctx,BOT.msgs.filter(m=>!m.err&&m.t).slice(-7,-1).map(m=>({role:m.r=='u'?'user':'assistant',content:m.t})),onTok);
  const msgs=[{role:'system',content:SYS+'\n\nCONTEXTO:\n'+(ctx.join('\n')||'(vazio)')}].concat(BOT.msgs.filter(m=>!m.err&&m.t).slice(-7,-1).map(m=>({role:m.r=='u'?'user':'assistant',content:m.t})),[{role:'user',content:text}]);
  if(S.ai.mode=='webllm'){const e=await webllmEngine(),st=await e.chat.completions.create({messages:msgs,stream:true,temperature:.3,max_tokens:400});for await(const ch of st){const d=ch.choices[0]&&ch.choices[0].delta.content;if(d)onTok(d)}return}
  const r=await fetch(S.ai.url.replace(/\/$/,'')+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:S.ai.model,messages:msgs,stream:true,options:{temperature:.3}})});
@@ -57,21 +67,21 @@ async function llmStream(text,ctx,onTok){
 async function askBot(text){text=(text||'').trim();if(!text||BOT.busy)return;
  BOT.msgs.push({r:'u',t:text});const m={r:'b',t:''};BOT.msgs.push(m);BOT.busy=true;draw();
  const ctx=context(text);
- try{if(S.ai.mode=='basic'){const a=basicAnswer(text);m.t=a.t;m.go=a.go}
+ try{if(S.ai.mode=='basic'||(S.ai.mode=='cloud'&&!cloudOn())){const a=basicAnswer(text);m.t=a.t;m.go=a.go;if(S.ai.mode=='cloud'&&!BOT.hintLogin){BOT.hintLogin=1;m.t+='\n\n(Entre na sua conta para eu responder com IA, de forma mais completa.)'}}
   else{await llmStream(text,ctx,d=>{m.t+=d;updLast()});if(!m.t.trim())m.t='Sem resposta do modelo.';const g=retrieve(text,1)[0];if(g)m.go=g.go}}
- catch(er){const a=basicAnswer(text);m.t=(m.t?m.t+'\n\n':'')+'(IA local indisponível: '+er.message+')\n\n'+(m.t?'':a.t);m.go=a.go;m.err=1}
+ catch(er){const a=basicAnswer(text);m.t=(m.t?m.t+'\n\n':'')+'('+(S.ai.mode=='cloud'?'IA indisponível: ':'IA local indisponível: ')+er.message+')\n\n'+(m.t?'':a.t);m.go=a.go;m.err=1}
  BOT.busy=false;draw()}
 /* ---------- tela do chat ---------- */
 const tabName=k=>(TABS.find(t=>t[0]==k)||[])[1];
 const bmsg=m=>'<div class="bm '+m.r+'"><div class="bt">'+esc(m.t||'…').replace(/\n/g,'<br>')+'</div>'+(m.go&&tabName(m.go)?'<button class="b o sm" data-go="'+m.go+'">Abrir '+esc(tabName(m.go))+'</button>':'')+'</div>';
 function vBot(){const a=S.ai,sug=['Qual o pré-requisito de EQE359?','Quais são minhas aulas hoje?','Como funciona o estágio?','Quantos créditos já concluí?'];
- const st=a.mode=='basic'?'Modo básico (busca na base do site)':a.mode=='webllm'?'IA no navegador: '+a.wm.split('-q')[0]:'Ollama: '+a.model;
+ const st=a.mode=='cloud'?(cloudOn()?'IA na nuvem: Llama 3.3 70B':'IA na nuvem (entre na conta para ativar)'):a.mode=='basic'?'Modo básico (busca na base do site)':a.mode=='webllm'?'IA no navegador: '+a.wm.split('-q')[0]:'Ollama: '+a.model;
  return '<h2>Claudinei</h2><p class="mut">Tire dúvidas básicas sobre a plataforma e o curso. <span id="bst">'+esc(st)+'</span></p>'+
  '<div class="chat"><div class="chat-l" id="chl" aria-live="polite">'+(BOT.msgs.length?BOT.msgs.map(bmsg).join(''):'<div class="bm b"><div class="bt">Oi! Sou o Claudinei. Pergunte sobre disciplinas, professores, estágio, notas ou como usar a plataforma.</div></div><div class="chips2 row2">'+sug.map(s=>'<button class="chip2" data-sg="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>')+'</div>'+
  '<div class="prog" id="bprog" '+(BOT.loading?'':'hidden')+'><div class="mut" id="bpt">'+esc(BOT.loading)+'</div><div class="bar"><i id="bpb" style="width:'+Math.round(BOT.prog*100)+'%"></i></div></div>'+
  '<form id="bf" class="chat-f"><input id="bi" autocomplete="off" placeholder="Digite sua dúvida" aria-label="Sua dúvida"><button class="b g" '+(BOT.busy?'disabled':'')+'>Enviar</button></form></div>'+
  '<div class="sub"><button class="b o" id="bwz">Refazer apresentação inicial</button><button class="b o" id="bclr">Limpar conversa</button></div>'+
- '<details class="card" id="bset"><summary><b>Ajustes de IA local</b></summary><label for="bmd" style="margin-top:10px">Modo</label><select id="bmd"><option value="basic"'+(a.mode=='basic'?' selected':'')+'>Básico (sem IA, funciona em qualquer aparelho)</option><option value="webllm"'+(a.mode=='webllm'?' selected':'')+'>Llama no navegador (WebLLM)</option><option value="ollama"'+(a.mode=='ollama'?' selected':'')+'>Llama via Ollama no meu computador</option></select>'+
+ '<details class="card" id="bset"><summary><b>Ajustes de IA</b></summary><label for="bmd" style="margin-top:10px">Modo</label><select id="bmd"><option value="cloud"'+(a.mode=='cloud'?' selected':'')+'>IA na nuvem (recomendado, precisa de login)</option><option value="basic"'+(a.mode=='basic'?' selected':'')+'>Básico (sem IA, funciona em qualquer aparelho)</option><option value="webllm"'+(a.mode=='webllm'?' selected':'')+'>Llama no navegador (WebLLM)</option><option value="ollama"'+(a.mode=='ollama'?' selected':'')+'>Llama via Ollama no meu computador</option></select>'+
  '<div id="bw" '+(a.mode=='webllm'?'':'hidden')+'><label for="bwm">Modelo</label><select id="bwm">'+WLM.map(m=>'<option value="'+m[0]+'"'+(a.wm==m[0]?' selected':'')+'>'+m[1]+'</option>').join('')+'</select><p class="mut">Exige WebGPU (Chrome/Edge recentes). O download é feito uma vez e fica em cache; roda 100% no seu aparelho. Em celulares pode ser lento.</p><button class="b o" id="bld">Carregar agora</button></div>'+
  '<div id="bo" '+(a.mode=='ollama'?'':'hidden')+'><label for="bou">Endereço do Ollama</label><input id="bou" value="'+esc(a.url)+'"><label for="bom">Modelo</label><input id="bom" value="'+esc(a.model)+'"><p class="mut">Instale o Ollama, rode <code>ollama pull '+esc(a.model)+'</code> e inicie com <code>OLLAMA_ORIGINS=*</code> (ou o endereço deste site) para permitir o acesso do navegador.</p></div></details>'}
 function draw(){if(S.tab=='bot')render();else updLast();paintF()}
