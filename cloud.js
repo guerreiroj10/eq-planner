@@ -16,8 +16,8 @@ const hashOf=o=>{const s=JSON.stringify(o);let h=0;for(let i=0;i<s.length;i++)h=
 function loadSbLib(){return new Promise((res,rej)=>{if(window.supabase&&window.supabase.createClient)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=()=>res();s.onerror=()=>rej(new Error('Não foi possível carregar o Supabase. Verifique a conexão.'));document.head.appendChild(s)})}
 async function cloudInit(){const c=cfg();if(!c.url||!c.key){CL.st='off';acctBtn();return}
  try{await loadSbLib();CL.sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  CL.sb.auth.onAuthStateChange((ev,ses)=>{const u=ses&&ses.user;if(ev=='PASSWORD_RECOVERY'){CL.mode='reset';setTimeout(openAcct,300)}if(u&&(!CL.user||CL.user.id!=u.id)){CL.user=u;onLogin()}else if(!u&&CL.user){CL.user=null;CL.st='out';acctBtn();acctPaint()}});
-  const{data}=await CL.sb.auth.getSession();if(data.session){CL.user=data.session.user;await onLogin()}else{CL.st='out';acctBtn()}}
+  CL.sb.auth.onAuthStateChange((ev,ses)=>{setTimeout(()=>{if(typeof FR!='undefined'&&S.tab=='forum'){FR.loaded=0;fLoad()}},400);const u=ses&&ses.user;if(ev=='PASSWORD_RECOVERY'){CL.mode='reset';setTimeout(openAcct,300)}if(u&&(!CL.user||CL.user.id!=u.id)){CL.user=u;onLogin()}else if(!u&&CL.user){CL.user=null;CL.st='out';acctBtn();acctPaint()}});
+  if(S.tab=='forum')render();const{data}=await CL.sb.auth.getSession();if(data.session){CL.user=data.session.user;await onLogin()}else{CL.st='out';acctBtn()}}
  catch(er){CL.st='err';CL.msg=er.message;acctBtn()}
  window.addEventListener('online',()=>{if(CL.user)cloudPush(true)})}
 const hasLocal=()=>!!(S.me||Object.keys(S.pst||{}).length||S.courses.some(c=>c.av.length||c.falt||c.dadas)||S.courses.length>2);

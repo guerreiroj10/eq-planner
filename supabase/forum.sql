@@ -1,0 +1,6 @@
+-- EQ Planner · Fórum online. Já aplicado no projeto eq-planner em 28/11/2026 (migrações forum_online, forum_guard_invoker, forum_revoke_trigger_fns).
+-- Moderadores: tabela forum_mods (por e-mail). Para adicionar: insert into public.forum_mods(email) values ('novo@exemplo.com');
+-- Tabelas: forum_posts, forum_comments, forum_votes, forum_reports.
+-- Regras: qualquer pessoa lê o que não está oculto; logado publica, comenta, vota e denuncia; autor apaga o que é seu;
+-- moderador oculta/reexibe e vê denúncias; limite de 5 posts e 30 comentários por hora por pessoa;
+-- placar e contagem de comentários calculados pelo servidor (triggers). Tempo real ativo em posts e comentários.

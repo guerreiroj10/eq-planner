@@ -413,3 +413,10 @@ body.sb-collapsed .nav-i.acct .lab{display:none}
 .acc-tabs{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:14px 0 4px}.acc-tabs button{flex:1;padding:9px;border:0;background:none;color:var(--tx);font:600 14px Poppins,sans-serif;cursor:pointer}.acc-tabs button.on{background:var(--navy);color:#fff}
 .b.wide{width:100%;margin-top:12px}.pw{position:relative}.pw input{padding-right:42px}.pw-v{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;font-size:15px;opacity:.6}
 .acc-lk{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}.lnk{border:0;background:none;color:var(--navy);font:500 13.5px Poppins,sans-serif;cursor:pointer;padding:0;text-decoration:underline}
+
+/* fórum online */
+.f-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px}.f-top h2{margin:0}.f-top p{margin:4px 0 0}
+.f-tags{margin-bottom:12px}.fp .f-body{white-space:pre-wrap;line-height:1.5}.f-hid{opacity:.6;border-style:dashed}.tag.warn-t2{border-color:#b8860b;color:#b8860b}
+.f-cms{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:8px}.f-cm p{margin:2px 0}.f-ca{display:flex;gap:12px}.f-ca .lnk{font-size:12px}
+.f-cf{display:flex;gap:6px}.f-cf input{flex:1}
+.f-tags{justify-content:flex-start}.f-tags .chip{background:var(--card);color:var(--tx);border:1px solid var(--line)}.f-tags .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
