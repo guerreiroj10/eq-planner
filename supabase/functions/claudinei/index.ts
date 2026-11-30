@@ -1,4 +1,4 @@
-// Claudinei: recebe a pergunta do site, confere login e cota diária, e repassa ao Groq (Llama).
+// Claudinei: recebe a pergunta do site, confere login e cota diária, e repassa a um modelo aberto no Groq (hoje GPT-OSS 120B).
 // A chave do Groq fica no segredo GROQ_API_KEY do Supabase e nunca vai para o navegador.
 import { createClient } from "npm:@supabase/supabase-js@2";
 

@@ -3,7 +3,7 @@ const SEMRX=/^(19|20)\d{2}\.[12]$/;
 const semIdx=s=>{const a=String(s).split('.');return(+a[0])*2+(+a[1]-1)};
 const semNext=s=>{const a=s.split('.');return a[1]=='1'?a[0]+'.2':(+a[0]+1)+'.1'};
 const semNow=()=>{const d=new Date();return d.getFullYear()+'.'+(d.getMonth()<7?1:2)};
-const dcode=c=>/^(PROJ|ER2)$/.test(c)?'sem código':c;
+const dcode=c=>/^(PROJ|ER2|CDR001)$/.test(c)?'sem código':c;
 /* ---------- seletor de disciplinas na grade ---------- */
 function gradeHTML(G){const cnt={doing:0,done:0},cr={doing:0,done:0};Object.entries(G.sel).forEach(([c,v])=>{if(PM[c]&&cnt[v]!==undefined){cnt[v]++;cr[v]+=PM[c].cr}});
  const miss=c=>PM[c].pre.filter(p=>G.sel[p]!='done').concat(G.sel[c]=='doing'?PM[c].co.filter(p=>!G.sel[p]):[]);

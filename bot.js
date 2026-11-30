@@ -1,4 +1,4 @@
-/* Claudinei: assistente de início (wizard), chat com base de conhecimento e IA local opcional (WebLLM no navegador ou Ollama) */
+/* Claudinei: chat com base de conhecimento; IA na nuvem (Groq, via função do Supabase) ou IA local opcional (WebLLM ou Ollama) */
 const BOT={pending:'',msgs:[],busy:false,eng:null,loading:'',prog:0};
 S.ai=S.ai||{mode:'cloud',url:'http://localhost:11434',model:'llama3.2:1b',wm:'Llama-3.2-1B-Instruct-q4f16_1-MLC'};
 if(!S.ai.v2){S.ai.v2=1;if(S.ai.mode=='basic'||S.ai.mode=='webllm')S.ai.mode='cloud'}
@@ -22,7 +22,8 @@ const KB=[
  {k:'regimento norma regra exame final aprovacao media reprovacao frequencia trancamento horario sobreposto conselho coordenadores',t:'Normas e regimento',a:'A aba Normas e regimento resume o Regimento da EQ: média ≥ 7,0 aprova direto; entre 3,0 e 7,0 há exame final (nota final = média entre média e exame, aprova com ≥ 5,0); frequência mínima de 75%. Pedidos como horário sobreposto ou trancamento fora do prazo são julgados pelo Conselho de Coordenadores.',go:'normas'},
  {k:'secreta bunker historia livro referencia bibliografia classico industria',t:'Seção Secreta',a:'A Seção Secreta reúne introdução, arquivo histórico, livros clássicos e conexão com a indústria de disciplinas-chave do curso.',go:'bunker'},
  {k:'iniciativa empresa junior liga equipe competicao legado lieq hands fluxo minerva nautilus reditus',t:'Iniciativas UFRJ',a:'A aba Iniciativas UFRJ lista empresas juniores, ligas e equipes de competição da EQ e da Poli, com links.',go:'inic'},
- {k:'ia modelo llama local ollama webllm inteligencia',t:'IA local',a:'Em Ajustes do chat você pode ligar um modelo Llama: dentro do navegador (WebLLM, precisa de WebGPU e baixa ~0,7 GB uma vez) ou via Ollama no seu computador. Sem isso, respondo por busca na base do site.'}];
+ {k:'creditos categoria optativa eletiva condicionada livre escolha restrita grupo extensao boa nao explicitada',t:'Créditos por categoria',a:'No Plano de estudos, o botão Créditos separa obrigatórias, escolha restrita (grupos 1, 2 e 3), escolha condicionada (optativas), livre escolha e extensão, com os totais do BOA. Lá você adiciona optativas do catálogo, escolhe a atividade de cada grupo de escolha restrita e lança à mão disciplinas cursadas e não explicitadas.',go:'plano'},
+ {k:'ia modelo gpt groq nuvem local ollama webllm inteligencia artificial',t:'IA do Claudinei',a:'Com login, respondo com IA na nuvem: um modelo de código aberto (hoje o GPT-OSS 120B) rodando no Groq, usando só os fatos da base do site. Cada aluno tem 40 perguntas com IA por dia. Em Ajustes de IA dá para trocar para o modo básico (busca na base, sem IA) ou para um modelo rodando no seu aparelho (WebLLM no navegador ou Ollama no computador).'}];
 function nameHits(t){const q=norm(t);return PL.filter(d=>q.includes(norm(d.c))||(norm(d.n).length>7&&q.includes(norm(d.n))))}
 function profHits(t){const w=toks(t);if(!w.length)return[];return allProf().filter(p=>{const n=norm(p.n);return w.filter(x=>x.length>3&&n.includes(x)).length>=1&&/prof|docente|email|contato|sala/.test(norm(t))}).slice(0,3)}
 function retrieve(text,n){const w=toks(text);if(!w.length)return[];return KB.map(e=>{const kw=norm(e.k+' '+e.t).split(' ');return{e,s:w.filter(x=>kw.some(k=>k==x||(x.length>4&&k.startsWith(x.slice(0,5)))) ).length}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,n||3).map(x=>x.e)}
@@ -37,9 +38,9 @@ function context(text){const f=[];nameHits(text).slice(0,3).forEach(d=>f.push(co
  if(typeof BUNK!='undefined')nameHits(text).slice(0,1).forEach(d=>{const k=BUNK.find(x=>x.c==d.c||x.x==d.c);if(k)f.push('Sobre '+d.n+': '+k.i+' Na indústria: '+k.n)});
  if(/\b(hoje|aula)/.test(norm(text))){const h=aulasHoje();f.push(h.length?'Aulas de hoje: '+h.map(x=>x.c.n+' '+x.s.s+'-'+x.s.e).join('; '):'Hoje não há aulas cadastradas.')}
  if(/(trabalho|entrega|prazo)/.test(norm(text))){const t=S.tasks.filter(x=>!x.done).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,5);f.push(t.length?'Próximas entregas: '+t.map(x=>x.t+' ('+x.due.split('-').reverse().join('/')+')').join('; '):'Nenhum trabalho pendente.')}
- if(/(credito|progresso|quanto falta|formar|obrigatori|eletiva)/.test(norm(text))){const ob=totCr()-20;
-  f.push('Créditos para se formar em Engenharia Química (grade 2010): '+ob+' créditos de disciplinas obrigatórias, mais 12 de eletivas de escolha condicionada e 8 de eletivas de escolha livre, total de '+totCr()+' créditos.');
-  f.push('No Plano de estudos, o aluno concluiu '+credDone()+' de '+totCr()+' créditos'+(typeof eletCr=='function'?' (dos quais '+eletCr()+' de eletivas)':'')+'.')}
+ if(/(credito|progresso|quanto falta|formar|obrigatori|eletiva|optativa|restrita|livre escolha|extensao|condicionada|boa)/.test(norm(text))){const v=catVals();
+  f.push('Créditos para se formar em Engenharia Química (versão curricular 2010/2, conforme o BOA): 182 créditos obrigatórios (3165 h), 7 de escolha restrita (grupo 1: 2 cr, EQE040 ou EQW042; grupo 2: 3 cr, EQE043, EQE045, EQO080 ou EQO092; grupo 3: 2 cr, monografia EQWK01 ou projeto final EQWX01), 12 de escolha condicionada (optativas da lista do curso, 180 h) e 8 de livre escolha (120 h), total de 209. Créditos de optativas além de 12 e disciplinas cursadas e não explicitadas no currículo contam como livre escolha. Na versão 2010/2 o BOA não exige horas mínimas de extensão.');
+  f.push('No Plano de estudos do aluno: obrigatórias '+v.ob+' de 182, escolha restrita '+v.er+' de 7, escolha condicionada '+v.cond+' de 12, livre escolha '+v.livre+' de 8, extensão '+v.ext+' h; total '+credDone()+' de '+totCr()+'.')}
  return f}
 function basicAnswer(text){const c=context(text);if(!c.length)return{t:'Não encontrei isso na minha base. Tente perguntar sobre disciplinas (ex.: "pré-requisito de EQE359"), professores, estágio, intercâmbio, notas ou presença. Para algo oficial, fale com a Seção de ensino.'};
  const go=retrieve(text,1)[0];return{t:c.join('\n\n'),go:go&&go.go}}
@@ -51,7 +52,7 @@ async function webllmEngine(){
  const m=await import('https://esm.run/@mlc-ai/web-llm@0.2.89');
  BOT.loading='Baixando o modelo…';upd();
  BOT.eng=await m.CreateMLCEngine(S.ai.wm,{initProgressCallback:r=>{BOT.prog=r.progress||0;BOT.loading=r.text||'Carregando…';upd()}});BOT.engName=S.ai.wm;BOT.loading='';upd();return BOT.eng}
-/* IA na nuvem: função "claudinei" no Supabase, que chama o Llama 3.3 70B no Groq */
+/* IA na nuvem: função "claudinei" no Supabase, que escolhe um modelo aberto disponível no Groq (hoje o GPT-OSS 120B) */
 const cloudOn=()=>typeof CL!='undefined'&&CL.sb&&CL.user;
 async function cloudStream(text,ctx,hist,onTok){
  const{data}=await CL.sb.auth.getSession();if(!data.session)throw new Error('entre na sua conta para usar a IA');
@@ -77,13 +78,13 @@ async function askBot(text){text=(text||'').trim();if(!text||BOT.busy)return;
 const tabName=k=>(TABS.find(t=>t[0]==k)||[])[1];
 const bmsg=m=>'<div class="bm '+m.r+'"><div class="bt">'+esc(m.t||'…').replace(/\n/g,'<br>')+'</div>'+(m.go&&tabName(m.go)?'<button class="b o sm" data-go="'+m.go+'">Abrir '+esc(tabName(m.go))+'</button>':'')+'</div>';
 function vBot(){const a=S.ai,sug=['Qual o pré-requisito de EQE359?','Quais são minhas aulas hoje?','Como funciona o estágio?','Quantos créditos já concluí?'];
- const st=a.mode=='cloud'?(cloudOn()?'IA na nuvem (Groq) ativa':'IA na nuvem (entre na conta para ativar)'):a.mode=='basic'?'Modo básico (busca na base do site)':a.mode=='webllm'?'IA no navegador: '+a.wm.split('-q')[0]:'Ollama: '+a.model;
+ const st=a.mode=='cloud'?(cloudOn()?'IA na nuvem ativa (GPT-OSS no Groq)':'IA na nuvem (entre na conta para ativar)'):a.mode=='basic'?'Modo básico (busca na base do site)':a.mode=='webllm'?'IA no navegador: '+a.wm.split('-q')[0]:'Ollama: '+a.model;
  return '<h2>Claudinei</h2><p class="mut">Tire dúvidas básicas sobre a plataforma e o curso. <span id="bst">'+esc(st)+'</span></p>'+
  '<div class="chat"><div class="chat-l" id="chl" aria-live="polite">'+(BOT.msgs.length?BOT.msgs.map(bmsg).join(''):'<div class="bm b"><div class="bt">Oi! Sou o Claudinei. Pergunte sobre disciplinas, professores, estágio, notas ou como usar a plataforma.</div></div><div class="chips2 row2">'+sug.map(s=>'<button class="chip2" data-sg="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>')+'</div>'+
  '<div class="prog" id="bprog" '+(BOT.loading?'':'hidden')+'><div class="mut" id="bpt">'+esc(BOT.loading)+'</div><div class="bar"><i id="bpb" style="width:'+Math.round(BOT.prog*100)+'%"></i></div></div>'+
  '<form id="bf" class="chat-f"><input id="bi" autocomplete="off" placeholder="Digite sua dúvida" aria-label="Sua dúvida"><button class="b g" '+(BOT.busy?'disabled':'')+'>Enviar</button></form></div>'+
  '<div class="sub"><button class="b o" id="bwz">Refazer apresentação inicial</button><button class="b o" id="bclr">Limpar conversa</button></div>'+
- '<details class="card" id="bset"><summary><b>Ajustes de IA</b></summary><label for="bmd" style="margin-top:10px">Modo</label><select id="bmd"><option value="cloud"'+(a.mode=='cloud'?' selected':'')+'>IA na nuvem (recomendado, precisa de login)</option><option value="basic"'+(a.mode=='basic'?' selected':'')+'>Básico (sem IA, funciona em qualquer aparelho)</option><option value="webllm"'+(a.mode=='webllm'?' selected':'')+'>Llama no navegador (WebLLM)</option><option value="ollama"'+(a.mode=='ollama'?' selected':'')+'>Llama via Ollama no meu computador</option></select>'+
+ '<details class="card" id="bset"><summary><b>Ajustes de IA</b></summary><label for="bmd" style="margin-top:10px">Modo</label><select id="bmd"><option value="cloud"'+(a.mode=='cloud'?' selected':'')+'>IA na nuvem (recomendado, precisa de login)</option><option value="basic"'+(a.mode=='basic'?' selected':'')+'>Básico (sem IA, funciona em qualquer aparelho)</option><option value="webllm"'+(a.mode=='webllm'?' selected':'')+'>IA no navegador (WebLLM)</option><option value="ollama"'+(a.mode=='ollama'?' selected':'')+'>IA via Ollama no meu computador</option></select>'+
  '<div id="bw" '+(a.mode=='webllm'?'':'hidden')+'><label for="bwm">Modelo</label><select id="bwm">'+WLM.map(m=>'<option value="'+m[0]+'"'+(a.wm==m[0]?' selected':'')+'>'+m[1]+'</option>').join('')+'</select><p class="mut">Exige WebGPU (Chrome/Edge recentes). O download é feito uma vez e fica em cache; roda 100% no seu aparelho. Em celulares pode ser lento.</p><button class="b o" id="bld">Carregar agora</button></div>'+
  '<div id="bo" '+(a.mode=='ollama'?'':'hidden')+'><label for="bou">Endereço do Ollama</label><input id="bou" value="'+esc(a.url)+'"><label for="bom">Modelo</label><input id="bom" value="'+esc(a.model)+'"><p class="mut">Instale o Ollama, rode <code>ollama pull '+esc(a.model)+'</code> e inicie com <code>OLLAMA_ORIGINS=*</code> (ou o endereço deste site) para permitir o acesso do navegador.</p></div></details>'}
 function draw(){if(S.tab=='bot')render();else updLast();paintF()}
@@ -128,7 +129,7 @@ const FSUG=['Como funciona o exame final?','Quais universidades parceiras na Fra
 function paintF(){const l=$('#fl');if(!l)return;
  l.innerHTML=BOT.msgs.length?BOT.msgs.map(bmsg).join(''):'<div class="bm b"><div class="bt">Oi! Sou o Claudinei. Pergunte sobre disciplinas, regras, estágio ou intercâmbio.</div></div><div class="fsg">'+FSUG.map(s=>'<button class="chip2" data-fsg="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div>';
  l.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{fopen(false);go(x.dataset.go)});l.querySelectorAll('[data-fsg]').forEach(x=>x.onclick=()=>askBot(x.dataset.fsg));
- const st=$('#fst');if(st)st.textContent=S.ai.mode=='basic'?'Modo básico':S.ai.mode=='webllm'?'Llama no navegador':'Llama via Ollama';
+ const st=$('#fst');if(st)st.textContent=S.ai.mode=='cloud'?(cloudOn()?'IA na nuvem':'Entre para usar a IA'):S.ai.mode=='basic'?'Modo básico':S.ai.mode=='webllm'?'IA no navegador':'IA via Ollama';
  const fb=$('#ff button');if(fb)fb.disabled=BOT.busy;l.scrollTop=l.scrollHeight}
 function fopen(on){const p=$('#fchat'),f=$('#fab');if(!p)return;p.hidden=!on;f.setAttribute('aria-expanded',String(on));document.body.classList.toggle('fc-open',on);if(on){paintF();setTimeout(()=>{const i=$('#fi');if(i&&window.innerWidth>860)i.focus()},50)}}
 function initFab(){const f=$('#fab');if(!f||f.dataset.ok)return;f.dataset.ok=1;
