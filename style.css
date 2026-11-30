@@ -505,3 +505,26 @@ body.sb-collapsed .nav-i.acct .lab{display:none}
 .lgpop[open]>summary{border-color:var(--teal)}
 .lgpop .lg{position:absolute;right:0;top:calc(100% + 6px);z-index:30;margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 12px 30px #0006;display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:190px}
 .lgpop .lg span{text-align:left}
+/* cores da grade: situação (verde/azul/normal/esmaecida) x relação (laranja/roxo/tracejado) */
+:root{--rel-up:#f4a261;--rel-dn:#b07cff}
+.blk.avail{box-shadow:none}
+.blk.st-done{background:color-mix(in srgb,#2e9e6b 26%,var(--card));border-color:#2e9e6b}
+.blk.st-done b{opacity:.85}
+.blk.st-doing{background:color-mix(in srgb,#3d6bff 30%,var(--card));border-color:#5b83ff}
+.blk.st-doing small:last-child{color:color-mix(in srgb,#5b83ff 70%,var(--tx));font-weight:600}
+.blk.lock{opacity:.45;border-style:dotted}
+.blk.lock:hover{opacity:.8}
+.blk.up,.blk.dn,.blk.co,.blk.sel{opacity:1}
+.blk.up{border:2px solid var(--rel-up);box-shadow:0 0 0 2px color-mix(in srgb,var(--rel-up) 25%,transparent)}
+.blk.dn{border:2px solid var(--rel-dn);box-shadow:0 0 0 2px color-mix(in srgb,var(--rel-dn) 25%,transparent)}
+.blk.co{border:2px dashed var(--tx)}
+.blk.dim{opacity:.18}
+.rel{float:right;font-style:normal;font-weight:800;font-size:9.5px;padding:0 5px;border-radius:999px;line-height:15px}
+.rel.up{background:var(--rel-up);color:#2a1600}.rel.dn{background:var(--rel-dn);color:#1c0636}.rel.co{border:1px dashed var(--tx);color:var(--tx)}
+.lgpop .lg{min-width:240px}.lgpop .lg .lgtt{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}.lgpop .lg small{font-size:11px;margin-top:2px}
+.lg span{border-radius:7px}
+.lg-done{border-color:#2e9e6b!important;background:color-mix(in srgb,#2e9e6b 26%,var(--card))}
+.lg-doing{border-color:#5b83ff!important;background:color-mix(in srgb,#3d6bff 30%,var(--card))}
+.lg-av{border-color:var(--line)!important;box-shadow:none!important;background:var(--card)}
+.lg-lock{border-style:dotted!important;opacity:.5}
+.lg-up{border-color:var(--rel-up)!important}.lg-dn{border-color:var(--rel-dn)!important}.lg-co{border-style:dashed!important;border-color:var(--tx)!important}.lg-dim{opacity:.35}
