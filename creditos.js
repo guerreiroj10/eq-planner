@@ -235,7 +235,7 @@ function openCreditos(tab){if(tab)CR.tab=tab;const d=crDlg();
   else if(T=='er'){body='<p class="mut">Você cursa uma atividade de cada grupo. Escolha qual e marque a situação; o bloco correspondente na grade acompanha.</p>'+Object.entries(ERG).map(([slot,g])=>{const st=stOf(slot),pk=S.erPick[slot]||'';return '<div class="cr-g"><div class="row"><b>Grupo '+g.g+' · '+g.cr+' créditos</b><span class="mut">'+g.ch+' h</span></div><select data-erp="'+slot+'" aria-label="Atividade do grupo '+g.g+'"><option value="">Ainda não escolhi</option>'+g.o.map(o=>'<option value="'+o[0]+'"'+(pk==o[0]?' selected':'')+'>'+o[0]+' · '+esc(o[1])+'</option>').join('')+'</select><div class="seg">'+['todo','doing','done'].map(k=>'<button type="button" data-ers="'+slot+'" data-erv="'+k+'" class="'+(st==k?'on':'')+'">'+STL[k]+'</button>').join('')+'</div></div>'}).join('')}
   else{body='<p class="mut">Disciplinas de outros cursos ou unidades que você cursou e que o BOA lista como "cursadas e não explicitadas" (ex.: línguas, computação). Elas contam como livre escolha, junto com o excedente das optativas. Precisa de 8 créditos.</p><h4>Minhas atividades</h4>'+(mine.map(itemRow).join('')||'<p class="mut">Nenhuma ainda.</p>')+
    '<h4>Lançar atividade</h4><div class="cr-man cr-man4"><input id="mc" placeholder="Código (opcional)"><input id="mn" placeholder="Nome"><input id="mcr" type="number" min="0" step="0.5" placeholder="Créditos"><input id="mh" type="number" min="0" placeholder="Horas"><button type="button" class="b g" id="madd">Adicionar</button></div>'}
-  d.innerHTML='<form method="dialog" class="wz wz-big"><div class="row"><b>Créditos por categoria</b><span class="row" style="gap:8px"><button type="button" class="b o sm" id="crboa">📄 Importar do BOA</button><button class="x" value="x" aria-label="Fechar">✕</button></span></div>'+catBars()+
+  d.innerHTML='<form method="dialog" class="wz wz-big"><div class="row"><b>Créditos por categoria</b><span class="row" style="gap:8px"><button type="button" class="b o sm" id="crboa">📄 Importar Boletim e BOA</button><button class="x" value="x" aria-label="Fechar">✕</button></span></div>'+catBars()+
    '<div class="seg cr-tabs" role="tablist">'+[['cond','Optativas'],['er','Escolha restrita'],['livre','Não explicitadas'],['ext','Extensão']].map(t=>'<button type="button" role="tab" aria-selected="'+(T==t[0])+'" data-crt="'+t[0]+'" class="'+(T==t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div><div class="cr-body">'+body+'</div>'+
    '<p class="mut" style="margin-top:10px">Totais conforme o resumo do BOA (versão 2010/2): 182 obrigatórios, 7 de escolha restrita, 12 de escolha condicionada e 8 de livre escolha, 209 no total. Confira sempre no seu BOA no SIGA.</p></form>';
   const ch=()=>{save();paint();if(S.tab=='plano')render()};const cbo=d.querySelector('#crboa');if(cbo)cbo.onclick=boaPick;
@@ -252,7 +252,7 @@ function openCreditos(tab){if(tab)CR.tab=tab;const d=crDlg();
 
 /* ---------- semestres salvos no perfil ---------- */
 const SEMOK=/^(19|20)\d{2}\.[12]$/;
-function semList(){const s=new Set;if(S.me&&SEMOK.test(S.me.sem||''))s.add(S.me.sem);Object.keys(S.hist||{}).forEach(k=>{if(SEMOK.test(k))s.add(k)});
+function semList(){const s=new Set;if(S.me&&SEMOK.test(S.me.sem||''))s.add(S.me.sem);Object.keys(S.hist||{}).concat(Object.keys(S.crHist||{})).forEach(k=>{if(SEMOK.test(k))s.add(k)});
  Object.values(S.psem||{}).forEach(v=>{if(SEMOK.test(v))s.add(v)});(S.opt||[]).forEach(o=>{if(SEMOK.test(o.sem||''))s.add(o.sem)});
  return [...s].sort((a,b)=>b.localeCompare(a))}
 const curSem=()=>(S.me&&S.me.sem)||'';
@@ -265,7 +265,7 @@ function semRecord(c,st,old){const cur=curSem();if(!cur)return;S.hist=S.hist||{}
  if(st=='doing'&&!h.codes.includes(c))h.codes.push(c);
  if(st=='todo'){h.codes=h.codes.filter(x=>x!=c);if(S.psem[c]==cur)delete S.psem[c]}
  /* só vira "concluída neste semestre" o que estava em Cursando; o resto é conclusão antiga, com semestre a informar */
- if(st=='done'&&old=='doing'&&!SEMOK.test(S.psem[c]||''))S.psem[c]=cur;
+ if(st=='done'&&old=='doing'&&!semKnown(S.psem[c]))S.psem[c]=cur;
  h.at=Date.now()}
 function bindSem(){const s=$('#plsem');if(!s)return;s.onchange=()=>{if(s.value=='+'){const old=curSem(),n=prompt('Qual é o novo semestre? (ex.: '+(typeof semNow=='function'?semNow():'2027.1')+')','');
   if(n&&SEMOK.test(n.trim())){S.me=S.me||{};if(old){S.hist[old]=Object.assign({},S.hist[old],{codes:PL.filter(x=>stOf(x.c)=='doing').map(x=>x.c),at:Date.now()})}S.me.sem=n.trim();S.plSem='';
@@ -274,7 +274,7 @@ function bindSem(){const s=$('#plsem');if(!s)return;s.onchange=()=>{if(s.value==
  const b=$('#semback');if(b)b.onclick=()=>{S.plSem='';save();render()}}
 function semView(sem){const cs=semCodes(sem),ds=PL.filter(x=>cs.has(x.c)),op=(S.opt||[]).filter(o=>o.sem==sem&&o.st!='plan');
  const cr=ds.filter(x=>stOf(x.c)=='done').reduce((a,x)=>a+(isSlot(x.c)?ERG[x.c].cr:x.cr),0)+op.filter(o=>o.st=='done').reduce((a,o)=>a+o.cr,0);
- return '<div class="pl-sum"><b>'+sem+'</b><div class="mut">'+(ds.length+op.length)+' atividades registradas · '+cr+' créditos concluídos nelas</div></div>'+
+ const hh=(S.crHist||{})[sem];return '<div class="pl-sum"><b>'+sem+'</b>'+(hh&&hh.tipo?' <span class="semview">'+esc(hh.tipo)+(hh.tipo=='Intercâmbio'&&S.inter&&S.inter.inst?' · '+esc(S.inter.inst):'')+'</span>':'')+'<div class="mut">'+(ds.length+op.length)+' atividades registradas · '+cr+' créditos concluídos nelas'+(hh&&hh.cr!=null?' · CR do período <b>'+fcr(hh.cr)+'</b> · acumulado '+fcr(hh.acum):'')+'</div></div>'+
   '<div class="kb kb-sem"><div class="kh"><b>Cursadas em '+sem+'</b><span class="tag">'+(ds.length+op.length)+'</span></div><div class="kl">'+
   (ds.map(x=>'<div class="kc '+stOf(x.c)+'" data-pl="'+x.c+'"><span class="kt"><small>'+dcode(x.c)+' · '+x.cr+' cr · '+(stOf(x.c)=='done'?'concluída':stOf(x.c)=='doing'?'ainda cursando':'pendente hoje')+'</small><b>'+esc(x.n)+'</b></span></div>').join('')+
    op.map(o=>'<div class="kc '+(o.st=='done'?'done':'doing')+'"><span class="kt"><small>'+(o.c||'sem código')+' · '+(o.cat=='ext'?o.ch+' h':o.cr+' cr')+' · '+(o.cat=='cond'?'optativa':o.cat=='ext'?'extensão':'livre escolha')+'</small><b>'+esc(o.n)+'</b></span></div>').join('')||
@@ -286,11 +286,11 @@ const semAdd=(sm,n)=>{let[y,h]=sm.split('.').map(Number);let k=y*2+(h-1)+n;retur
 function semRange(){const cur=curSem()||(typeof semNow=='function'?semNow():'2026.2');let ini=S.me&&SEMOK.test(S.me.ing||'')?S.me.ing:'';
  if(!ini){const k=Object.values(S.psem||{}).concat(Object.keys(S.hist||{})).filter(v=>SEMOK.test(v)).sort();ini=k[0]&&k[0]<semAdd(cur,-10)?k[0]:semAdd(cur,-10)}
  const out=[];for(let x=cur;x>=ini&&out.length<40;x=semAdd(x,-1))out.push(x);return out}
-function semTag(c){const v=(S.psem||{})[c];return SEMOK.test(v||'')?' · '+v:' · <i class="semq">semestre?</i>'}
+function semTag(c){const v=(S.psem||{})[c];return SEMOK.test(v||'')?' · '+v:/^aprov/.test(v||'')?' · aproveitada ('+v.slice(6)+')':' · <i class="semq">semestre?</i>'}
 function semSel(c){const v=(S.psem||{})[c]||'',r=semRange();if(v&&!r.includes(v))r.push(v);
  return '<select data-psem="'+c+'" aria-label="Semestre em que concluiu '+esc(PM[c]?PM[c].n:c)+'"><option value="">não informado</option>'+r.map(x=>'<option'+(x==v?' selected':'')+'>'+x+'</option>').join('')+'</select>'}
 function semPick(c){return '<label class="semp">Concluída em '+semSel(c)+'</label>'}
-function openSemFix(){const d=crDlg(),paint=()=>{const l=PL.filter(x=>stOf(x.c)=='done').sort((a,b)=>(SEMOK.test(S.psem[a.c]||'')-SEMOK.test(S.psem[b.c]||''))||a.p-b.p),miss=l.filter(x=>!SEMOK.test(S.psem[x.c]||'')).length;
+function openSemFix(){const d=crDlg(),paint=()=>{const l=PL.filter(x=>stOf(x.c)=='done').sort((a,b)=>(semKnown(S.psem[a.c])-semKnown(S.psem[b.c]))||a.p-b.p),miss=l.filter(x=>!semKnown(S.psem[x.c])).length;
  d.innerHTML='<form method="dialog" class="wz"><div class="row"><b>Em que semestre você concluiu?</b><button class="x" value="x" aria-label="Fechar">✕</button></div><p class="mut">Disciplinas marcadas como concluídas direto em Pendentes ficam sem semestre, porque podem ser de períodos anteriores. Informe aqui para o histórico e a previsão de formatura ficarem certos.'+(miss?' Faltam '+miss+'.':' Tudo informado.')+'</p>'+
   '<div class="sf-tools"><span>Aplicar o mesmo semestre a todas do mesmo período da grade:</span></div>'+
   [...new Set(l.map(x=>x.p))].map(p=>{const lp=l.filter(x=>x.p==p);return '<div class="sf-p"><div class="row"><b>'+p+'º período</b><span class="sf-all">todas: <select data-sfall="'+p+'"><option value="">escolher</option>'+semRange().map(x=>'<option>'+x+'</option>').join('')+'</select></span></div>'+lp.map(x=>'<div class="sf-it"><span><small>'+plCode(x)+'</small> '+esc(plName(x))+'</span>'+semSel(x.c)+'</div>').join('')+'</div>'}).join('')+
@@ -306,8 +306,28 @@ function overview(){const m=semCredits(),ks=Object.keys(m).sort(),last=ks.slice(
  doing=PL.filter(x=>stOf(x.c)=='doing').reduce((a,x)=>a+(ERG[x.c]?ERG[x.c].cr:x.cr),0)+(S.opt||[]).filter(o=>o.st=='doing').reduce((a,o)=>a+(+o.cr||0),0),
  rec=ks.slice(-4).map(k=>m[k]).filter(v=>v>0),pace=rec.length>=2?Math.round(rec.reduce((a,b)=>a+b,0)/rec.length):Math.max(doing,20),
  depois=Math.max(0,falta-doing),n=depois?Math.ceil(depois/Math.max(1,pace)):0,cur=curSem(),fim=cur?semAdd(cur,n):'',
- av=PL.filter(availNow),mx=Math.max(1,...last.map(k=>m[k])),miss=PL.filter(x=>stOf(x.c)=='done'&&!SEMOK.test((S.psem||{})[x.c]||'')).length;
+ av=PL.filter(availNow),mx=Math.max(1,...last.map(k=>m[k])),miss=PL.filter(x=>stOf(x.c)=='done'&&!semKnown((S.psem||{})[x.c])).length;
  return '<div class="pl-ov"><h4>Previsão de formatura</h4>'+(falta?'<div class="ov-big">'+(fim||'—')+'</div><div class="mut">Faltam <b>'+falta+' cr</b>'+(doing?' ('+doing+' em curso)':'')+'. No seu ritmo de ~'+pace+' cr por semestre, mais '+n+' semestre'+(n==1?'':'s')+' depois deste.</div>':'<div class="ov-big">Créditos completos 🎓</div>')+
-  '<h4>Créditos concluídos por semestre</h4>'+(last.length?'<div class="ov-ch" role="img" aria-label="Créditos por semestre: '+last.map(k=>k+' '+m[k]).join(', ')+'">'+last.map(k=>'<div class="ov-c"><b>'+m[k]+'</b><i style="height:'+Math.round(Math.max(4,m[k]/mx*62))+'px"></i><small>'+k+'</small></div>').join('')+'</div>':'<p class="mut">Informe o semestre das disciplinas concluídas para ver seu histórico.</p>')+
+  crMonitor()+'<h4>Créditos concluídos por semestre</h4>'+(last.length?'<div class="ov-ch" role="img" aria-label="Créditos por semestre: '+last.map(k=>k+' '+m[k]).join(', ')+'">'+last.map(k=>'<div class="ov-c"><b>'+m[k]+'</b><i style="height:'+Math.round(Math.max(4,m[k]/mx*62))+'px"></i><small>'+k+'</small></div>').join('')+'</div>':'<p class="mut">Informe o semestre das disciplinas concluídas para ver seu histórico.</p>')+
   (miss?'<button class="b o sm" id="semfix2">'+miss+' concluídas sem semestre · informar</button>':'')+
   '<h4>Pode cursar agora <span class="tag">'+av.length+'</span></h4><div class="ov-av">'+av.slice(0,6).map(x=>'<button class="chip2" data-ovpl="'+x.c+'">'+dcode(x.c)+' · '+esc(x.n)+'</button>').join('')+(av.length>6?'<span class="mut">e mais '+(av.length-6)+'</span>':'')+(av.length?'':'<span class="mut">Nenhuma pendente com pré-requisitos completos.</span>')+'</div></div>'}
+
+/* ---------- monitor de CR (dados do boletim) ---------- */
+const fcr=v=>v==null?'—':(+v).toFixed(1).replace('.',',');
+function crMonitor(){const H=S.crHist||{},ks=Object.keys(H).filter(k=>SEMOK.test(k)).sort();
+ if(!ks.length)return '<h4>Monitor de CR</h4><p class="mut">Importe o <b>boletim</b> do SIGA (botão Importar Boletim e BOA) para acompanhar seu CR por período.</p>';
+ const wa=ks.filter(k=>H[k].acum!=null),acs=Object.keys(H).filter(k=>H[k].acum!=null).sort((a,b)=>a.replace('aprov ','')+(a.startsWith('aprov')?'.9':'')>b.replace('aprov ','')+(b.startsWith('aprov')?'.9':'')?1:-1),
+  last=acs.length?H[acs[acs.length-1]].acum:null,lc=[...ks].reverse().find(k=>H[k].cr!=null),prevAc=wa.length>1?H[wa[wa.length-2]].acum:null,
+  best=ks.filter(k=>H[k].cr!=null).sort((a,b)=>H[b].cr-H[a].cr)[0],nrep=Object.values(S.rep||{}).reduce((a,b)=>a+b,0);
+ const W=300,Hh=112,pl=22,pb=18,n=ks.length,bw=(W-pl-4)/n,y=v=>Hh-pb-(v/10)*(Hh-pb-8);
+ let svg='<svg viewBox="0 0 '+W+' '+Hh+'" class="crc" role="img" aria-label="CR por período: '+ks.map(k=>k+' '+(H[k].cr==null?(H[k].tipo||'sem CR'):fcr(H[k].cr))).join(', ')+'">';
+ [5,7,10].forEach(g=>{svg+='<line x1="'+pl+'" x2="'+W+'" y1="'+y(g)+'" y2="'+y(g)+'" class="g'+(g==7?' g7':'')+'"/><text x="'+(pl-4)+'" y="'+(y(g)+3)+'" text-anchor="end">'+g+'</text>'});
+ ks.forEach((k,i)=>{const x=pl+i*bw+bw*.18,w=bw*.64,v=H[k].cr;
+  if(v!=null)svg+='<rect x="'+x+'" y="'+y(v)+'" width="'+w+'" height="'+(Hh-pb-y(v))+'" rx="2" class="b'+(v<5?' lo':'')+'"><title>'+k+': CR '+fcr(v)+'</title></rect>';
+  else if(H[k].tipo)svg+='<text x="'+(x+w/2)+'" y="'+(Hh-pb-4)+'" text-anchor="middle" class="int">'+(H[k].tipo=='Intercâmbio'?'INT':H[k].tipo.slice(0,4).toUpperCase())+'</text>';
+  if(i%Math.ceil(n/6)==0||i==n-1)svg+='<text x="'+(x+w/2)+'" y="'+(Hh-4)+'" text-anchor="middle">'+k.replace(/^20/,'')+'</text>'});
+ const pts=ks.map((k,i)=>H[k].acum!=null?(pl+i*bw+bw/2)+','+y(H[k].acum):null).filter(Boolean);
+ if(pts.length>1)svg+='<polyline points="'+pts.join(' ')+'" class="ac"/>';svg+='</svg>';
+ const dl=last!=null&&prevAc!=null?Math.round((last-prevAc)*10)/10:0;
+ return '<h4>Monitor de CR</h4><div class="cr-top"><div><small>CR acumulado</small><div class="ov-big">'+fcr(last)+'</div></div>'+(lc?'<div><small>Último período ('+lc+')</small><b class="'+(H[lc].cr>=last?'ok':'warn')+'">'+fcr(H[lc].cr)+'</b></div>':'')+(dl?'<div><small>Variação</small><b class="'+(dl>0?'ok':'warn')+'">'+(dl>0?'▲ ':'▼ ')+fcr(Math.abs(dl))+'</b></div>':'')+'</div>'+svg+
+  '<div class="mut cr-leg"><span><i class="sw b"></i>CR do período</span><span><i class="sw ac"></i>acumulado</span>'+(best?'<span>Melhor: '+best+' ('+fcr(H[best].cr)+')</span>':'')+(nrep?'<span>'+nrep+' reprovaç'+(nrep==1?'ão':'ões')+'</span>':'')+'</div>'}

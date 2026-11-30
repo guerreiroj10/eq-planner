@@ -38,27 +38,40 @@ function boaCalc(R){const crOf=c=>PM[c]?PM[c].cr:0;let ob=0,er={},cond=0,ext=0;
  [1,2,3].forEach(g=>{const x=R.er[g];er[g]=x&&x.st=='done'?ERG[ERSLOT[g]].cr:0});
  R.opt.forEach(o=>{const k=OPM[o.c];if(!k||o.st!='done')return;if(k.k=='ext')ext+=k.ch;else cond+=k.cr});
  const nx=R.nexp.reduce((a,o)=>a+o.cr,0);return{ob,er,cond,livre:nx+Math.max(0,cond-12),ext}}
-function boaPick(){const i=document.createElement('input');i.type='file';i.accept='application/pdf,.pdf';i.style.display='none';document.body.appendChild(i);
- i.onchange=async()=>{const f=i.files[0];i.remove();if(!f)return;const d=crDlg();d.innerHTML='<div class="wz"><b>Lendo o BOA…</b><p class="mut">O arquivo é lido aqui no seu navegador; nada é enviado.</p><div class="bar"><i style="width:60%"></i></div></div>';if(!d.open)d.showModal();
-  try{const R=parseBOA(await boaLines(f));boaPreview(R)}catch(e){d.innerHTML='<form method="dialog" class="wz"><b>Não consegui ler esse PDF</b><p class="mut">'+esc(e.message||String(e))+'</p><p>Baixe o BOA de novo no SIGA (Boletim de Orientação Acadêmica, em PDF) e tente outra vez.</p><div class="sub"><button class="b o" value="x">Fechar</button></div></form>'}};
+function impMsg(h){const d=crDlg();d.innerHTML='<form method="dialog" class="wz">'+h+'<div class="sub" style="margin-top:10px"><button class="b o" value="x">Fechar</button></div></form>';if(!d.open)d.showModal()}
+function boaPick(){const i=document.createElement('input');i.type='file';i.multiple=true;i.accept='application/pdf,.pdf';i.style.display='none';document.body.appendChild(i);
+ i.onchange=async()=>{const fs=[...i.files];i.remove();if(!fs.length)return;const d=crDlg();d.innerHTML='<div class="wz"><b>Lendo '+(fs.length>1?'os arquivos':'o arquivo')+'…</b><p class="mut">Os PDFs são lidos aqui no seu navegador; nada é enviado.</p><div class="bar"><i style="width:60%"></i></div></div>';if(!d.open)d.showModal();
+  const res={bad:[]};
+  try{for(const f of fs){const L=await boaLines(f),R=parseBOA(L);if(R.ok&&Object.keys(R.ob).length>=10){res.boa=R;continue}const B=parseBoletim(L);if(B.ok&&B.disc.length){res.bol=B;continue}res.bad.push(f.name)}
+   if(!res.boa&&!res.bol)return impMsg('<b>Não reconheci '+(fs.length>1?'esses arquivos':'esse arquivo')+'</b><p class="mut">Use o <b>BOA</b> (Boletim de Orientação Acadêmica) e/ou o <b>Boletim</b>, ambos em PDF baixados no SIGA.</p>');
+   impPreview(res)}catch(e){impMsg('<b>Não consegui ler o PDF</b><p class="mut">'+esc(e.message||String(e))+'</p><p>Baixe o documento de novo no SIGA e tente outra vez.</p>')}};
  i.click()}
-function boaPreview(R){const d=crDlg(),n=Object.keys(R.ob).length;
- if(!R.ok||n<10){d.innerHTML='<form method="dialog" class="wz"><b>Esse arquivo não parece um BOA</b><p class="mut">Use o Boletim de Orientação Acadêmica em PDF, baixado no SIGA. Histórico escolar e outros documentos não servem.</p><div class="sub"><button class="b o" value="x">Fechar</button></div></form>';return}
- const C=boaCalc(R),rs=R.resumo,cnt=s=>Object.values(R.ob).filter(v=>v==s).length,doing=Object.keys(R.ob).filter(c=>R.ob[c]=='doing'&&PM[c]);
- const ck=(site,boa)=>boa==null?'<td class="mut">—</td>':'<td>'+boa+'</td>',mk=(site,boa)=>boa==null?'':site==boa?' <span class="ok">✓</span>':' <span class="warn">≠</span>';
+function boaSection(R){const C=boaCalc(R),rs=R.resumo,cnt=s=>Object.values(R.ob).filter(v=>v==s).length,doing=Object.keys(R.ob).filter(c=>R.ob[c]=='doing'&&PM[c]);
+ const mk=(site,boa)=>boa==null?'':site==boa?' <span class="ok">✓</span>':' <span class="warn">≠</span>';
  const rows=[['Obrigatórias',C.ob,rs.ob&&rs.ob.done,'cr'],['Escolha restrita · grupo 1',C.er[1],rs.g1&&rs.g1.done,'cr'],['Escolha restrita · grupo 2',C.er[2],rs.g2&&rs.g2.done,'cr'],['Escolha restrita · grupo 3',C.er[3],rs.g3&&rs.g3.done,'cr'],['Optativas (condicionada)',C.cond,rs.cond&&rs.cond.done,'cr'],['Livre escolha',C.livre,rs.livre&&rs.livre.done,'cr'],['Extensão',C.ext,rs.ext&&rs.ext.doneH,'h']];
  const bad=rows.some(r=>r[2]!=null&&r[1]!=r[2]);
- d.innerHTML='<form method="dialog" class="wz"><div class="row"><b>Importar o BOA</b><button class="x" value="x" aria-label="Fechar">✕</button></div>'+
-  (R.versao&&R.versao!='2010/2'?'<p class="gp-warn">Seu BOA é da versão curricular '+esc(R.versao)+'. O EQ Planner tem a grade da versão 2010/2, então algumas disciplinas podem não ser reconhecidas.</p>':'')+
+ return '<h4>📄 BOA</h4>'+(R.versao&&R.versao!='2010/2'?'<p class="gp-warn">Seu BOA é da versão curricular '+esc(R.versao)+'. O EQ Planner tem a grade da versão 2010/2, então algumas disciplinas podem não ser reconhecidas.</p>':'')+
   '<p>Encontrei <b>'+cnt('done')+' obrigatórias concluídas</b>, <b>'+cnt('doing')+' cursando</b> e '+cnt('todo')+' pendentes; '+R.opt.length+' optativas ou atividades e '+R.nexp.length+' disciplinas não explicitadas.</p>'+
   (doing.length?'<p class="mut">Cursando agora: '+doing.map(c=>esc(PM[c].n)).join(', ')+'.</p>':'')+
-  '<table class="boa-t"><thead><tr><th>Categoria</th><th>Cumprido no BOA</th><th>No site após importar</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r[0]+'</td>'+ck(r[1],r[2])+'<td><b>'+r[1]+' '+r[3]+'</b>'+mk(r[1],r[2])+'</td></tr>').join('')+'</tbody></table>'+
-  (bad?'<p class="gp-warn">Alguns totais não bateram com o resumo do BOA. Pode ser equivalência ou disciplina fora da grade 2010/2; confira em Créditos depois de importar.</p>':'<p class="ok" style="margin:8px 0 0">Todos os totais conferem com o resumo do BOA.</p>')+
-  '<p class="mut">Isto substitui o que você marcou na grade (concluídas, cursando, pendentes) e as optativas importadas antes. Lançamentos feitos à mão continuam. Nome, matrícula e notas do BOA não são guardados. O BOA não informa em que semestre você concluiu cada disciplina; depois você pode informar no Plano.</p>'+
-  ((S.opt||[]).some(o=>!o.c&&/sem detalhe/.test(o.n))?'<label class="ck"><input type="checkbox" id="boarm" checked> Remover os créditos de eletivas lançados antes sem detalhe (o BOA já traz cada um)</label>':'')+
-  '<div class="sub" style="margin-top:10px"><button type="button" class="b g" id="boaok">Importar</button><button class="b o" value="x">Cancelar</button></div></form>';
- d.querySelector('#boaok').onclick=()=>{const rm=d.querySelector('#boarm');boaApply(R,{rmOld:rm?rm.checked:false});d.close();if(S.tab!='plano')go('plano');else render();
-  flash('BOA importado. '+(PL.filter(x=>stOf(x.c)=='done'&&!SEMOK.test((S.psem||{})[x.c]||'')).length?'<a href="#" id="tsf">Informar semestres das concluídas</a>':''));const a=document.getElementById('tsf');if(a)a.onclick=e=>{e.preventDefault();openSemFix()}}}
+  '<table class="boa-t"><thead><tr><th>Categoria</th><th>Cumprido no BOA</th><th>No site após importar</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+(r[2]==null?'—':r[2])+'</td><td><b>'+r[1]+' '+r[3]+'</b>'+mk(r[1],r[2])+'</td></tr>').join('')+'</tbody></table>'+
+  (bad?'<p class="gp-warn">Alguns totais não bateram com o resumo do BOA. Pode ser equivalência ou disciplina fora da grade 2010/2; confira em Créditos depois de importar.</p>':'<p class="ok" style="margin:6px 0 0">Todos os totais conferem com o resumo do BOA.</p>')}
+function bolSection(B){const ks=Object.keys(B.sems).filter(k=>SEMOK.test(k)).sort(),last=[...ks].reverse().find(k=>B.sems[k].acum!=null),ac=last?B.sems[last].acum:null,
+  ints=ks.filter(k=>B.sems[k].tipo),ap=B.disc.filter(d=>d.sf=='AP'),aprov=ap.filter(d=>/^aprov/.test(d.sem)),nrep=Object.values(B.rep).reduce((a,b)=>a+b,0);
+ return '<h4>📑 Boletim</h4><p><b>'+ks.length+' períodos</b>'+(ks.length?' ('+ks[0]+' a '+ks[ks.length-1]+')':'')+(ac!=null?', <b>CR acumulado '+ac.toFixed(1).replace('.',',')+'</b>':'')+'; '+ap.length+' aprovações com semestre'+(aprov.length?' ('+aprov.length+' por aproveitamento de créditos)':'')+'; '+nrep+' reprovaç'+(nrep==1?'ão':'ões')+'.</p>'+
+  (ints.length?'<p class="mut">'+[...new Set(ints.map(k=>B.sems[k].tipo))].map(t=>t+': '+ints.filter(k=>B.sems[k].tipo==t).join(', ')).join(' · ')+(B.inter.inst?' — '+esc(B.inter.inst)+(B.inter.pais?', '+esc(B.inter.pais):''):'')+'.</p>':'')+
+  '<p class="mut">Vou usar o boletim para: o semestre em que você concluiu cada disciplina, o monitor de CR por período, as reprovações e os períodos de intercâmbio ou trancamento.</p>'}
+function impPreview(res){const d=crDlg();
+ d.innerHTML='<form method="dialog" class="wz"><div class="row"><b>Importar Boletim e BOA</b><button class="x" value="x" aria-label="Fechar">✕</button></div>'+
+  (res.boa?boaSection(res.boa):'<p class="gp-tip">💡 Importe também o <b>BOA</b> para marcar cursando, optativas, escolha restrita e conferir os créditos por categoria.</p>')+
+  (res.bol?bolSection(res.bol):'<p class="gp-tip">💡 Importe também o <b>Boletim</b> para preencher o semestre de cada disciplina e ativar o monitor de CR.</p>')+
+  (res.bad.length?'<p class="gp-warn">Não reconheci: '+res.bad.map(esc).join(', ')+'.</p>':'')+
+  '<p class="mut">'+(res.boa?'O BOA substitui o que você marcou na grade e as optativas importadas antes; lançamentos feitos à mão continuam. ':'')+'Nome, matrícula, CPF, filiação, documentos, professores e notas de cada disciplina não são guardados'+(res.bol?'; do boletim ficam só os semestres, o CR por período, a contagem de reprovações e os períodos de intercâmbio ou trancamento':'')+'.</p>'+
+  (res.boa&&(S.opt||[]).some(o=>!o.c&&/sem detalhe/.test(o.n))?'<label class="ck"><input type="checkbox" id="boarm" checked> Remover os créditos de eletivas lançados antes sem detalhe (o BOA já traz cada um)</label>':'')+
+  '<div class="sub" style="margin-top:10px"><button type="button" class="b g" id="boaok">Importar</button><button type="button" class="b o" id="boamore">+ Adicionar outro PDF</button><button class="b o" value="x">Cancelar</button></div></form>';
+ d.querySelector('#boamore').onclick=()=>{const i=document.createElement('input');i.type='file';i.multiple=true;i.accept='.pdf,application/pdf';i.onchange=async()=>{for(const f of i.files){const L=await boaLines(f),R=parseBOA(L);if(R.ok&&Object.keys(R.ob).length>=10){res.boa=R;continue}const B=parseBoletim(L);if(B.ok&&B.disc.length){res.bol=B;continue}res.bad.push(f.name)}impPreview(res)};i.click()};
+ d.querySelector('#boaok').onclick=()=>{const rm=d.querySelector('#boarm');if(res.boa)boaApply(res.boa,{rmOld:rm?rm.checked:false});if(res.bol)bolApply(res.bol,!!res.boa);d.close();if(S.tab!='plano')go('plano');else render();
+  const miss=PL.filter(x=>stOf(x.c)=='done'&&!semKnown((S.psem||{})[x.c])).length;
+  flash((res.boa&&res.bol?'BOA e boletim importados.':res.boa?'BOA importado.':'Boletim importado.')+(miss?' <a href="#" id="tsf">Informar '+miss+' semestre'+(miss>1?'s':'')+' que faltam</a>':''));const a=document.getElementById('tsf');if(a)a.onclick=e=>{e.preventDefault();openSemFix()}}}
 function boaApply(R,o){credInit();const sel={};
  PL.forEach(x=>{if(ERG[x.c])return;const st=R.ob[x.c];if(st=='done'||st=='doing')sel[x.c]=st});
  [1,2,3].forEach(g=>{const x=R.er[g],slot=ERSLOT[g];if(x&&x.st!='todo'){sel[slot]=x.st;S.erPick[slot]=x.c}});
@@ -68,3 +81,41 @@ function boaApply(R,o){credInit();const sel={};
  R.opt.forEach(x=>{const k=OPM[x.c];if(!k)return;const cat=k.k=='ext'?'ext':k.cr>0?'cond':'';if(!cat)return;put({c:k.c,n:k.n,cr:k.cr,ch:k.ch,cat,st:x.st})});
  R.nexp.forEach(x=>put({c:x.c,n:x.n,cr:x.cr,ch:x.ch,cat:'livre',st:'done'}));
  S.boaAt=Date.now();save()}
+
+/* ---------- Boletim (histórico por período) ---------- */
+/* Do boletim aproveitamos: em que semestre cada disciplina foi aprovada, o CR de cada período e o acumulado,
+   quantas reprovações houve e os semestres de intercâmbio ou trancamento. Nome, CPF, filiação, documentos,
+   professores e notas individuais são descartados na leitura. */
+const EQUIV={IQF231:'IQF241',MAE125:'MAE245',MAD231:'MAD469',IQF362:'IQF351'};
+const numTok=s=>/^\d{1,3}(,\d{3})*(\.\d+)?$/.test(s)?+s.replace(/,/g,''):null;
+function parseBoletim(lines){const B={ok:false,sems:{},disc:[],rep:{},ativ:[],ing:'',inter:{}};let sem='',inAtiv=false,pend=null;
+ lines.forEach(t=>{const l=t.join(' ');
+  if(/BOLETIM N[ÃA]O OFICIAL|Nome da Disciplina\/RCC/.test(l))B.ok=true;
+  const ig=l.match(/Matr[íi]cula por .* em:\s*(\d{4})\/([12])/);if(ig&&!B.ing)B.ing=ig[1]+'.'+ig[2];
+  if(/Seq\s+C[óo]digo\s+Nome do RCC/.test(l)){inAtiv=true;return}
+  if(inAtiv){const i=t.findIndex(isCode);if(i>=0){const ss=t.slice(i+1).filter(s=>/^\d{4}\/[12]$/.test(s));const ch=t.slice(i+1).map(numTok).filter(v=>v!=null).pop();B.ativ.push({c:t[i],ini:ss[0]?ss[0].replace('/','.'):'',fim:ss[1]?ss[1].replace('/','.'):(ss[0]||'').replace('/','.'),ch:ch||0})}return}
+  const p=t[0]&&t[0].match(/^(\d{4})(?:\/([12]))?$/);
+  if(p){sem=p[2]?p[1]+'.'+p[2]:'aprov '+p[1];B.sems[sem]=B.sems[sem]||{};
+   const rest=t.slice(1).join(' ');const st=rest.match(/Matr[íi]cula Aluno em Int/i)?'Intercâmbio':/Tranc/i.test(rest)?'Trancamento':/Cancel/i.test(rest)?'Cancelamento':/Afast|Licen/i.test(rest)?'Afastamento':'';if(st)B.sems[sem].tipo=st}
+  const mi=l.match(/(Matr[íi]cula Aluno em Int|Trancamento|Cancelamento|Afastamento)[^\d]*(\d{4})\/([12])/i);if(mi){const k=mi[2]+'.'+mi[3];B.sems[k]=B.sems[k]||{};B.sems[k].tipo=/Int/i.test(mi[1])?'Intercâmbio':mi[1][0].toUpperCase()+mi[1].slice(1).toLowerCase()}
+  const pi=l.match(/Pa[íi]s:\s*(.+)$/),ii=l.match(/Institui[çc][ãa]o:\s*(.+)$/);if(ii)B.inter.inst=ii[1].replace(/\s{2,}.*/,'').trim();if(pi)B.inter.pais=pi[1].replace(/\s{2,}.*/,'').trim();
+  if(/Totais:\s*no per[íi]odo/.test(l)){pend=sem;const n=t.map(numTok).filter(v=>v!=null);const cr=/\*{3}/.test(l)?null:n[n.length-1];if(sem&&B.sems[sem]){B.sems[sem].cr=cr;B.sems[sem].crR=n[0];B.sems[sem].crO=n[2]}return}
+  if(/^acumulado/.test(l.trim())&&pend){const n=t.map(numTok).filter(v=>v!=null);B.sems[pend].acum=n[n.length-1];B.sems[pend].crOac=n[2];pend=null;return}
+  const ci=t.findIndex(isCode);if(ci<0||ci>1||!sem)return;
+  const sf=t.slice(ci+1).find(s=>/^(AP|RM|RF|RFM|TR|DI|CA|IN)$/.test(s));if(!sf)return;
+  const nums=t.slice(ci+1).map(numTok).filter(v=>v!=null);B.disc.push({c:t[ci],sem,sf,cr:nums[0]||0});
+  if(/^R/.test(sf))B.rep[t[ci]]=(B.rep[t[ci]]||0)+1});
+ return B}
+
+const semKnown=v=>SEMOK.test(v||'')||/^aprov \d{4}$/.test(v||'');
+function bolApply(B,hasBoa){credInit();S.psem=S.psem||{};
+ const target=c=>{if(PM[c]&&!ERG[c])return c;if(EQUIV[c]&&PM[EQUIV[c]])return EQUIV[c];const slot=Object.keys(ERG).find(k=>ERG[k].o.some(o=>o[0]==c));return slot||''};
+ B.disc.filter(d=>d.sf=='AP').forEach(d=>{const t=target(d.c);
+  if(t){S.psem[t]=d.sem;if(ERG[t]&&!S.erPick[t])S.erPick[t]=d.c;if(!hasBoa&&stOf(t)!='done'){S.pst[t]='done'}}
+  S.opt.filter(o=>o.c==d.c).forEach(o=>{o.sem=d.sem;if(o.st!='done')o.st='done'})});
+ B.ativ.forEach(a=>{S.opt.filter(o=>o.c==a.c&&!SEMOK.test(o.sem||'')).slice(0,1).forEach(o=>o.sem=a.fim)});
+ S.crHist={};Object.entries(B.sems).forEach(([k,v])=>{S.crHist[k]={cr:v.cr==null?null:v.cr,acum:v.acum==null?null:v.acum,crO:v.crO||0,tipo:v.tipo||''}});
+ S.rep=B.rep;S.inter=B.inter.inst?{inst:B.inter.inst,pais:B.inter.pais||''}:S.inter;
+ S.me=S.me||{};if(B.ing&&!SEMOK.test(S.me.ing||''))S.me.ing=B.ing;
+ S.hist=S.hist||{};Object.keys(B.sems).filter(k=>SEMOK.test(k)).forEach(k=>{S.hist[k]=S.hist[k]||{codes:[]}});
+ S.bolAt=Date.now();save()}
