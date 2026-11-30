@@ -488,3 +488,5 @@ body.sb-collapsed .nav-i.acct .lab{display:none}
 @media(max-width:999px){.pl-wrap.nomap .pl-col>.pl-sum,.pl-wrap.nomap .pl-ov{flex:none}}
 .pl-wrap.nomap .pl-col{position:sticky;top:10px;align-self:start;height:calc(100vh - 140px);min-height:560px}.pl-wrap.nomap .pl-col>.pl-sum{overflow:auto}
 .ov-c i{background:var(--teal)}.pl-wrap.nomap .pl-col>.pl-sum{flex:0 0 auto}.pl-wrap.nomap .pl-ov{flex:1 1 auto;min-height:0}
+.pl-wrap:not(.nomap) .pl-col{gap:10px}.pl-wrap:not(.nomap) .pl-ov{flex:none}
+.cat .row b{white-space:nowrap}.pl-wrap:not(.nomap) .cat .row span{font-size:13px}.pl-wrap:not(.nomap) .cat .row b{font-size:13.5px}
