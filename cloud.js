@@ -15,8 +15,8 @@ function payload(){const o={};Object.keys(S).forEach(k=>{if(!LOCAL_ONLY.includes
 const hashOf=o=>{const s=JSON.stringify(o);let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h+':'+s.length};
 function loadSbLib(){return new Promise((res,rej)=>{if(window.supabase&&window.supabase.createClient)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=()=>res();s.onerror=()=>rej(new Error('Não foi possível carregar o Supabase. Verifique a conexão.'));document.head.appendChild(s)})}
 async function cloudInit(){const c=cfg();if(!c.url||!c.key){CL.st='off';acctBtn();return}
- try{await loadSbLib();CL.sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  CL.sb.auth.onAuthStateChange((ev,ses)=>{setTimeout(()=>{if(typeof FR!='undefined'&&S.tab=='forum'){FR.loaded=0;fLoad()}},400);const u=ses&&ses.user;if(ev=='PASSWORD_RECOVERY'){CL.mode='reset';setTimeout(openAcct,300)}if(u&&(!CL.user||CL.user.id!=u.id)){CL.user=u;onLogin()}else if(!u&&CL.user){CL.user=null;CL.st='out';acctBtn();acctPaint()}});
+ try{await loadSbLib();CL.sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});if(S.tab=='insc'&&typeof turLoad=='function')setTimeout(()=>turLoad(true),0);
+  CL.sb.auth.onAuthStateChange((ev,ses)=>{if(typeof TUR!='undefined')TUR.at=0;setTimeout(()=>{if(typeof FR!='undefined'&&S.tab=='forum'){FR.loaded=0;fLoad()}},400);const u=ses&&ses.user;if(ev=='PASSWORD_RECOVERY'){CL.mode='reset';setTimeout(openAcct,300)}if(u&&(!CL.user||CL.user.id!=u.id)){CL.user=u;onLogin()}else if(!u&&CL.user){CL.user=null;CL.st='out';acctBtn();acctPaint()}});
   if(S.tab=='forum')render();const{data}=await CL.sb.auth.getSession();if(data.session){CL.user=data.session.user;await onLogin()}else{CL.st='out';acctBtn()}}
  catch(er){CL.st='err';CL.msg=er.message;acctBtn()}
  window.addEventListener('online',()=>{if(CL.user)cloudPush(true)})}

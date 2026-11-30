@@ -1,7 +1,7 @@
 /* Menu lateral recolhível */
 const NAV=[
  ['',[['home','Início']]],
- ['Estudos',[['aulas','Aulas'],['plano','Plano de estudos'],['notas','Notas'],['pres','Presença'],['agenda','Agenda'],['notes','Anotações']]],
+ ['Estudos',[['aulas','Aulas'],['plano','Plano de estudos'],['insc','Simular inscrição'],['notas','Notas'],['pres','Presença'],['agenda','Agenda'],['notes','Anotações']]],
  ['Carreira',[['emp','Empresas'],['est','Estágio'],['inter','Intercâmbio']]],
  ['Escola',[['prof','Professores'],['org','Estrutura'],['normas','Normas e regimento']]],
  ['Comunidade',[['bot','Claudinei'],['forum','Fórum'],['inic','Iniciativas UFRJ'],['bunker','Seção Secreta']]]];
@@ -10,6 +10,7 @@ const ICON={
  home:'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
  aulas:'M4 5h16v15H4z M4 10h16 M8 3v4 M16 3v4',
  plano:'M3 4h6v5H3z M15 4h6v5h-6z M9 16h6v5H9z M6 9v3h12V9 M12 12v4',
+ insc:'M4 4h16v16H4z M4 9h16 M9 9v11 M12 13h5 M12 16h3 M6.5 12.5h.01 M6.5 16h.01',
  notas:'M2 9l10-5 10 5-10 5z M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5',
  pres:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M8 12l3 3 5-6',
  agenda:'M9 6h11 M9 12h11 M9 18h11 M3.5 6l1.5 1.5L7 5 M3.5 12l1.5 1.5L7 11 M3.5 18l1.5 1.5L7 17',

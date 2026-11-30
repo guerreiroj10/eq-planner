@@ -1,0 +1,5 @@
+-- Quadro de horários colaborativo (Simular inscrição). Aplicado no projeto eq-planner em 2026-11-30.
+-- turmas: leitura pública (anon e authenticated), escrita só com login; autor, contagem de confirmações e "hidden" protegidos por gatilho.
+-- turma_conf: cada aluno confirma um horário uma vez; a contagem em turmas.conf é recalculada por gatilho SECURITY DEFINER.
+-- Moderadores (forum_mods) podem ocultar horários de outras pessoas. Limite: 40 cadastros por hora por conta.
+-- Ver a migration "turmas_quadro_horarios" no Supabase para o SQL completo.
