@@ -19,7 +19,7 @@ function gradeBind(root,G,repaint){root.querySelectorAll('[data-gpm]').forEach(b
  root.querySelectorAll('[data-gpp]').forEach(b=>b.onclick=()=>{const p=+b.dataset.gpp,l=PL.filter(x=>x.p==p),all=l.every(x=>(G.sel[x.c]||'')==G.mode);l.forEach(x=>{if(!G.mode||all)delete G.sel[x.c];else G.sel[x.c]=G.mode});repaint()})}
 function gradeApply(G){const sem=G.sem||(S.me&&S.me.sem)||'';
  Object.keys(PM).forEach(c=>{const v=G.sel[c];if(v)S.pst[c]=v;else if(S.pst[c])delete S.pst[c]});
- S.psem=S.psem||{};Object.keys(G.sel).forEach(c=>{if(G.sel[c]=='done'&&!S.psem[c])S.psem[c]=G.prevSem?'antes de '+sem:sem});
+ S.psem=S.psem||{};/* concluídas marcadas aqui são de semestres anteriores: o semestre exato é informado no Plano */
  const doing=Object.keys(G.sel).filter(c=>G.sel[c]=='doing');
  /* disciplinas da grade que não estão mais marcadas como "cursando" saem do semestre atual;
     as que têm notas, faltas ou sala vão para o histórico em vez de serem apagadas */
