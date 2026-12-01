@@ -9,7 +9,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Poppins,system-
 /* menu lateral */
 .side{position:fixed;inset:0 auto 0 0;width:var(--sw);background:radial-gradient(120% 60% at 0% 0%,#0a1ea8 0%,#04094d 46%,#02062e 100%);color:#fff;display:flex;flex-direction:column;z-index:30;transition:width .24s ease,transform .24s ease;box-shadow:2px 0 24px #0006}
 .sb-top{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;min-height:64px}
-.logo{width:42px;height:42px;border-radius:50%;background:#fff;padding:2px;flex:none;display:block}.logo.sm{width:30px;height:30px}
+.logo{width:42px;height:42px;border-radius:50%;background:transparent;padding:0;flex:none;display:block;object-fit:cover}.logo.sm{width:30px;height:30px}
 .sb-t b{font:800 18px/1.1 Montserrat,system-ui,sans-serif;display:block;white-space:nowrap}.sb-t small{font-size:11px;opacity:.7;white-space:nowrap}
 .sb-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 0 10px;scrollbar-width:thin;scrollbar-color:#ffffff33 transparent}
 .sb-g{padding:10px 24px 2px;font:600 12px Poppins,sans-serif;color:#9fb0ff;white-space:nowrap}
