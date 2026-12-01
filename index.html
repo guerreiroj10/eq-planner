@@ -7,10 +7,15 @@
 <title>EQ Planner · Escola de Química UFRJ</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EQ Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261130d">
+<link rel="stylesheet" href="style.css?v=20261130e">
 </head>
 <body>
 <a class="skip" href="#app">Pular para o conteúdo</a>
@@ -18,6 +23,7 @@
  <div class="sb-top"><img class="logo" src="claudinei.webp" alt="EQ Planner"><div class="sb-t"><b>EQ Planner</b><small>Escola de Química · UFRJ</small></div></div>
  <nav class="sb-nav" id="nav"></nav>
  <div class="sb-bot">
+  <button class="nav-i" id="instbtn" hidden title="Instalar app" aria-label="Instalar app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12 M7 10l5 5 5-5 M5 21h14"/></svg><span class="lab">Instalar app</span></button>
   <button class="nav-i acct" id="acct" title="Entrar" aria-label="Entrar"></button>
   <button class="nav-i" id="about" title="Sobre o projeto" aria-label="Sobre o projeto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 11v6 M12 7.5v.5"/></svg><span class="lab">Sobre o projeto</span></button>
   <button class="nav-i" id="sbtoggle" aria-expanded="true" title="Recolher menu" aria-label="Recolher menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="lab">Recolher menu</span></button>
@@ -36,22 +42,23 @@
 <dialog id="gcd" aria-label="Google Agenda"></dialog>
 <button id="fab" class="cfab" aria-label="Conversar com o Claudinei" aria-expanded="false" aria-controls="fchat"></button>
 <section id="fchat" class="fchat" aria-label="Chat do Claudinei" hidden><header><span class="cav"></span><div class="fh"><b>Claudinei</b><small id="fst"></small></div><button id="fexp" title="Abrir em tela cheia" aria-label="Abrir em tela cheia">⤢</button><button id="fx" aria-label="Fechar chat">✕</button></header><div class="fl" id="fl" aria-live="polite"></div><form id="ff"><input id="fi" autocomplete="off" placeholder="Digite sua dúvida" aria-label="Sua dúvida"><button aria-label="Enviar">➤</button></form></section>
-<script src="app.js?v=20261130d"></script>
-<script src="inter.js?v=20261130d"></script>
-<script src="org.js?v=20261130d"></script>
-<script src="abas.js?v=20261130d"></script>
-<script src="shell.js?v=20261130d"></script>
-<script src="hero.js?v=20261130d"></script>
-<script src="creditos.js?v=20261130d"></script>
-<script src="boa.js?v=20261130d"></script>
-<script src="inscricao.js?v=20261130d"></script>
-<script src="plano.js?v=20261130d"></script>
-<script src="gcal.js?v=20261130d"></script>
-<script src="bot.js?v=20261130d"></script>
-<script src="sched.js?v=20261130d"></script>
-<script src="wizard.js?v=20261130d"></script>
-<script src="cloud.js?v=20261130d"></script>
-<script src="forum.js?v=20261130d"></script>
-<script src="boot.js?v=20261130d"></script>
+<script src="app.js?v=20261130e"></script>
+<script src="inter.js?v=20261130e"></script>
+<script src="org.js?v=20261130e"></script>
+<script src="abas.js?v=20261130e"></script>
+<script src="shell.js?v=20261130e"></script>
+<script src="hero.js?v=20261130e"></script>
+<script src="creditos.js?v=20261130e"></script>
+<script src="boa.js?v=20261130e"></script>
+<script src="inscricao.js?v=20261130e"></script>
+<script src="plano.js?v=20261130e"></script>
+<script src="gcal.js?v=20261130e"></script>
+<script src="bot.js?v=20261130e"></script>
+<script src="sched.js?v=20261130e"></script>
+<script src="wizard.js?v=20261130e"></script>
+<script src="cloud.js?v=20261130e"></script>
+<script src="forum.js?v=20261130e"></script>
+<script src="pwa.js?v=20261130e"></script>
+<script src="boot.js?v=20261130e"></script>
 </body>
 </html>

@@ -545,3 +545,8 @@ body.sb-collapsed .nav-i.acct .lab{display:none}
 .wk-t{position:relative;border-right:1px solid var(--line)}.wk-t i{position:absolute;left:0;font-style:normal;color:var(--mut);transform:translateY(-50%)}
 .wk-d{position:relative;border-right:1px dashed var(--line)}.wk-d span{position:absolute;left:2px;right:2px;border-radius:4px;color:#fff;font-weight:700;font-size:9.5px;padding:1px 3px;overflow:hidden}
 .tu{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px}.tu-a{display:flex;gap:4px;flex:none}.tu-a .on{border-color:#2e9e6b;color:#2e9e6b}
+/* app instalável */
+#netbar{position:fixed;left:0;right:0;top:0;z-index:150;background:var(--amber);color:#1a1300;font:600 12.5px Poppins,sans-serif;padding:7px 14px;text-align:center;padding-top:max(7px,env(safe-area-inset-top))}
+.ios-steps{margin:8px 0 6px;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.pwa-sheet .mut{font-size:13px}
+@media(display-mode:standalone){body{padding-top:env(safe-area-inset-top)}}
