@@ -34,7 +34,8 @@ const MTAPI={
    if(x.mentee==uid){const s=await sb.rpc('mentoria_selo',{u:o});out.selo[o]=s.data}}));
   if(out.me){const c=await sb.rpc('mentoria_contato',{u:uid});out.myContato=c.data||'';if(out.me.mentorar){const s=await sb.rpc('mentoria_selo',{u:uid});out.selo[uid]=s.data}}
   return out},
- async saveProfile(p){const r=await CL.sb.from('mentor_profiles').upsert(Object.assign({user_id:mtUid()},p)).select(MT_COLS).single();if(r.error)throw r.error;return r.data},
+ async saveProfile(p){const c=p.contato||'';delete p.contato;const r=await CL.sb.from('mentor_profiles').upsert(Object.assign({user_id:mtUid()},p)).select(MT_COLS).single();if(r.error)throw r.error;
+  const k=await CL.sb.from('mentor_contacts').upsert({user_id:mtUid(),contato:c});if(k.error)throw k.error;return r.data},
  async leave(){const r=await CL.sb.from('mentor_profiles').update({ativo:false}).eq('user_id',mtUid()).select('user_id');if(r.error)throw r.error},
  async rpc(fn,args){const r=await CL.sb.rpc(fn,args||{});if(r.error)throw r.error;return r.data},
  async ins(t,row){const r=await CL.sb.from(t).insert(row).select('*').single();if(r.error)throw r.error;return r.data},

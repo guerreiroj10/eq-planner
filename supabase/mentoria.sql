@@ -4,7 +4,7 @@
 --   calouro (1º a 4º) -> mentor do 5º em diante; veterano no período n -> mentor do n+1 em diante;
 --   preferência por áreas em comum, período próximo do ideal (6º para calouros, n+1 para veteranos) e mentor com menos mentorados;
 --   não repete mentor que já recusou ou encerrou com o mesmo aluno; um mentor por aluno de cada vez (índice único).
--- Privacidade: perfil visível só para o próprio aluno e o par (proposto ou ativo); a coluna "contato" não é legível pela API,
+-- Privacidade: perfil visível só para o próprio aluno e o par (proposto ou ativo); o contato fica em mentor_contacts (só o dono lê),
 --   sai só por mentoria_contato() para o par ativo. Conversas e notas: só os integrantes do par. Avaliações: só o autor;
 --   o selo do mentor (mentoria_selo) expõe contagens e média, nunca os comentários. Mural: aberto a usuários logados, moderado por forum_mods.
 -- Limites: 20 conversas/dia, 50 notas/dia, 5 pedidos/hora, 30 respostas/hora por conta.
