@@ -99,8 +99,8 @@ function parseBoletim(lines){const B={ok:false,sems:{},disc:[],rep:{},ativ:[],in
    const rest=t.slice(1).join(' ');const st=rest.match(/Matr[íi]cula Aluno em Int/i)?'Intercâmbio':/Tranc/i.test(rest)?'Trancamento':/Cancel/i.test(rest)?'Cancelamento':/Afast|Licen/i.test(rest)?'Afastamento':'';if(st)B.sems[sem].tipo=st}
   const mi=l.match(/(Matr[íi]cula Aluno em Int|Trancamento|Cancelamento|Afastamento)[^\d]*(\d{4})\/([12])/i);if(mi){const k=mi[2]+'.'+mi[3];B.sems[k]=B.sems[k]||{};B.sems[k].tipo=/Int/i.test(mi[1])?'Intercâmbio':mi[1][0].toUpperCase()+mi[1].slice(1).toLowerCase()}
   const pi=l.match(/Pa[íi]s:\s*(.+)$/),ii=l.match(/Institui[çc][ãa]o:\s*(.+)$/);if(ii)B.inter.inst=ii[1].replace(/\s{2,}.*/,'').trim();if(pi)B.inter.pais=pi[1].replace(/\s{2,}.*/,'').trim();
-  if(/Totais:\s*no per[íi]odo/.test(l)){pend=sem;const n=t.map(numTok).filter(v=>v!=null);const cr=/\*{3}/.test(l)?null:n[n.length-1];if(sem&&B.sems[sem]){B.sems[sem].cr=cr;B.sems[sem].crR=n[0];B.sems[sem].crO=n[2]}return}
-  if(/^acumulado/.test(l.trim())&&pend){const n=t.map(numTok).filter(v=>v!=null);B.sems[pend].acum=n[n.length-1];B.sems[pend].crOac=n[2];pend=null;return}
+  if(/Totais:\s*no per[íi]odo/.test(l)){pend=sem;const n=t.map(numTok).filter(v=>v!=null);const cr=/\*{3}/.test(l)?null:n[n.length-1];if(sem&&B.sems[sem]){B.sems[sem].cr=cr;B.sems[sem].crR=n[0];B.sems[sem].crO=n[2];if(n.length>=4)B.sems[sem].pts=n[3]}return}
+  if(/^acumulado/.test(l.trim())&&pend){const n=t.map(numTok).filter(v=>v!=null);B.sems[pend].acum=/\*{3}/.test(l)||n.length<5?(n.length>=4&&n[0]?Math.round(n[3]/n[0]*10)/10:null):n[n.length-1];B.sems[pend].crOac=n[2];if(n.length>=4){B.sems[pend].crRac=n[0];B.sems[pend].ptsAc=n[3]}pend=null;return}
   const ci=t.findIndex(isCode);if(ci<0||ci>1||!sem)return;
   const sf=t.slice(ci+1).find(s=>/^(AP|RM|RF|RFM|TR|DI|CA|IN)$/.test(s));if(!sf)return;
   const nums=t.slice(ci+1).map(numTok).filter(v=>v!=null);B.disc.push({c:t[ci],sem,sf,cr:nums[0]||0});
@@ -114,7 +114,7 @@ function bolApply(B,hasBoa){credInit();S.psem=S.psem||{};
   if(t){S.psem[t]=d.sem;if(ERG[t]&&!S.erPick[t])S.erPick[t]=d.c;if(!hasBoa&&stOf(t)!='done'){S.pst[t]='done'}}
   S.opt.filter(o=>o.c==d.c).forEach(o=>{o.sem=d.sem;if(o.st!='done')o.st='done'})});
  B.ativ.forEach(a=>{S.opt.filter(o=>o.c==a.c&&!SEMOK.test(o.sem||'')).slice(0,1).forEach(o=>o.sem=a.fim)});
- S.crHist={};Object.entries(B.sems).forEach(([k,v])=>{S.crHist[k]={cr:v.cr==null?null:v.cr,acum:v.acum==null?null:v.acum,crO:v.crO||0,tipo:v.tipo||''}});
+ S.crHist={};Object.entries(B.sems).forEach(([k,v])=>{S.crHist[k]={cr:v.cr==null?null:v.cr,acum:v.acum==null?null:v.acum,crO:v.crO||0,tipo:v.tipo||'',crR:v.crR==null?null:v.crR,crRac:v.crRac==null?null:v.crRac,ptsAc:v.ptsAc==null?null:v.ptsAc}});
  S.rep=B.rep;S.inter=B.inter.inst?{inst:B.inter.inst,pais:B.inter.pais||''}:S.inter;
  S.me=S.me||{};if(B.ing&&!SEMOK.test(S.me.ing||''))S.me.ing=B.ing;
  S.hist=S.hist||{};Object.keys(B.sems).filter(k=>SEMOK.test(k)).forEach(k=>{S.hist[k]=S.hist[k]||{codes:[]}});

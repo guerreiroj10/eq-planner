@@ -693,3 +693,25 @@ body.sb-collapsed .nav-i.acct .lab{display:none}
 .nt-ex{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,#d9952b 10%,transparent);font-size:13px}.nt-ex label{display:flex;align-items:center;gap:6px;margin:0;font-weight:700}.nt-ex .nt-in{border-color:#d9952b}
 .nt-need{margin:0;font-size:13px}.nt-add{display:flex;flex-wrap:wrap;gap:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.nt-obs{display:flex;flex-direction:column;gap:4px}.nt-obs label{font-size:12px;font-weight:700;color:var(--mut);margin:0}
+.nt-obs textarea{width:100%;resize:vertical;min-height:44px;font:inherit;font-size:13px;line-height:1.4;color:var(--tx);background:color-mix(in srgb,var(--line) 35%,transparent);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.nt-obs textarea:focus{outline:none;border-color:var(--teal);background:var(--bg)}
+.nt-obs-r{margin:0;font-size:12.5px;color:var(--mut);white-space:pre-line}
+/* painel de CR e seletor de semestres (Notas) */
+.crd{display:grid;grid-template-columns:1.25fr 1fr 1fr 1.15fr;gap:0;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:6px 0 10px;overflow:hidden}
+.crd-c{position:relative;padding:10px 14px;display:flex;flex-direction:column;gap:1px;min-width:0;border-left:1px solid var(--line)}.crd-c:first-child{border-left:0}
+.crd-c.hl{background:color-mix(in srgb,var(--teal) 9%,transparent)}
+.crd-l{font-size:11.5px;color:var(--mut);font-weight:600;display:flex;align-items:center;gap:4px}.crd-c>b{font-size:24px;font-weight:800;line-height:1.15}.crd-c.hl>b{color:var(--teal)}
+.crd-c small{font-size:11.5px;color:var(--mut)}.crd-c i{font-style:normal;font-weight:700}.crd-c i.up{color:#2e9e6b}.crd-c i.dn{color:#e05a5a}
+.crd-e{background:none;border:0;color:var(--mut);cursor:pointer;padding:0 2px;font-size:12px}.crd-e:hover{color:var(--teal)}
+.crd-sp{position:absolute;right:10px;top:12px;width:96px;height:30px}.crd-sp polyline{fill:none;stroke:var(--teal);stroke-width:1.8;stroke-linejoin:round}.crd-sp circle{fill:var(--teal)}.crd-sp .pv{stroke:var(--teal);stroke-dasharray:3 2;stroke-width:1.6;fill:var(--bg)}
+.crd-s{display:flex;flex-direction:column;gap:0;font-weight:800;font-size:14px;line-height:1.35}.crd-s .ok{color:#2e9e6b}.crd-s .warn{color:#d9952b}.crd-s .bad{color:#e05a5a}.crd-s small{font-weight:500}
+.crd-n{grid-column:1/-1;margin:0;padding:6px 14px;font-size:12px;color:var(--mut);border-top:1px solid var(--line)}
+@media(max-width:900px){.crd{grid-template-columns:1fr 1fr}.crd-c:nth-child(3){border-left:0}.crd-c:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:400px){.crd-sp{display:none}.crd-c>b{font-size:21px}}
+.nt-sems{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:6px;scrollbar-width:thin}
+.nt-sems button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:0;padding:5px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);cursor:pointer;font:inherit}
+.nt-sems button b{font-size:13px}.nt-sems button small{font-size:10.5px;color:var(--mut)}.nt-sems button.cur small{color:var(--teal)}
+.nt-sems button.on{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 16%,var(--card))}
+.nt-ps{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 12px;font-size:14px}.nt-ps .b{margin-left:auto}
+.nt-pl{margin-top:14px}.nt-pl h4{margin:0 0 6px}.nt-pl .row{padding:6px 0;border-bottom:1px dashed var(--line)}
