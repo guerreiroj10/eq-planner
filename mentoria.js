@@ -47,7 +47,7 @@ async function mtLoad(force){if(MT.loading)return;if(!mtLogged()){MT.d=null;try{
  if(MT.d&&!force)return;MT.loading=true;
  try{let d=await MTAPI.load();const uid=mtUid();
   if(d.me&&d.me.ativo&&d.me.quer_mentor&&!MT.tried&&!d.pairs.some(x=>x.mentee==uid&&(x.status=='proposto'||x.status=='ativo'))){MT.tried=true;const id=await MTAPI.rpc('mentoria_parear');if(id)d=await MTAPI.load()}
-  MT.d=d;MT.err=''}catch(e){MT.err=mtErr(e)}MT.loading=false;if(S.tab=='mentoria')render()}
+  MT.d=d;MT.err='';mtSyncEv()}catch(e){MT.err=mtErr(e)}MT.loading=false;if(S.tab=='mentoria'||(S.tab=='home'||S.tab=='agenda')&&MT.evChanged){MT.evChanged=false;render()}}
 
 /* ---------- faixa do topo: rede de conexões ---------- */
 function mtHero(){const st=(MT.d&&MT.d.stats)||MT.stats||{};
@@ -133,7 +133,7 @@ function vMentoria(){setTimeout(()=>mtLoad(),0);let body;
  if(!mtLogged())body='<section class="card mt-cta"><h3>Entre para participar</h3><p>A mentoria liga você a um colega pela conta do EQ Planner: o par, as conversas e as notas ficam salvos nela.</p><button class="b g" id="mtlogin">Entrar ou criar conta</button></section>'+mtComo();
  else if(!MT.d)body=MT.err?'<section class="card"><p class="err">Não consegui carregar a mentoria: '+esc(MT.err)+'</p><button class="b o" id="mtreload">Tentar de novo</button></section>':'<section class="card"><p class="mut">Carregando…</p></section>';
  else if(!MT.d.me||!MT.d.me.ativo||MT.edit)body=mtFormHTML()+(MT.d.me?'':mtComo());
- else{const t=MT.tab;body='<div class="mt-tabs seg" role="tablist">'+[['par','Meu par'],['conv','Conversas'],['notas','Notas'],['rot','Roteiro'],['mural','Mural']].map(([k,l])=>'<button role="tab" aria-selected="'+(t==k)+'" class="'+(t==k?'on':'')+'" data-mtt="'+k+'">'+l+'</button>').join('')+'</div>'+
+ else{const t=MT.tab;body=mtReminder()+'<div class="mt-tabs seg" role="tablist">'+[['par','Meu par'],['conv','Conversas'],['notas','Notas'],['rot','Roteiro'],['mural','Mural']].map(([k,l])=>'<button role="tab" aria-selected="'+(t==k)+'" class="'+(t==k?'on':'')+'" data-mtt="'+k+'">'+l+'</button>').join('')+'</div>'+
   '<div class="mt-body t-'+t+'"><div class="mt-col"><div class="mt-s s-par">'+mtPar()+'</div><div class="mt-s s-conv">'+mtConversas()+'</div></div><div class="mt-col"><div class="mt-s s-notas">'+mtNotas()+'</div><div class="mt-s s-rot">'+mtRoteiro()+'</div></div><div class="mt-s s-mural">'+mtMural()+'</div></div>'+
   '<p class="mut mt-out"><button class="lnk" id="mtleave">Sair do programa de mentoria</button></p>'}
  return '<div class="mt">'+mtHero()+body+'</div>'}
@@ -213,3 +213,25 @@ function bindMentoria(){if(S.tab!='mentoria')return;const g=s=>$(s),on=(s,f)=>{c
  q('[data-mtrdel]',b=>b.onclick=()=>{if(confirm('Apagar este pedido e as respostas?'))mtAct(()=>MTAPI.del('mentor_requests',+b.dataset.mtrdel),'Pedido apagado.')});
  q('[data-mtrhd]',b=>b.onclick=()=>{const r=MT.d.req.find(x=>x.id==+b.dataset.mtrhd);mtAct(()=>MTAPI.upd('mentor_requests',r.id,{hidden:!r.hidden}))});
  if(mtLogged()&&!MT.modOk){MT.modOk=1;/* moderadores do Fórum também moderam o mural */CL.sb.rpc('forum_is_mod').then(r=>{if(r.data&&!TUR.mod){TUR.mod=true;render()}}).catch(()=>{})}}
+
+/* ---------- lembrete da próxima conversa + agenda principal ---------- */
+function mtUpcoming(){const now=Date.now();return(MT.d?MT.d.meet:[]).filter(m=>m.status=='marcada'&&new Date(m.quando).getTime()>now-36e5*2).sort((a,b)=>new Date(a.quando)-new Date(b.quando))}
+function mtSyncEv(){const ev=mtUpcoming().map(m=>({id:m.id,quando:m.quando,dur:m.duracao||60,tema:m.tema||'',com:mtOther(m.pair_id),local:m.local||'',link:m.link||''})),j=JSON.stringify(ev);
+ if(JSON.stringify(S.mtEv||[])!=j){S.mtEv=ev;MT.evChanged=true;save()}}
+function mtWhen(q){const a=new Date(q),now=new Date(),d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),d=Math.round((new Date(a.getFullYear(),a.getMonth(),a.getDate())-d0)/864e5),
+ h=a.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),mins=Math.round((a-now)/6e4);
+ return mins<0&&mins>-120?'Acontecendo agora':mins>=0&&mins<60?'Em '+mins+' min':d==0?'Hoje às '+h:d==1?'Amanhã às '+h:d<7?cap(a.toLocaleDateString('pt-BR',{weekday:'long'}))+' às '+h:a.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})+' às '+h}
+function mtReminder(){const up=mtUpcoming(),m=up[0];
+ if(!m){const at=mtPeople().asMentor.concat(mtPeople().asMentee||[]).find(x=>x&&x.status=='ativo');
+  return at?'<section class="mt-rem none" aria-label="Próxima conversa"><div class="mt-rem-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4z M4 10h16 M8 3v4 M16 3v4"/></svg></div><div class="mt-rem-t"><small>Próxima conversa</small><b>Nenhuma conversa marcada</b><span>Combine a próxima com '+esc(mtOther(at.id))+'.</span></div><div class="mt-rem-a"><button class="b g sm" data-mtmk="'+at.id+'">Marcar conversa</button></div></section>':''}
+ const par=mtOther(m.pair_id),soon=new Date(m.quando)-Date.now()<864e5;
+ return '<section class="mt-rem'+(soon?' soon':'')+'" aria-label="Próxima conversa"><div class="mt-rem-d" aria-hidden="true"><b>'+new Date(m.quando).getDate()+'</b><small>'+new Date(m.quando).toLocaleDateString('pt-BR',{month:'short'}).replace('.','')+'</small></div>'+
+  '<div class="mt-rem-t"><small>Próxima conversa · '+mtWhen(m.quando)+'</small><b>'+esc(m.tema||'Conversa de mentoria')+'</b><span>com '+esc(par)+(m.local?' · '+esc(m.local):'')+' · '+(m.duracao||60)+' min'+(up.length>1?' · e mais '+(up.length-1)+' marcada'+(up.length>2?'s':''):'')+'</span></div>'+
+  '<div class="mt-rem-a">'+(m.link?'<a class="b g sm" href="'+esc(m.link)+'" target="_blank" rel="noopener">Entrar na chamada</a>':'')+'<a class="b o sm" href="'+gcal(m,par)+'" target="_blank" rel="noopener">+ Google Agenda</a><span class="mut mt-rem-n">Também está na sua Agenda do EQ Planner.</span></div></section>'}
+function mtAgendaHTML(){const ev=(S.mtEv||[]).filter(m=>new Date(m.quando).getTime()>Date.now()-36e5*2);if(!ev.length)return '';
+ return '<h3 style="margin:4px 0 8px">Conversas de mentoria</h3>'+ev.map(m=>'<div class="card row mt-ag"><span><b>'+esc(m.tema||'Conversa de mentoria')+'</b><div class="mut">com '+esc(m.com)+' · '+mtWhen(m.quando)+(m.local?' · '+esc(m.local):'')+'</div></span><span class="sub" style="margin:0">'+(m.link?'<a class="b o sm" href="'+esc(m.link)+'" target="_blank" rel="noopener">Entrar</a>':'')+'<button class="b o sm" data-go="mentoria">Abrir</button></span></div>').join('')+'<h3 style="margin:14px 0 8px">Trabalhos</h3>'}
+function mtHomeRows(){const ev=(S.mtEv||[]).filter(m=>{const t=new Date(m.quando).getTime();return t>Date.now()-36e5*2&&t<Date.now()+7*864e5});
+ return ev.slice(0,2).map(m=>'<div class="row mt-hrow" style="margin-top:8px"><span>Mentoria: '+esc(m.tema||'conversa')+'<div class="mut">com '+esc(m.com)+'</div></span><span class="warn">'+mtWhen(m.quando).replace(/ às .*/,'').replace('Acontecendo agora','agora')+'</span></div>').join('')}
+/* carrega a mentoria em segundo plano depois do login, para a Agenda e o Início já mostrarem as conversas */
+(function mtBg(n){setTimeout(()=>{if(mtLogged())mtLoad(true);else if(n<8)mtBg(n+1)},n?3000:2500)})(0);
+setInterval(()=>{if(mtLogged()&&document.visibilityState=='visible')mtLoad(true)},10*60*1000);

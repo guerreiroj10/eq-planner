@@ -27,7 +27,14 @@ const ICON={
  inic:'M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z',
  bunker:'M4 4h3v16H4z M9 4h3v16H9z M14.2 5.3l2.9-.8 4.1 15.5-2.9.8z M3 21h18'};
 const ico=k=>k=='bot'?'<img class="nav-av" src="claudinei.webp" alt="" aria-hidden="true">':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[k]+'"/></svg>';
+/* barra inferior no celular: as 4 telas do dia a dia + Mais (abre o menu completo) */
+const BNAV=[['home','Início'],['aulas','Aulas'],['plano','Plano'],['bot','Claudinei']];
+function renderBnav(){let b=$('#bnav');if(!b){b=document.createElement('nav');b.id='bnav';b.setAttribute('aria-label','Navegação principal');document.body.appendChild(b)}
+ const inB=BNAV.some(t=>t[0]==S.tab),open=document.body.classList.contains('sb-open');
+ b.innerHTML=BNAV.map(t=>'<button data-bn="'+t[0]+'"'+(S.tab==t[0]&&!open?' class="on" aria-current="page"':'')+'>'+ico(t[0])+'<span>'+t[1]+'</span></button>').join('')+'<button data-bn="mais" aria-expanded="'+open+'"'+((!inB||open)?' class="on"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Mais</span></button>';
+ b.querySelectorAll('[data-bn]').forEach(x=>x.onclick=()=>{const t=x.dataset.bn;if(t=='mais'){document.body.classList.toggle('sb-open');renderBnav();return}document.body.classList.remove('sb-open');go(t)})}
 function renderNav(){
+ renderBnav();
  $('#nav').innerHTML=NAV.map(g=>(g[0]?'<div class="sb-g"><span>'+g[0]+'</span></div>':'')+g[1].map(t=>'<button class="nav-i'+(S.tab==t[0]?' on':'')+'" data-t="'+t[0]+'" title="'+t[1]+'" aria-label="'+t[1]+'"'+(S.tab==t[0]?' aria-current="page"':'')+'>'+ico(t[0])+'<span class="lab">'+t[1]+'</span></button>').join('')).join('');
  
 }
@@ -39,6 +46,6 @@ function initShell(){
  $('#sbtoggle').onclick=()=>{if(railAuto())S.plOpen=railOn();else S.sb=!S.sb;save();applySb()};
  window.addEventListener('resize',applySb);
  $('#burger').onclick=()=>document.body.classList.toggle('sb-open');
- $('#scrim').onclick=()=>document.body.classList.remove('sb-open');
- document.addEventListener('keydown',e=>{if(e.key=='Escape')document.body.classList.remove('sb-open')});
+ $('#scrim').onclick=()=>{document.body.classList.remove('sb-open');renderBnav()};
+ document.addEventListener('keydown',e=>{if(e.key=='Escape'){document.body.classList.remove('sb-open');renderBnav()}});
 }

@@ -1,0 +1,5 @@
+-- Avaliação de docentes por tags. Aplicado no projeto eq-planner em 2026-12-05 (migration "avaliacao_professores").
+-- prof_reviews: uma avaliação por aluno, docente e disciplina; tags validadas por prof_tags_ok() (lista fixa de 35, 1 a 10 por avaliação).
+-- RLS: cada aluno só lê, edita e apaga as próprias avaliações. Ninguém lê avaliações alheias pela API.
+-- prof_resumo() e prof_detalhe(p, disc): SECURITY DEFINER, devolvem só totais; abaixo de 3 avaliações devolvem apenas a contagem.
+-- Limite: 30 avaliações por dia por conta.

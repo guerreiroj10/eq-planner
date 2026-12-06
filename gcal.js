@@ -15,6 +15,7 @@ const addDays=(s,n)=>{const d=parseYmd(s);d.setDate(d.getDate()+n);return ymd(d)
 function gEvents(o){const ev=[];
  if(o.aulas)(typeof schItems=='function'?schItems():S.courses).forEach(c=>c.sl.forEach((sl,i)=>{const d=parseYmd(o.s);while(d.getDay()!=sl.d)d.setDate(d.getDate()+1);if(ymd(d)>o.e)return;ev.push({k:'c:'+c.id+':'+i,t:c.n,loc:c.r||'',desc:c.k?ATVK[c.k][0]:[c.c,c.p?'Prof. '+c.p:''].filter(Boolean).join(' · '),date:ymd(d),a:sl.s,b:sl.e,until:o.e,dow:sl.d})}));
  if(o.tarefas)S.tasks.filter(t=>!t.done&&t.due).forEach(t=>ev.push({k:'t:'+t.id,t:'Entrega: '+t.t,desc:cname(t.c),date:t.due,allday:true}));
+ if(o.tarefas)(S.mtEv||[]).forEach(m=>{const a=new Date(m.quando),b=new Date(a.getTime()+(m.dur||60)*6e4),hm=x=>pad2(x.getHours())+':'+pad2(x.getMinutes());if(ymd(a)<o.s||ymd(a)>o.e)return;ev.push({k:'m:'+m.id,t:'Mentoria · '+(m.tema||'conversa')+' com '+m.com,loc:m.local||m.link||'',desc:(m.link?'Link: '+m.link:'')+' Marcado na Mentoria EQ',date:ymd(a),a:hm(a),b:hm(b)})});
  return ev}
 /* ---------- .ics ---------- */
 const DOW2=['SU','MO','TU','WE','TH','FR','SA'];
