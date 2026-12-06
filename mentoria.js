@@ -1,6 +1,6 @@
 /* Mentoria EQ: calouros (1º a 4º período) recebem mentor do 5º em diante; veteranos no período n recebem mentor do n+1 em diante.
    Pareamento automático no Supabase (mentoria_parear). Contato e notas só para o par; o mural de pedidos é aberto a quem está logado. */
-const MT={d:null,loading:false,err:'',tried:false,open:{},form:null,rq:{},tab:'par'};
+const MT={d:null,loading:false,err:'',tried:false,open:{},form:null,rq:{},tab:'trilha'};
 const MT_COLS='user_id,nome,periodo,papel,quer_mentor,mentorar,vagas,areas,bio,ativo';
 const MT_AREAS=[...new Set(Object.keys(typeof AREAS=='object'?AREAS:{}).concat(['Estágio','Iniciação científica','Intercâmbio','Mercado financeiro','Empreendedorismo','Mestrado e doutorado','Rotina de estudos']))];
 const MT_TEMAS=['Disciplinas','Estágio','IC e pesquisa','Intercâmbio','Carreira','Vida no Fundão','Outro'];
@@ -32,7 +32,7 @@ const MTAPI={
   out.contato={};out.selo={};const act=out.pairs.filter(x=>x.status=='ativo'||x.status=='proposto');
   await Promise.all(act.map(async x=>{const o=x.mentor==uid?x.mentee:x.mentor;if(x.status=='ativo'){const c=await sb.rpc('mentoria_contato',{u:o});out.contato[o]=c.data||''}
    if(x.mentee==uid){const s=await sb.rpc('mentoria_selo',{u:o});out.selo[o]=s.data}}));
-  if(out.me){const c=await sb.rpc('mentoria_contato',{u:uid});out.myContato=c.data||'';if(out.me.mentorar){const s=await sb.rpc('mentoria_selo',{u:uid});out.selo[uid]=s.data}}
+  if(out.me){const c=await sb.rpc('mentoria_contato',{u:uid});out.myContato=c.data||'';const rc=await sb.from('mentor_replies').select('id',{count:'exact',head:true}).eq('author',uid);out.myReplies=rc.count||0;if(out.me.mentorar){const s=await sb.rpc('mentoria_selo',{u:uid});out.selo[uid]=s.data}}
   return out},
  async saveProfile(p){const c=p.contato||'';delete p.contato;const r=await CL.sb.from('mentor_profiles').upsert(Object.assign({user_id:mtUid()},p)).select(MT_COLS).single();if(r.error)throw r.error;
   const k=await CL.sb.from('mentor_contacts').upsert({user_id:mtUid(),contato:c});if(k.error)throw k.error;return r.data},
@@ -47,7 +47,7 @@ async function mtLoad(force){if(MT.loading)return;if(!mtLogged()){MT.d=null;try{
  if(MT.d&&!force)return;MT.loading=true;
  try{let d=await MTAPI.load();const uid=mtUid();
   if(d.me&&d.me.ativo&&d.me.quer_mentor&&!MT.tried&&!d.pairs.some(x=>x.mentee==uid&&(x.status=='proposto'||x.status=='ativo'))){MT.tried=true;const id=await MTAPI.rpc('mentoria_parear');if(id)d=await MTAPI.load()}
-  MT.d=d;MT.err='';mtSyncEv()}catch(e){MT.err=mtErr(e)}MT.loading=false;if(S.tab=='mentoria'||(S.tab=='home'||S.tab=='agenda')&&MT.evChanged){MT.evChanged=false;render()}}
+  d.myReplies=d.myReplies||0;MT.d=d;MT.err='';mtSyncEv()}catch(e){MT.err=mtErr(e)}MT.loading=false;if(S.tab=='mentoria'||(S.tab=='home'||S.tab=='agenda')&&MT.evChanged){MT.evChanged=false;render()}}
 
 /* ---------- faixa do topo: rede de conexões ---------- */
 function mtHero(){const st=(MT.d&&MT.d.stats)||MT.stats||{};
@@ -133,8 +133,8 @@ function vMentoria(){setTimeout(()=>mtLoad(),0);let body;
  if(!mtLogged())body='<section class="card mt-cta"><h3>Entre para participar</h3><p>A mentoria liga você a um colega pela conta do EQ Planner: o par, as conversas e as notas ficam salvos nela.</p><button class="b g" id="mtlogin">Entrar ou criar conta</button></section>'+mtComo();
  else if(!MT.d)body=MT.err?'<section class="card"><p class="err">Não consegui carregar a mentoria: '+esc(MT.err)+'</p><button class="b o" id="mtreload">Tentar de novo</button></section>':'<section class="card"><p class="mut">Carregando…</p></section>';
  else if(!MT.d.me||!MT.d.me.ativo||MT.edit)body=mtFormHTML()+(MT.d.me?'':mtComo());
- else{const t=MT.tab;body=mtReminder()+'<div class="mt-tabs seg" role="tablist">'+[['par','Meu par'],['conv','Conversas'],['notas','Notas'],['rot','Roteiro'],['mural','Mural']].map(([k,l])=>'<button role="tab" aria-selected="'+(t==k)+'" class="'+(t==k?'on':'')+'" data-mtt="'+k+'">'+l+'</button>').join('')+'</div>'+
-  '<div class="mt-body t-'+t+'"><div class="mt-col"><div class="mt-s s-par">'+mtPar()+'</div><div class="mt-s s-conv">'+mtConversas()+'</div></div><div class="mt-col"><div class="mt-s s-notas">'+mtNotas()+'</div><div class="mt-s s-rot">'+mtRoteiro()+'</div></div><div class="mt-s s-mural">'+mtMural()+'</div></div>'+
+ else{const t=MT.tab;body=mtReminder()+'<div class="mt-tabs seg" role="tablist">'+[['trilha','Trilha'],['par','Meu par'],['conv','Conversas'],['notas','Notas'],['rot','Roteiro'],['mural','Mural']].map(([k,l])=>'<button role="tab" aria-selected="'+(t==k)+'" class="'+(t==k?'on':'')+'" data-mtt="'+k+'">'+l+'</button>').join('')+'</div>'+
+  '<div class="mt-body t-'+t+'"><div class="mt-s s-trilha">'+mtTrilha()+'</div><div class="mt-s s-par">'+mtPar()+'</div><div class="mt-s s-conv">'+mtConversas()+'</div><div class="mt-two"><div class="mt-s s-notas">'+mtNotas()+'</div><div class="mt-s s-rot">'+mtRoteiro()+'</div></div><div class="mt-s s-mural">'+mtMural()+'</div></div>'+
   '<p class="mut mt-out"><button class="lnk" id="mtleave">Sair do programa de mentoria</button></p>'}
  return '<div class="mt">'+mtHero()+body+'</div>'}
 function mtComo(){return '<section class="card mt-how"><h3>Como funciona</h3><ol><li><b>Inscreva-se</b> como calouro (1º ao 4º período) ou veterano (5º em diante).</li><li><b>O site forma o par</b>: calouro com mentor do 5º período em diante; veterano no período n com mentor do n+1 em diante, priorizando áreas em comum.</li><li><b>O mentor aceita</b> e vocês veem o contato um do outro.</li><li><b>Marquem conversas</b>, sigam o roteiro da etapa e registrem notas que só vocês dois leem.</li><li><b>Avalie</b> cada conversa: mentores bem avaliados ganham selo Bronze, Prata e Ouro.</li></ol></section>'}
@@ -235,3 +235,37 @@ function mtHomeRows(){const ev=(S.mtEv||[]).filter(m=>{const t=new Date(m.quando
 /* carrega a mentoria em segundo plano depois do login, para a Agenda e o Início já mostrarem as conversas */
 (function mtBg(n){setTimeout(()=>{if(mtLogged())mtLoad(true);else if(n<8)mtBg(n+1)},n?3000:2500)})(0);
 setInterval(()=>{if(mtLogged()&&document.visibilityState=='visible')mtLoad(true)},10*60*1000);
+
+/* ---------- trilha da mentoria: pontos, níveis e insígnias ---------- */
+const MT_LVL=[[0,'Recém-chegado'],[60,'Participante'],[150,'Engajado'],[300,'Referência'],[500,'Lenda da EQ']];
+const MT_ICO={pin:'M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z M12 10h.01',chat:'M4 5h16v11H9l-5 4z',star:'M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z',
+ fire:'M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 2 1.3 3 2.5 3 0-3-1-5.5 0-8z',note:'M6 3h9l4 4v14H6z M9 12h7 M9 16h5',mega:'M4 10v4h3l6 4V6L7 10z M17 9a4 4 0 0 1 0 6',
+ check:'M4 12l5 5 11-11',hand:'M8 12V5.5a1.5 1.5 0 0 1 3 0V11 M11 10V4.5a1.5 1.5 0 0 1 3 0V11 M14 10.5V6a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7 6 6 0 0 1-5-3l-2.5-4.5a1.5 1.5 0 0 1 2.5-1.5L8 13',
+ crown:'M3 8l4 4 5-7 5 7 4-4-2 11H5z',users:'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6 M16 5a3 3 0 0 1 0 6 M18 14c2 .6 3.5 2.6 3.5 5'};
+function mtStats(){const d=MT.d,uid=mtUid(),pm={};d.pairs.forEach(x=>pm[x.id]=x);
+ const real=d.meet.filter(m=>m.status=='realizada'),asMentor=real.filter(m=>pm[m.pair_id]&&pm[m.pair_id].mentor==uid).length,asMentee=real.filter(m=>pm[m.pair_id]&&pm[m.pair_id].mentee==uid).length;
+ const mentorados=new Set(d.pairs.filter(x=>x.mentor==uid&&(x.status=='ativo'||x.status=='encerrado')).map(x=>x.mentee)).size,temMentor=d.pairs.some(x=>x.mentee==uid&&(x.status=='ativo'||x.status=='encerrado'));
+ const notas=d.notes.filter(n=>n.author==uid).length,fb=d.fb.length,rep=d.myReplies||0;
+ const meses=[...new Set(real.map(m=>m.quando.slice(0,7)))].sort();let seq=0,best=0,prev=null;meses.forEach(k=>{const[y,mo]=k.split('-').map(Number),id=y*12+mo;seq=prev!=null&&id==prev+1?seq+1:1;best=Math.max(best,seq);prev=id});
+ const sl=d.selo[uid]||{},xp=10+real.length*20+mentorados*15+(temMentor?10:0)+notas*5+fb*5+rep*5;
+ return{real:real.length,asMentor,asMentee,mentorados,temMentor,notas,fb,rep,seq:best,media:+sl.media||0,xp}}
+function mtBadges(st){const me=MT.d.me,B=[
+  ['ins','Inscrito','pin','Fez a inscrição na mentoria',1,1],
+  ['c1','Primeira conversa','chat','Teve a primeira conversa realizada',st.real,1],
+  ['seq','Constância','fire','Conversas em 3 meses seguidos',st.seq,3],
+  ['not','Anotador','note','Escreveu 3 notas de reunião',st.notas,3],
+  ['ava','Avaliador','check','Avaliou 3 conversas',st.fb,3],
+  ['mur','Voz do mural','mega','Respondeu 3 pedidos no mural',st.rep,3]];
+ if(me.quer_mentor)B.push(['md','Mentorado dedicado','star','5 conversas realizadas como mentorado',st.asMentee,5],['mx','Mentorado exemplar','crown','10 conversas realizadas como mentorado',st.asMentee,10]);
+ if(me.mentorar)B.push(['m1','Primeiro mentorado','hand','Aceitou o primeiro mentorado',st.mentorados,1],
+  ['mdd','Mentor dedicado','users','5 conversas realizadas ou 3 mentorados',Math.max(st.asMentor/5,st.mentorados/3)*5,5],
+  ['mex','Mentor exemplar','crown','10 conversas com média 4,5 ou mais',st.media>=4.5?st.asMentor:Math.min(st.asMentor,9),10]);
+ return B.map(([k,n,i,c,v,t])=>({k,n,i,c,v:Math.min(v,t),t,ok:v>=t}))}
+function mtTrilha(){if(!MT.d||!MT.d.me)return '';const st=mtStats(),B=mtBadges(st),L=MT_LVL.filter(l=>st.xp>=l[0]).pop(),nx=MT_LVL.find(l=>l[0]>st.xp),got=B.filter(b=>b.ok),next=B.filter(b=>!b.ok).sort((a,b)=>b.v/b.t-a.v/a.t)[0];
+ const first=!S.mtBadges,novos=got.filter(b=>!(S.mtBadges||[]).includes(b.k));if(novos.length){S.mtBadges=got.map(b=>b.k);save();if(!first)setTimeout(()=>flash('Nova insígnia conquistada: <b>'+esc(novos.map(b=>b.n).join(', '))+'</b>'),400)}
+ const pct=nx?Math.round((st.xp-L[0])/(nx[0]-L[0])*100):100;
+ return '<section class="card mt-tr"><div class="mt-sh"><h3>Trilha da mentoria</h3><span class="mut">'+got.length+' de '+B.length+' insígnias</span></div>'+
+  '<div class="mt-lv"><div class="mt-lvb"><b>'+L[1]+'</b><span>'+st.xp+' pontos</span></div><div class="mt-xp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'" aria-label="Progresso até o próximo nível"><i style="width:'+pct+'%"></i></div>'+
+  '<span class="mut">'+(nx?'Faltam '+(nx[0]-st.xp)+' pontos para <b>'+nx[1]+'</b>':'Nível máximo!')+' · conversa realizada vale 20, mentorado aceito 15, nota, avaliação ou resposta no mural 5</span></div>'+
+  '<div class="mt-bdg">'+B.map(b=>'<div class="mt-bd'+(b.ok?' ok':'')+'" title="'+esc(b.c)+'"><span class="mt-bdi" style="--p:'+Math.round(b.v/b.t*100)+'%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+MT_ICO[b.i]+'"/></svg></span><b>'+esc(b.n)+'</b><small>'+(b.ok?'Conquistada':Math.floor(b.v)+' de '+b.t)+'</small></div>').join('')+'</div>'+
+  (next?'<p class="mt-nx">Próxima insígnia: <b>'+esc(next.n)+'</b> · '+esc(next.c.toLowerCase())+'.</p>':'')+'</section>'}
