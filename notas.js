@@ -51,21 +51,53 @@ function crBase(){const cur=curSem(),H=S.crHist||{},fech=cur&&H[cur]&&H[cur].cr!
   b={acum:+h.acum,crR,sem:k,src:'boletim',est,fech:fech&&k==cur}}
  const M=S.crMan;if(M&&M.acum!==''&&M.acum!=null&&+M.crR>0&&(!b||(M.at||0)>(S.bolAt||0)))b={acum:+M.acum,crR:+M.crR,sem:M.sem||'',src:'informado',est:false};
  return b}
-function crSpark(pts,prev){if(pts.length+(prev!=null)<2)return '';const all=pts.map(p=>p[1]).concat(prev!=null?[prev]:[]),lo=Math.min(...all)-.3,hi=Math.max(...all)+.3,W=96,H=30,n=all.length,
-  X=i=>4+i*(W-8)/(n-1),Y=v=>H-4-(v-lo)/(hi-lo||1)*(H-8),pp=pts.map((p,i)=>X(i).toFixed(1)+','+Y(p[1]).toFixed(1));
- return '<svg class="crd-sp" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><polyline points="'+pp.join(' ')+'"/>'+(prev!=null?'<line class="pv" x1="'+X(n-2)+'" y1="'+Y(all[n-2])+'" x2="'+X(n-1)+'" y2="'+Y(prev)+'"/><circle class="pv" cx="'+X(n-1)+'" cy="'+Y(prev)+'" r="2.6"/>':'')+'<circle cx="'+X(pts.length-1)+'" cy="'+Y(pts[pts.length-1][1])+'" r="2.6"/></svg>'}
-function crDash(){const b=crBase(),cur=curSem(),C=S.courses||[],G=C.map(c=>[c,nFinal(c),nCr(c)]).filter(x=>x[1]!=null),cw=G.reduce((a,x)=>a+x[2],0),
-  crS=cw?G.reduce((a,x)=>a+x[1]*x[2],0)/cw:null,fe=C.filter(nClosed).length,sit=C.map(c=>nSit(c,media(c))[1]),
-  prev=b&&!b.fech&&crS!=null?(b.acum*b.crR+crS*cw)/(b.crR+cw):null,
-  H=S.crHist||{},hist=Object.keys(H).filter(k=>SEMOK.test(k)&&H[k].acum!=null&&(!b||k<=b.sem)).sort().map(k=>[k,+H[k].acum]);
- if(b&&b.src=='informado'&&!hist.length)hist.push([b.sem||'',b.acum]);
- return '<section class="crd" aria-label="Painel de CR">'+
-  '<div class="crd-c"><span class="crd-l">CR acumulado <button class="crd-e" data-crman title="Informar CR e créditos manualmente" aria-label="Informar CR manualmente">✎</button></span>'+
-   (b?'<b>'+fcr(b.acum)+'</b><small>'+(b.sem?'até '+b.sem+' · ':'')+b.src+(b.est?' · créditos estimados':'')+'</small>':'<b>—</b><small><a href="#" data-crman>Informe seu CR</a> ou importe o boletim no Plano</small>')+crSpark(hist,prev)+'</div>'+
+function crCalc(){const b=crBase(),C=S.courses||[],G=C.map(c=>[c,nFinal(c),nCr(c)]).filter(x=>x[1]!=null),cw=G.reduce((a,x)=>a+x[2],0),
+  crS=cw?G.reduce((a,x)=>a+x[1]*x[2],0)/cw:null,prev=b&&!b.fech&&crS!=null?(b.acum*b.crR+crS*cw)/(b.crR+cw):null;
+ return{b,C,cw,crS,prev,fe:C.filter(nClosed).length,sit:C.map(c=>nSit(c,media(c))[1])}}
+/* série do gráfico: CR do período (barras) e CRA (linha); o semestre atual entra como previsão */
+function crSeries(){const H=S.crHist||{},cur=curSem(),K=crCalc();
+ return nSems().map(k=>{const h=H[k]||{};let cr=h.cr!=null?+h.cr:null,ac=h.acum!=null?+h.acum:null,pj='';
+  if(k==cur&&cr==null){cr=K.crS;ac=K.prev;pj='prev'}
+  else if(cr==null){const A=(S.arch||[]).filter(a=>a.sem==k).map(a=>[nFinal(a),nCr(a)]).filter(x=>x[0]!=null),w=A.reduce((a,x)=>a+x[1],0);if(w){cr=A.reduce((a,x)=>a+x[0]*x[1],0)/w;pj='arch'}}
+  return{k,cr,ac,pj,tipo:h.tipo||'',n:(S.arch||[]).filter(a=>a.sem==k).length+(k==cur?(S.courses||[]).length:0)}})}
+function crDash(){const K=crCalc(),{b,C,cw,crS,prev,fe,sit}=K,cur=curSem(),ser=crSeries(),has=ser.filter(x=>x.cr!=null||x.ac!=null).length;
+ const st='<div class="crd-c"><span class="crd-l">CR acumulado <button class="crd-e" data-crman title="Informar CR e créditos manualmente" aria-label="Informar CR manualmente">✎</button></span>'+
+   (b?'<b>'+fcr(b.acum)+'</b><small>'+(b.sem?'até '+b.sem+' · ':'')+b.src+(b.est?' · créditos estimados':'')+'</small>':'<b>—</b><small><a href="#" data-crman>Informe seu CR</a> ou importe o boletim no Plano</small>')+'</div>'+
+  '<div class="crd-c hl"><span class="crd-l">CRA previsto</span><b>'+(prev===null?'—':fcr(prev))+'</b><small>'+(b&&b.fech?'o boletim já traz o CR de '+cur:prev===null?(b?'lance notas para prever':'falta a base do CR acumulado'):'<i class="'+(prev-b.acum>=0?'up':'dn')+'">'+(prev-b.acum>=0?'▲ ':'▼ ')+f2(prev-b.acum)+'</i> se '+(cur||'o semestre')+' fechar assim')+'</small></div>'+
   '<div class="crd-c"><span class="crd-l">CR do semestre'+(cur?' '+cur:'')+'</span><b>'+(crS===null?'—':(fe<C.length?'≈ ':'')+fcr(crS))+'</b><small>'+(C.length?fe+' de '+C.length+' fechadas · '+cw+' créditos com nota':'sem disciplinas')+'</small></div>'+
-  '<div class="crd-c hl"><span class="crd-l">CR acumulado previsto</span><b>'+(prev===null?'—':fcr(prev))+'</b><small>'+(b&&b.fech?'o boletim já traz o CR de '+cur:prev===null?(b?'lance notas para prever':'falta a base do CR acumulado'):'<i class="'+(prev-b.acum>=0?'up':'dn')+'">'+(prev-b.acum>=0?'▲ ':'▼ ')+f2(prev-b.acum)+'</i> se o semestre fechar assim')+'</small></div>'+
-  '<div class="crd-c"><span class="crd-l">Situação no semestre</span><div class="crd-s"><span class="ok">'+sit.filter(x=>x=='ok').length+'<small> no caminho</small></span><span class="warn">'+sit.filter(x=>x=='warn').length+'<small> abaixo de 7 / exame</small></span><span class="bad">'+sit.filter(x=>x=='bad').length+'<small> em risco</small></span></div></div>'+
-  (b&&b.est?'<p class="crd-n">Os créditos já cursados foram estimados pelo Plano. Importe o boletim de novo para o cálculo exato.</p>':'')+'</section>'}
+  '<div class="crd-c"><span class="crd-l">Situação no semestre</span><div class="crd-s"><span class="ok">'+sit.filter(x=>x=='ok').length+'<small> no caminho</small></span><span class="warn">'+sit.filter(x=>x=='warn').length+'<small> abaixo de 7 / exame</small></span><span class="bad">'+sit.filter(x=>x=='bad').length+'<small> em risco</small></span></div></div>';
+ return '<section class="crh'+(has<2?' nochart':'')+'" aria-label="Painel de CR">'+
+  (has>=2?'<div class="crh-ch"><div class="crh-hd"><b>Evolução do CRA</b><span class="crh-lg"><i class="l"></i>CRA <i class="br"></i>CR do período <i class="pj"></i>previsão</span></div><div class="crh-cv" id="crch" role="group" aria-label="Gráfico do CRA por semestre. Escolha um semestre para filtrar as notas."></div><p class="crh-tip">Passe o cursor para ver o CRA de cada semestre; clique para ver as notas daquele período.</p></div>':'')+
+  '<div class="crh-st">'+st+'</div>'+(b&&b.est?'<p class="crd-n">Os créditos já cursados foram estimados pelo Plano. Importe o boletim de novo para o cálculo exato.</p>':'')+'</section>'}
+function drawCR(){const el=document.getElementById('crch');if(!el)return;const ser=crSeries(),cur=curSem(),sel=nSemV()||cur,n=ser.length;
+ const vals=ser.flatMap(x=>[x.cr,x.ac]).filter(v=>v!=null);if(!vals.length)return;
+ let lo=Math.max(0,Math.floor(Math.min(...vals)-.4)),hi=Math.min(10,Math.ceil(Math.max(...vals)+.2));if(hi-lo<2){lo=Math.max(0,hi-2)}
+ const cw=el.clientWidth||600,mob=cw<520,H=mob?170:200,pl=28,pr=10,pt=14,pb=24,colW=Math.max(mob?22:44,(cw-pl-pr)/n),W=Math.max(cw,pl+pr+colW*n),
+  X=i=>pl+colW*i+colW/2,Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb),bw=Math.min(26,colW*.5),fx=v=>fcr(v);
+ let g='<defs><linearGradient id="crg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity=".28"/><stop offset="1" stop-color="var(--teal)" stop-opacity="0"/></linearGradient><pattern id="crhatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--line)" stroke-width="2"/></pattern></defs>';
+ for(let t=lo;t<=hi;t++)g+='<line class="gl" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(t)+'" y2="'+Y(t)+'"/><text class="yl" x="'+(pl-6)+'" y="'+(Y(t)+3.5)+'" text-anchor="end">'+t+'</text>';
+ if(7>lo&&7<hi)g+='<line class="g7" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(7)+'" y2="'+Y(7)+'"/>';
+ ser.forEach((x,i)=>{const on=x.k==sel;
+  if(on)g+='<rect class="selb" x="'+(X(i)-colW/2+2)+'" y="'+(pt-6)+'" width="'+(colW-4)+'" height="'+(H-pt-pb+6)+'" rx="8"/>';
+  if(x.cr==null&&x.tipo)g+='<rect x="'+(X(i)-bw/2)+'" y="'+pt+'" width="'+bw+'" height="'+(H-pt-pb)+'" fill="url(#crhatch)" rx="4"/><text class="int" x="'+X(i)+'" y="'+(H-pb-6)+'" text-anchor="middle">'+(x.tipo=='Intercâmbio'?'INT':x.tipo.slice(0,4).toUpperCase())+'</text>';
+  if(x.cr!=null)g+='<rect class="crb'+(x.pj?' pj':'')+(x.cr<5?' lo':'')+'" x="'+(X(i)-bw/2)+'" y="'+Y(x.cr)+'" width="'+bw+'" height="'+Math.max(1,H-pb-Y(x.cr))+'" rx="4"/>';
+  if(i%Math.ceil(n/(mob?6:14))==0||i==n-1||on)g+='<text class="xl'+(on?' on':'')+'" x="'+X(i)+'" y="'+(H-6)+'" text-anchor="middle">'+x.k.replace(/^20/,'')+'</text>'});
+ const P=ser.map((x,i)=>x.ac!=null?[X(i),Y(x.ac),x.pj=='prev']:null).filter(Boolean),R=P.filter(p=>!p[2]);
+ if(R.length>1)g+='<path class="area" d="M'+R[0][0]+','+(H-pb)+' L'+R.map(p=>p[0]+','+p[1]).join(' L')+' L'+R[R.length-1][0]+','+(H-pb)+' Z"/><polyline class="ln" points="'+R.map(p=>p[0]+','+p[1]).join(' ')+'"/>';
+ const pv=P.find(p=>p[2]);if(pv&&R.length)g+='<line class="ln pj" x1="'+R[R.length-1][0]+'" y1="'+R[R.length-1][1]+'" x2="'+pv[0]+'" y2="'+pv[1]+'"/>';
+ P.forEach(p=>g+='<circle class="pt'+(p[2]?' pj':'')+'" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(p[2]?4:3.4)+'"/>');
+ ser.forEach((x,i)=>{const lab=x.k+(x.k==cur?' (atual)':'')+': '+(x.ac!=null?'CRA '+(x.pj=='prev'?'previsto ':'')+fx(x.ac):'sem CRA')+(x.cr!=null?', CR do período '+fx(x.cr):x.tipo?', '+x.tipo:'');
+  g+='<rect class="hit" data-ck="'+x.k+'" data-i="'+i+'" tabindex="0" role="button" aria-pressed="'+(x.k==sel)+'" aria-label="'+esc(lab)+'" x="'+(X(i)-colW/2)+'" y="0" width="'+colW+'" height="'+H+'"/>'});
+ el.innerHTML='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">'+g+'</svg><div class="crh-tt" hidden></div>';
+ const tt=el.querySelector('.crh-tt'),show=r=>{const x=ser[+r.dataset.i],i=+r.dataset.i;
+   tt.innerHTML='<b>'+x.k+(x.k==cur?' · atual':'')+'</b>'+(x.ac!=null?'<span>CRA'+(x.pj=='prev'?' previsto':'')+' <b>'+fx(x.ac)+'</b></span>':'')+(x.cr!=null?'<span>CR do período'+(x.pj=='prev'?' (parcial)':x.pj=='arch'?' (pelas notas lançadas)':'')+' <b>'+fx(x.cr)+'</b></span>':'')+(x.tipo?'<span>'+esc(x.tipo)+'</span>':'')+(x.cr==null&&x.ac==null&&!x.tipo?'<span>sem dados de CR</span>':'')+(x.n?'<span>'+x.n+' disciplina'+(x.n>1?'s':'')+' com notas</span>':'');
+   tt.hidden=false;const sl=el.scrollLeft;tt.style.left=Math.max(sl+4,Math.min(sl+el.clientWidth-tt.offsetWidth-4,X(i)-tt.offsetWidth/2))+'px';tt.style.top=Math.max(0,(x.ac!=null?Y(x.ac):x.cr!=null?Y(x.cr):pt)-tt.offsetHeight-12)+'px'},
+  pick=r=>{S.nSem=r.dataset.ck==cur?'':r.dataset.ck;S._crf=r.dataset.ck;save();render()};
+ el.querySelectorAll('.hit').forEach(r=>{r.onmouseenter=()=>show(r);r.onfocus=()=>show(r);r.onmouseleave=()=>{if(document.activeElement!=r)tt.hidden=true};r.onblur=()=>tt.hidden=true;r.onclick=()=>pick(r);
+  r.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(r)}else if(e.key=='ArrowRight'||e.key=='ArrowLeft'){e.preventDefault();const nx=el.querySelector('.hit[data-i="'+(+r.dataset.i+(e.key=='ArrowRight'?1:-1))+'"]');if(nx)nx.focus()}}});
+ const si=ser.findIndex(x=>x.k==sel);if(W>cw&&si>=0)el.scrollLeft=X(si)-cw/2;
+ if(S._crf){const f=el.querySelector('.hit[data-ck="'+S._crf+'"]');S._crf=null;if(f)f.focus({preventScroll:true})}
+ if(!window._crRz){window._crRz=1;let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(S.tab=='notas')drawCR()},150)})}}
 function semChips(){const L=nSems(),cur=curSem(),v=nSemV()||cur,H=S.crHist||{},b=crBase();
  if(!L.length)return '';
  return '<nav class="nt-sems" aria-label="Semestres">'+L.map(k=>{const on=k==v,cr=k==cur&&!(H[k]&&H[k].cr!=null)?null:(H[k]||{}).cr,tp=(H[k]||{}).tipo;
@@ -79,7 +111,7 @@ function nPast(sem){const A=(S.arch||[]).filter(a=>a.sem==sem),have=new Set(A.ma
   (!A.length&&!cods.length?'<div class="empty">Nenhuma disciplina registrada em '+sem+'. Marque o semestre de conclusão das disciplinas no Plano de estudos.</div>':'')}
 function vNotas(){const C=S.courses||[],ps=nSemV();
  return '<h2>Notas</h2><p class="mut">Preencha direto na tabela: peso em %, nota de 0 a 10. Pelo Regimento da EQ (art. 54), média ≥ 7,0 aprova; entre 3,0 e 7,0 vai a exame final; abaixo de 3,0 reprova. <a href="#" data-go="normas">Ver regras</a></p>'+
-  crDash()+semChips()+
+  crDash()+(crSeries().filter(x=>x.cr!=null||x.ac!=null).length>=2?'':semChips())+
   (ps?nPast(ps):C.length?'<div class="nt-grid">'+C.map(nCard).join('')+'</div>':'<div class="empty">Cadastre disciplinas na aba Aulas ou escolha as que está cursando no Plano de estudos.</div>')}
 function bindNotas(){if(S.tab!='notas')return;const fc=S._nf;S._nf=null;
  const find=k=>{const[ci,ai]=k.split('|');const c=nAll().find(x=>x.id==ci);return[c,c&&c.av.find(a=>a.id==ai)]};
@@ -100,6 +132,7 @@ function bindNotas(){if(S.tab!='notas')return;const fc=S._nf;S._nf=null;
  q('[data-nlan]',b=>b.onclick=()=>{const[sem,cd]=b.dataset.nlan.split('|'),d=PM[cd]||OPM[cd]||{n:cd};S.arch=S.arch||[];const c={id:uid()+Math.floor(Math.random()*1e4),n:d.n,c:cd,p:'',r:'',sl:[],prev:0,dadas:0,falt:0,av:[],sem,arch:Date.now()};S.arch.push(c);S.nOpen=S.nOpen||{};S.nOpen[c.id]=true;save();render()});
  q('[data-crman]',b=>b.onclick=e=>{e.preventDefault();const M=S.crMan||{},bb=crBase()||{};ask('CR acumulado',[{k:'acum',l:'CR acumulado (como no SIGA)',t:'number',v:M.acum!=null?M.acum:(bb.acum!=null?bb.acum:'')},{k:'crR',l:'Créditos já cursados com nota (aprox.: some os créditos das disciplinas feitas)',t:'number',v:M.crR||(bb.crR?Math.round(bb.crR):'')},{k:'sem',l:'Até qual período? (ex.: 2026.1)',v:M.sem||bb.sem||''}],
   o=>{S.crMan={acum:o.acum===''?'':Math.min(10,Math.max(0,+String(o.acum).replace(',','.'))),crR:+String(o.crR).replace(',','.')||0,sem:SEMOK.test((o.sem||'').trim())?o.sem.trim():'',at:Date.now()}},S.crMan?()=>{delete S.crMan}:null)});
+ drawCR();
  {const on=document.querySelector('.nt-sems .on');if(on&&on.scrollIntoView)on.parentNode.scrollLeft=on.offsetLeft-on.parentNode.clientWidth/2+on.clientWidth/2}
  q('[data-nopen]',b=>b.onclick=()=>{S.nOpen=S.nOpen||{};S.nOpen[b.dataset.nopen]=!((S.nOpen[b.dataset.nopen])!==false);save();render()});
  if(fc){const[t,k]=[fc.k.slice(0,fc.k.indexOf(':')),fc.k.slice(fc.k.indexOf(':')+1)],el=document.querySelector('[data-'+t+'="'+k+'"]');if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}}}
