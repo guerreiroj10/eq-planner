@@ -665,3 +665,31 @@ body.sb-collapsed .nav-i.acct .lab{display:none}
 .mt-bd.ok{opacity:1;border-color:#e9b949;background:color-mix(in srgb,#e9b949 10%,transparent)}
 .mt-bd.ok .mt-bdi{background:radial-gradient(circle at 35% 30%,#ffe08a,#e9b949 55%,#b9852a)}.mt-bd.ok .mt-bdi::before{display:none}.mt-bd.ok .mt-bdi svg{stroke:#3a2600}.mt-bd.ok small{color:#e9b949;font-weight:700}
 .mt-nx{margin:10px 0 0;font-size:13px}
+/* ===== Notas em tabela ===== */
+.nt-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 14px}
+.nt-sum>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column}
+.nt-sum b{font-size:24px;font-weight:800;line-height:1.1}.nt-sum span{font-size:12px;color:var(--mut)}
+.nt-sum .ok b{color:#2e9e6b}.nt-sum .warn b{color:#d9952b}.nt-sum .bad b{color:#e05a5a}
+@media(max-width:700px){.nt-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));gap:14px;align-items:start}.nt-card{min-width:0}
+@media(max-width:560px){.nt-t{font-size:12.5px}.nt-ty{font-size:11px;padding:2px 2px 2px 6px;max-width:92px}.nt-in.nm{min-width:64px}.nt-t th,.nt-t td{padding:3px 2px}.nt-t .u{display:none}.nt-t .r .nt-in{width:40px!important;padding:5px 3px}.nt-ty{max-width:none}.nt-t .x{padding:2px}}
+.nt-card{border-top:4px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.nt-card.ok{border-top-color:#2e9e6b}.nt-card.warn{border-top-color:#d9952b}.nt-card.bad{border-top-color:#e05a5a}
+.nt-h{display:flex;align-items:center;gap:10px}.nt-tg{flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;color:var(--tx);cursor:pointer;font:inherit}
+.nt-nm small{display:block;font-size:11.5px;color:var(--mut)}.nt-nm b{font-size:16px}
+.nt-md{text-align:center;min-width:64px;border-radius:12px;padding:4px 8px;background:color-mix(in srgb,var(--line) 50%,transparent)}.nt-md b{display:block;font-size:22px;font-weight:800;line-height:1.1}.nt-md small{font-size:10.5px;color:var(--mut)}
+.nt-card.ok .nt-md b{color:#2e9e6b}.nt-card.warn .nt-md b{color:#d9952b}.nt-card.bad .nt-md b{color:#e05a5a}
+.nt-prog{height:6px;border-radius:6px;background:var(--line);display:flex;overflow:hidden}.nt-prog i{display:block;height:100%}.nt-prog .d{background:var(--teal)}.nt-prog .p{background:color-mix(in srgb,var(--teal) 30%,transparent)}
+.nt-st{margin:0;font-size:13px;font-weight:600}.nt-st.ok{color:#2e9e6b}.nt-st.warn{color:#d9952b}.nt-st.bad{color:#e05a5a}
+.nt-tw{overflow-x:auto;position:relative}.nt-t{width:100%;border-collapse:collapse;font-size:13px}
+.nt-t th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);font-weight:600;text-align:left;padding:4px 4px;border-bottom:1px solid var(--line)}
+.nt-t td{padding:4px;border-bottom:1px dashed var(--line);vertical-align:middle}.nt-t .r{text-align:right;white-space:nowrap}.nt-t tr.pend .ct{opacity:.7}
+.nt-t tfoot td{border-bottom:0;font-weight:700;padding-top:8px}.nt-sep td{font-size:11.5px;color:#2e9e6b;font-weight:700;padding-top:10px;border-bottom:0}
+.nt-in{background:transparent;border:1px solid transparent;border-radius:8px;padding:5px 6px;color:var(--tx);font:inherit;text-align:right;min-width:0}
+.nt-in.nm{text-align:left;width:100%;min-width:90px}.nt-in:hover{border-color:var(--line)}.nt-in:focus{border-color:var(--teal);background:var(--bg);outline:none}.nt-in.bad{border-color:#e05a5a}
+.nt-in::placeholder{color:var(--mut);opacity:.7}.nt-t .u{font-size:11.5px;color:var(--mut);margin-left:1px}
+.nt-ty{width:auto;padding:3px 6px;font-size:12px;font-weight:600;border-radius:999px;border:1px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.nt-t .ct{font-weight:700}.nt-empty{padding:12px 4px!important;text-align:center}
+.nt-ex{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,#d9952b 10%,transparent);font-size:13px}.nt-ex label{display:flex;align-items:center;gap:6px;margin:0;font-weight:700}.nt-ex .nt-in{border-color:#d9952b}
+.nt-need{margin:0;font-size:13px}.nt-add{display:flex;flex-wrap:wrap;gap:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
