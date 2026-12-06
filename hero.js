@@ -6,7 +6,7 @@ function vHome(){
   '<button class="hero-acc" id="acct3"></button><div class="hero-ui"><h1 class="sr">EQ Planner</h1><p class="hero-sub">Planejamento acadêmico para quem estuda na Escola de Química da UFRJ</p><button class="cta" id="cta">Vamos começar</button></div></section>'+dash()}
 function dash(){
  const h=aulasHoje(),pend=S.tasks.filter(t=>!t.done).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,4);
- const risco=S.courses.filter(c=>pres(c).rest<=1&&c.dadas>0),nota=S.courses.filter(c=>{const m=media(c);return m.m!==null&&m.m<7});
+ const risco=S.courses.filter(c=>pres(c).rest<=1&&(c.falt>0||c.dadas>0)),nota=S.courses.filter(c=>{const m=media(c);return m.m!==null&&m.m<7});
  const vg=S.vagas.filter(v=>v.due&&v.st!='Encerrada'&&left(v.due)>=0&&left(v.due)<=7),m=S.me;
  const hoje=cap(new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}));
  const quick=[['plano','Plano de estudos','Pré-requisitos e o que você já cursou'],['est','Guia de estágio','Regras e passo a passo'],['inter','Intercâmbio','Programas e destinos'],['emp','Empresas','Vagas e contatos'],['prof','Professores','Contatos da EQ'],['bot','Claudinei','Tire suas dúvidas']];
