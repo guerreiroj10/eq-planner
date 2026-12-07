@@ -26,3 +26,6 @@ Projeto educacional de estudantes, sem vínculo oficial com a UFRJ. Docentes con
 3. Copie Project URL e anon key (Project Settings → API) para `SB.url` e `SB.key` em `cloud.js`. Para testar antes, use o botão Entrar → "Configurar Supabase".
 4. Opcional: `SB.google=true` após ativar o provedor Google; `SB.domains=['ufrj.br']` para aceitar só e-mails da UFRJ.
 Sem configuração, o app funciona em modo convidado (dados só no navegador).
+
+## Licença
+Todos os direitos reservados. O código é público para consulta e colaboração, mas não pode ser copiado, modificado ou reutilizado sem autorização. Veja [LICENSE](LICENSE); componentes de terceiros (PDF.js, supabase-js, fontes) mantêm suas próprias licenças.

@@ -1,0 +1,41 @@
+EQ Planner
+Copyright (c) 2026 guerreiroj10 e colaboradores do EQ Planner.
+Todos os direitos reservados.
+
+O código-fonte, o design, os textos e as imagens originais deste repositório
+(incluindo os personagens Claudinei e o cientista da página inicial) são
+protegidos pela Lei de Direitos Autorais (Lei nº 9.610/1998) e pela Lei de
+Software (Lei nº 9.609/1998).
+
+O repositório é público para fins de transparência e colaboração. Ele pode ser
+lido e consultado, mas NÃO é concedida nenhuma licença para copiar, modificar,
+distribuir, publicar, hospedar, sublicenciar ou usar este material, no todo ou
+em parte, em outro site, aplicativo ou produto, com ou sem fins comerciais,
+sem autorização prévia e por escrito do titular.
+
+Usar o site oficial (https://guerreiroj10.github.io/eq-planner/) é livre para
+estudantes e para a comunidade da Escola de Química da UFRJ.
+
+Contribuições
+Sugestões, relatos de erro e pull requests são bem-vindos. Quem envia uma
+contribuição concorda que ela seja incorporada ao EQ Planner e distribuída sob
+estes mesmos termos. Pedidos de autorização: abra uma issue em
+https://github.com/guerreiroj10/eq-planner/issues.
+
+Material de terceiros (não coberto por este aviso; cada um mantém sua licença)
+- vendor/pdfjs: PDF.js, Mozilla Foundation, Apache License 2.0
+  (texto completo em vendor/pdfjs/LICENSE).
+- @supabase/supabase-js, carregado via CDN: MIT License.
+- Fontes Montserrat e Poppins (Google Fonts): SIL Open Font License 1.1.
+- docs/regimento-eq-2020.pdf, grades curriculares e normas citadas: documentos
+  públicos da UFRJ e da Escola de Química, reproduzidos para consulta.
+- Nomes e marcas da UFRJ e da Escola de Química pertencem às respectivas
+  instituições. O EQ Planner é uma iniciativa de estudantes, sem vínculo
+  oficial com a UFRJ.
+
+---
+
+English summary: Copyright (c) 2026 guerreiroj10 and EQ Planner contributors.
+All rights reserved. The source is published for transparency only; no license
+is granted to copy, modify, distribute or reuse it without prior written
+permission. Third-party components keep their own licenses as listed above.
