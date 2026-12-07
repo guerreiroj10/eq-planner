@@ -205,9 +205,9 @@ function catVals(){credInit();
  const ob=PL.filter(x=>!isSlot(x.c)&&stOf(x.c)=='done').reduce((a,x)=>a+x.cr,0);
  const er=Object.keys(ERG).filter(c=>stOf(c)=='done').reduce((a,c)=>a+ERG[c].cr,0);
  const done=k=>S.opt.filter(o=>o.cat==k&&o.st=='done'),sum=(l,f)=>l.reduce((a,o)=>a+(+o[f]||0),0);
- const condRaw=sum(done('cond'),'cr'),exc=Math.max(0,condRaw-12),livreRaw=sum(done('livre'),'cr')+exc;
+ const condRaw=sum(done('cond'),'cr'),exc=Math.max(0,condRaw-CATS.cond[1]),livreRaw=sum(done('livre'),'cr')+exc;
  const doing=k=>sum(S.opt.filter(o=>o.cat==k&&o.st=='doing'),'cr');
- return{ob,er,cond:Math.min(12,condRaw),livre:Math.min(8,livreRaw),condRaw,livreRaw,exc,ext:sum(done('ext'),'ch'),
+ return{ob,er,cond:Math.min(CATS.cond[1],condRaw),livre:Math.min(CATS.livre[1],livreRaw),condRaw,livreRaw,exc,ext:sum(done('ext'),'ch'),
   doing:{ob:PL.filter(x=>!isSlot(x.c)&&stOf(x.c)=='doing').reduce((a,x)=>a+x.cr,0),er:Object.keys(ERG).filter(c=>stOf(c)=='doing').reduce((a,c)=>a+ERG[c].cr,0),cond:doing('cond'),livre:doing('livre')}}}
 function eletCr(){const v=catVals();return v.cond+v.livre}
 function credDone(){const v=catVals();return v.ob+v.er+v.cond+v.livre}
@@ -228,7 +228,7 @@ function itemRow(o){return '<div class="cr-it" data-oid="'+o.id+'"><div class="c
 function openCreditos(tab){if(tab)CR.tab=tab;const d=crDlg();
  const paint=()=>{const T=CR.tab,mine=S.opt.filter(o=>o.cat==T),have=new Set(S.opt.map(o=>o.c).filter(Boolean));let body='';
   if(T=='cond'||T=='ext'){const qq=norm(CR.q),pool=OPT.filter(o=>(T=='ext'?o.k=='ext':o.cr>0)&&!have.has(o.c)&&(!qq||norm(o.c+' '+o.n).includes(qq))).slice(0,60);
-   body='<p class="mut">'+(T=='cond'?'Optativas da sua versão curricular (lista do BOA). Precisa de 12 créditos; o que passar disso conta como livre escolha.':'Atividades de extensão do currículo, contadas em horas. Projetos, cursos e eventos que não estão aqui você pode lançar à mão logo abaixo.')+'</p>'+
+   body='<p class="mut">'+(T=='cond'?'Optativas da sua versão curricular (lista do BOA). Precisa de '+CATS.cond[1]+' créditos; o que passar disso conta como livre escolha.':'Atividades de extensão do currículo, contadas em horas. Projetos, cursos e eventos que não estão aqui você pode lançar à mão logo abaixo.')+'</p>'+
    '<h4>Minhas '+(T=='cond'?'optativas':'atividades de extensão')+'</h4>'+(mine.map(itemRow).join('')||'<p class="mut">Nenhuma ainda.</p>')+
    '<h4>Adicionar do catálogo</h4><input id="crq" placeholder="Buscar por código ou nome" value="'+esc(CR.q)+'" aria-label="Buscar no catálogo"><div class="cr-cat">'+pool.map(o=>'<button type="button" class="cr-add" data-add="'+o.c+'"><small>'+o.c+' · '+(o.cr?o.cr+' cr · ':'')+o.ch+' h'+(o.k!='d'?' · '+OKIND[o.k]:'')+'</small><b>'+esc(o.n)+'</b><span aria-hidden="true">+</span></button>').join('')+(pool.length?'':'<p class="mut">Nada encontrado.</p>')+'</div>'+
    (T=='ext'?'<h4>Lançar outra ação de extensão</h4><div class="cr-man"><input id="mn" placeholder="Nome da ação (ex.: Escola Piloto)"><input id="mh" type="number" min="1" placeholder="Horas"><button type="button" class="b g" id="madd">Adicionar</button></div><label class="cr-meta">Meta de horas de extensão <input id="xmeta" type="number" min="0" value="'+(S.extMeta||'')+'" placeholder="0"></label><p class="mut">No BOA da versão 2010/2 a extensão não tem mínimo exigido (aparece 0). Se a sua versão exigir, coloque a meta aqui.</p>':'')}
@@ -237,7 +237,7 @@ function openCreditos(tab){if(tab)CR.tab=tab;const d=crDlg();
    '<h4>Lançar atividade</h4><div class="cr-man cr-man4"><input id="mc" placeholder="Código (opcional)"><input id="mn" placeholder="Nome"><input id="mcr" type="number" min="0" step="0.5" placeholder="Créditos"><input id="mh" type="number" min="0" placeholder="Horas"><button type="button" class="b g" id="madd">Adicionar</button></div>'}
   d.innerHTML='<form method="dialog" class="wz wz-big"><div class="row"><b>Créditos por categoria</b><span class="row" style="gap:8px"><button type="button" class="b o sm" id="crboa">📄 Importar Boletim e BOA</button><button class="x" value="x" aria-label="Fechar">✕</button></span></div>'+catBars()+
    '<div class="seg cr-tabs" role="tablist">'+[['cond','Optativas'],['er','Escolha restrita'],['livre','Não explicitadas'],['ext','Extensão']].map(t=>'<button type="button" role="tab" aria-selected="'+(T==t[0])+'" data-crt="'+t[0]+'" class="'+(T==t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div><div class="cr-body">'+body+'</div>'+
-   '<p class="mut" style="margin-top:10px">Totais conforme o resumo do BOA (versão 2010/2): 182 obrigatórios, 7 de escolha restrita, 12 de escolha condicionada e 8 de livre escolha, 209 no total. Confira sempre no seu BOA no SIGA.</p></form>';
+   '<p class="mut" style="margin-top:10px">Totais de '+esc(cursoNome())+': '+CATS.ob[1]+' obrigatórios, '+CATS.er[1]+' de escolha restrita, '+CATS.cond[1]+' de escolha condicionada e '+CATS.livre[1]+' de livre escolha, '+(CATS.ob[1]+CATS.er[1]+CATS.cond[1]+CATS.livre[1])+' no total. Confira sempre no seu BOA no SIGA.</p></form>';
   const ch=()=>{save();paint();if(S.tab=='plano')render()};const cbo=d.querySelector('#crboa');if(cbo)cbo.onclick=boaPick;
   d.querySelectorAll('[data-crt]').forEach(b=>b.onclick=()=>{CR.tab=b.dataset.crt;CR.q='';paint()});
   const qi=d.querySelector('#crq');if(qi)qi.oninput=()=>{CR.q=qi.value;const p=qi.selectionStart;paint();const n=d.querySelector('#crq');n.focus();n.setSelectionRange(p,p)};

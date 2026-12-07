@@ -1,0 +1,6 @@
+-- Mural de oportunidades e curso nos perfis. Aplicado no projeto eq-planner em 2026-12-07 (migração "cursos_e_oportunidades").
+-- opportunities: vagas de IC, estágio, extensão, trainee, CLT e recém-formados publicadas por alunos logados.
+-- RLS: só usuários logados leem (anon sem acesso); autor cria, edita e apaga o que é seu; moderação (forum_is_mod) oculta e reexibe.
+-- opp_guard (SECURITY INVOKER): fixa autor e datas, impede que não moderadores mudem "hidden", limite de 10 publicações por dia.
+-- opportunity_reports: uma denúncia por pessoa e vaga; 3 denúncias ocultam a vaga (trigger opp_autohide, SECURITY DEFINER, sem EXECUTE para clientes).
+-- Também: coluna "curso" em mentor_profiles, forum_posts e forum_comments; mentoria_parear dá preferência a mentores do mesmo curso.

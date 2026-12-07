@@ -2,7 +2,7 @@
    Páginas: rede primeiro (sempre a versão mais nova quando há internet), cópia guardada quando offline.
    Arquivos do site com ?v=: guardados na primeira vez (cada publicação muda o ?v=, então nunca fica velho).
    Supabase, IA e APIs: nunca passam pelo cache. */
-const VER = '20261206e';
+const VER = '20261207a';
 const CACHE = 'eqp-' + VER;
 const CORE = ['./', './index.html', './privacidade.html', './manifest.webmanifest', './favicon.png', './apple-touch-icon.png',
   './icons/icon-192.png', './icons/icon-512.png', './claudinei.webp', './cientista-720.webp'];

@@ -1,7 +1,7 @@
 /* Mentoria EQ: calouros (1º a 4º período) recebem mentor do 5º em diante; veteranos no período n recebem mentor do n+1 em diante.
    Pareamento automático no Supabase (mentoria_parear). Contato e notas só para o par; o mural de pedidos é aberto a quem está logado. */
 const MT={d:null,loading:false,err:'',tried:false,open:{},form:null,rq:{},tab:'trilha'};
-const MT_COLS='user_id,nome,periodo,papel,quer_mentor,mentorar,vagas,areas,bio,ativo';
+const MT_COLS='user_id,nome,periodo,curso,papel,quer_mentor,mentorar,vagas,areas,bio,ativo';
 const MT_AREAS=[...new Set(Object.keys(typeof AREAS=='object'?AREAS:{}).concat(['Estágio','Iniciação científica','Intercâmbio','Mercado financeiro','Empreendedorismo','Mestrado e doutorado','Rotina de estudos']))];
 const MT_TEMAS=['Disciplinas','Estágio','IC e pesquisa','Intercâmbio','Carreira','Vida no Fundão','Outro'];
 const ROT=[
@@ -66,7 +66,7 @@ function mtFormHTML(){const me=(MT.d&&MT.d.me)||{},f=MT.form||(MT.form={papel:me
    '<button type="button" role="radio" aria-checked="'+cal+'" class="mt-opt'+(cal?' on':'')+'" data-mtp="calouro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z M6 10.5V15c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/></svg><b>Calouro</b><span>Do 1º ao 4º período. Recebo um mentor do 5º período em diante.</span></button>'+
    '<button type="button" role="radio" aria-checked="'+!cal+'" class="mt-opt'+(!cal?' on':'')+'" data-mtp="veterano"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><b>Veterano</b><span>Do 5º período em diante. Posso ser mentor e também ter um mentor de período mais avançado.</span></button></div>'+
   '<div class="mt-grid"><label>Nome que o seu par vai ver<input id="mtn" maxlength="60" value="'+esc(f.nome)+'" placeholder="Ex.: Ana Souza"></label>'+
-   '<label>Período atual<select id="mtper"><option value="">escolha</option>'+opts.map(p=>'<option value="'+p+'"'+(+f.periodo==p?' selected':'')+'>'+p+'º período</option>').join('')+'</select></label>'+
+   '<label>Período atual<select id="mtper"><option value="">escolha</option>'+opts.map(p=>'<option value="'+p+'"'+(+f.periodo==p?' selected':'')+'>'+p+'º período</option>').join('')+'</select></label>'+'<p class="mut" style="grid-column:1/-1;margin:0">Curso no seu perfil: <b>'+esc(cursoNome())+'</b>. Para trocar, use o seletor de curso no Plano de estudos.</p>'+
    '<label>Contato para o par (opcional)<input id="mtc" maxlength="80" value="'+esc(f.contato)+'" placeholder="WhatsApp, Instagram ou e-mail"><small class="mut">Só aparece depois que o par for aceito.</small></label></div>'+
   (!cal?'<div class="mt-vet"><label class="ck"><input type="checkbox" id="mtm"'+(f.mentorar?' checked':'')+'> Quero ser mentor</label>'+
    (f.mentorar?'<label class="mt-vg">Quantos mentorados ao mesmo tempo<select id="mtv">'+[1,2,3].map(v=>'<option'+(+f.vagas==v?' selected':'')+'>'+v+'</option>').join('')+'</select></label>':'')+
@@ -81,7 +81,7 @@ function mtPeople(){const d=MT.d,uid=mtUid(),pr=d.pairs.filter(x=>x.status=='pro
  return{asMentee:pr.find(x=>x.mentee==uid),asMentor:pr.filter(x=>x.mentor==uid)}}
 function mtCard(x,role){const d=MT.d,uid=mtUid(),o=x.mentor==uid?x.mentee:x.mentor,p=d.people[o]||{nome:'Aluno',periodo:'?',areas:[]},sl=role=='mentor'?selo(d.selo[o]):null,prop=x.status=='proposto';
  const comuns=(p.areas||[]).filter(a=>(d.me.areas||[]).includes(a));
- return '<article class="mt-pc'+(prop?' prop':'')+'"><div class="mt-pch"><span class="mt-av" aria-hidden="true">'+esc((p.nome||'?')[0].toUpperCase())+'</span><div><small>'+(role=='mentor'?'Seu mentor':'Seu mentorado')+(prop?' · proposta':'')+'</small><b>'+esc(p.nome)+'</b><span class="mut">'+p.periodo+'º período'+(sl?' · <i class="mt-selo" style="--c:'+sl[1]+'">'+sl[0]+'</i>':'')+'</span></div></div>'+
+ return '<article class="mt-pc'+(prop?' prop':'')+'"><div class="mt-pch"><span class="mt-av" aria-hidden="true">'+esc((p.nome||'?')[0].toUpperCase())+'</span><div><small>'+(role=='mentor'?'Seu mentor':'Seu mentorado')+(prop?' · proposta':'')+'</small><b>'+esc(p.nome)+'</b><span class="mut">'+p.periodo+'º período'+(p.curso&&CURSOS[p.curso]?' · '+esc(cursoCurto(p.curso)):'')+(sl?' · <i class="mt-selo" style="--c:'+sl[1]+'">'+sl[0]+'</i>':'')+'</span></div></div>'+
   (p.bio?'<p class="mt-bio">'+esc(p.bio)+'</p>':'')+(comuns.length?'<div class="mt-tags">'+comuns.map(a=>'<span>'+esc(a)+'</span>').join('')+'</div>':'')+
   (prop&&role=='mentee'?'<div class="sub"><button class="b g sm" data-mtr="'+x.id+'" data-ok="1">Aceitar</button><button class="b o sm" data-mtr="'+x.id+'" data-ok="0">Recusar</button></div><p class="mut">Ao aceitar, vocês veem o contato um do outro e podem marcar conversas.</p>':
    prop?'<p class="mut">Aguardando o mentor aceitar. Você recebe o contato assim que ele aceitar.</p><div class="sub"><button class="b o sm" data-mtend="'+x.id+'">Cancelar pedido</button></div>':
@@ -187,7 +187,7 @@ function bindMentoria(){if(S.tab!='mentoria')return;const g=s=>$(s),on=(s,f)=>{c
   g('#mtsave').onclick=async()=>{keep();const e=g('#mterr'),err=t=>{e.hidden=false;e.textContent=t};
    if(F.nome.trim().length<2)return err('Escreva o nome que o seu par vai ver.');if(!F.periodo)return err('Escolha o seu período.');
    const vet=F.papel=='veterano';if(vet&&!F.mentorar&&!F.quer)return err('Marque se quer ser mentor, ter um mentor, ou os dois.');
-   MT.tried=false;await mtAct(async()=>{await MTAPI.saveProfile({nome:F.nome.trim(),periodo:+F.periodo,papel:F.papel,mentorar:vet&&F.mentorar,quer_mentor:!vet||F.quer,vagas:F.vagas||1,areas:F.areas,bio:F.bio.trim(),contato:F.contato.trim(),ativo:true});MT.edit=false;MT.form=null},'Inscrição salva. Procurando o seu par…')}}
+   MT.tried=false;await mtAct(async()=>{await MTAPI.saveProfile({nome:F.nome.trim(),periodo:+F.periodo,curso:cursoK(),papel:F.papel,mentorar:vet&&F.mentorar,quer_mentor:!vet||F.quer,vagas:F.vagas||1,areas:F.areas,bio:F.bio.trim(),contato:F.contato.trim(),ativo:true});MT.edit=false;MT.form=null},'Inscrição salva. Procurando o seu par…')}}
  // par
  q('[data-mtr]',b=>b.onclick=()=>mtAct(()=>MTAPI.rpc('mentoria_responder',{p:+b.dataset.mtr,aceitar:b.dataset.ok=='1'}),b.dataset.ok=='1'?'Mentoria aceita! Marquem a primeira conversa.':'Proposta recusada.'));
  q('[data-mtend]',b=>b.onclick=()=>{if(confirm('Encerrar esta mentoria? As notas continuam guardadas para vocês dois.'))mtAct(()=>MTAPI.rpc('mentoria_encerrar',{p:+b.dataset.mtend}),'Mentoria encerrada.')});

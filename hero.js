@@ -20,7 +20,7 @@ function dash(){
  '</div><h2 style="margin-top:22px">Atalhos</h2><div class="qgrid">'+quick.map(q=>'<button class="qt" data-go="'+q[0]+'">'+ico(q[0])+'<b>'+q[1]+'</b><span>'+q[2]+'</span></button>').join('')+'</div></div></section>'}
 function claudAvatar(){return '<img class="cav-img" src="claudinei.webp" alt="" width="48" height="48" decoding="async">'}
 function bindHome(){
- const c=$('#cta');if(c)c.onclick=()=>openWizard();
+ const c=$('#cta');if(c)c.onclick=()=>typeof startTour=='function'?startTour():openWizard();
  q('[data-wz]',b=>b.onclick=()=>openWizard());
  const f=$('#hq');if(f)f.onsubmit=e=>{e.preventDefault();const v=$('#hqi').value.trim();BOT.pending=v||'';go('bot')};
  const st=$('#stage');if(st)stage(st);

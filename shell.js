@@ -2,7 +2,7 @@
 const NAV=[
  ['',[['home','Início']]],
  ['Estudos',[['aulas','Aulas'],['plano','Plano de estudos'],['insc','Simular inscrição'],['notas','Notas'],['pres','Presença'],['agenda','Agenda'],['notes','Anotações']]],
- ['Carreira',[['emp','Empresas'],['est','Estágio'],['inter','Intercâmbio']]],
+ ['Carreira',[['opor','Oportunidades'],['emp','Empresas'],['est','Estágio'],['inter','Intercâmbio']]],
  ['Escola',[['prof','Professores'],['org','Estrutura'],['normas','Normas e regimento']]],
  ['Comunidade',[['bot','Claudinei'],['mentoria','Mentoria'],['forum','Fórum'],['inic','Iniciativas UFRJ'],['bunker','Seção Secreta']]]];
 const TABS=NAV.flatMap(g=>g[1]);
@@ -15,6 +15,7 @@ const ICON={
  pres:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M8 12l3 3 5-6',
  agenda:'M9 6h11 M9 12h11 M9 18h11 M3.5 6l1.5 1.5L7 5 M3.5 12l1.5 1.5L7 11 M3.5 18l1.5 1.5L7 17',
  notes:'M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h7',
+ opor:'M4 4h16v13H4z M8 8h8 M8 11h5 M9 17l-2 4 M15 17l2 4 M17 4l2-2',
  emp:'M4 21V5l8-2v18 M12 9h8v12 M7 8h2 M7 12h2 M7 16h2 M15 13h2 M15 17h2',
  est:'M3 8h18v12H3z M9 8V5h6v3 M3 13h18',
  inter:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18',
