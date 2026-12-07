@@ -72,6 +72,6 @@ function openWizard(){const d=$('#cld'),me=S.me||{},a0=me.atv||{};
   W.G.sem=W.sem;W.G.prevSem=true;gradeApply(W.G);
   Object.entries(atv).forEach(([k,a])=>{const ex=S.atv.find(x=>x.k==k);if(ex){ex.n=a.n||ATVK[k][0];ex.h=a.h}else S.atv.push({id:'a'+uid()+k,k,n:a.n||ATVK[k][0],h:a.h,sl:[],sem:W.sem})});
   S.atv=S.atv.filter(x=>!x.k||atv[x.k]||x.sl.length);
-  save();d.close();go('aulas');setTimeout(openSched,300)}
+  save();d.close();go('aulas');setTimeout(()=>{openSched();const sd=$('#schd');if(sd&&typeof jorStart=='function'&&!(S.jor&&S.jor.started))sd.addEventListener('close',()=>setTimeout(jorStart,250),{once:true})},300)}
  d.onclose=()=>{if(CURSO_ATUAL!=cursoK()){applyCurso(cursoK());if(typeof render=='function')render()}};
  paint();d.showModal()}
