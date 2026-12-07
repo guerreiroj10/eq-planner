@@ -6,5 +6,5 @@ if(!V[S.tab])S.tab='home';
 initShell();
 render();
 if(typeof pwaInit=='function')pwaInit();
-$('#about').onclick=()=>{document.body.classList.remove('sb-open');popup()};
+$('#about').onclick=()=>{document.body.classList.remove('sb-open');popup(true)};
 if(!S.popOff){let seen;try{seen=sessionStorage.getItem('eqpop')}catch(e){}if(!seen){try{sessionStorage.setItem('eqpop','1')}catch(e){}setTimeout(popup,4000)}}
