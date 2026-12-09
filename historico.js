@@ -132,3 +132,16 @@ function editNote(t){const n=!t,k=hSel();t=t||{id:uid(),t:'',c:'',x:'',sem:k==H_
 /* ao virar o semestre, carimba o semestre antigo no que ainda não tem */
 function hStamp(old){if(!SEMOK.test(old||''))return;(S.courses||[]).forEach(c=>{if(!SEMOK.test(c.sem||''))c.sem=old});
  (S.tasks||[]).concat(S.notes||[]).forEach(t=>{if(!SEMOK.test(t.sem||'')){const c=t.c&&hCourse(t.c);t.sem=c&&SEMOK.test(c.sem||'')?c.sem:old}})}
+/* Arrumação do histórico (roda ao abrir e ao baixar da nuvem):
+   1) registros arquivados vazios (sem notas, faltas ou observações) são só sobra e saem; o Plano já diz o semestre;
+   2) registro arquivado com notas de uma disciplina que o Plano marca como Cursando neste semestre volta para a
+      disciplina de Aulas quando ela está vazia (as notas não ficam escondidas num cartão duplicado). */
+const hData=c=>!!((c.av||[]).length||c.falt||(c.plog||[]).length||c.dadas||String(c.nobs||'').trim()||(c.ex!==''&&c.ex!=null));
+function hRepair(){if(!Array.isArray(S.arch)||!S.arch.length)return false;const cur=hCur(),before=S.arch.length,remap={};let mudou=false;
+ S.arch=S.arch.filter(a=>{const L=(S.courses||[]).find(c=>c.c&&c.c==a.c);
+  if(!hData(a)){if(L)remap[a.id]=L.id;return false}
+  const P=planSt(a.c),own=SEMOK.test(a.sem||'')?a.sem:null;
+  if(L&&P&&P.st=='doing'&&(!own||own==cur)&&!hData(L)){Object.assign(L,{av:a.av||[],falt:a.falt||0,plog:a.plog||[],dadas:a.dadas||0,nobs:a.nobs||'',ex:a.ex==null?'':a.ex,p:L.p||a.p||'',r:L.r||a.r||'',prev:a.prev||L.prev,lim:a.lim,pOff:a.pOff});remap[a.id]=L.id;mudou=true;return false}
+  return true});
+ if(Object.keys(remap).length)(S.tasks||[]).concat(S.notes||[]).forEach(t=>{if(remap[t.c])t.c=remap[t.c]});
+ return mudou||S.arch.length!=before}
