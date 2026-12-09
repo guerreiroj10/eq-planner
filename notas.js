@@ -41,7 +41,7 @@ const nCr=c=>(PM[c.c]||OPM[c.c]||{}).cr||+c.cr||4;
 function nFinal(c){const m=media(c);if(m.m===null)return null;if(m.m>=7||m.m<3)return m.m;const ex=num(c.ex);return ex===''?m.m:(m.m+ex)/2}
 const nClosed=c=>{const m=media(c);return m.m!==null&&m.w>=Math.min(100,m.tot||100)&&(m.m>=7||m.m<3||num(c.ex)!=='')};
 function nSems(){const cur=curSem(),s=new Set(semList());if(cur)s.add(cur);(S.arch||[]).forEach(a=>{if(SEMOK.test(a.sem||''))s.add(a.sem)});return [...s].sort()}
-const nSemV=()=>{const v=S.nSem;return v&&v!=curSem()&&nSems().includes(v)?v:''};
+const nSemV=()=>{if(typeof hSel=='function'){const v=hSel();return v&&v!='all'&&v!=curSem()?v:''}const v=S.nSem;return v&&v!=curSem()&&nSems().includes(v)?v:''};
 const f2=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2).replace('.',',');
 /* base do CR acumulado: último período fechado do boletim (pontos ÷ créditos requisitados) ou o que o aluno informou */
 function crBase(){const cur=curSem(),H=S.crHist||{},fech=cur&&H[cur]&&H[cur].cr!=null,
@@ -69,7 +69,7 @@ function crDash(){const K=crCalc(),{b,C,cw,crS,prev,fe,sit}=K,cur=curSem(),ser=c
  return '<section class="crh'+(has<2?' nochart':'')+'" aria-label="Painel de CR">'+
   (has>=2?'<div class="crh-ch"><div class="crh-hd"><b>Evolução do CRA</b><span class="crh-lg"><i class="l"></i>CRA <i class="br"></i>CR do período <i class="pj"></i>previsão</span></div><div class="crh-cv" id="crch" role="group" aria-label="Gráfico do CRA por semestre. Escolha um semestre para filtrar as notas."></div><p class="crh-tip">Passe o cursor para ver o CRA de cada semestre; clique para ver as notas daquele período.</p></div>':'')+
   '<div class="crh-st">'+st+'</div>'+(b&&b.est?'<p class="crd-n">Os créditos já cursados foram estimados pelo Plano. Importe o boletim de novo para o cálculo exato.</p>':'')+'</section>'}
-function drawCR(){const el=document.getElementById('crch');if(!el)return;const ser=crSeries(),cur=curSem(),sel=nSemV()||cur,n=ser.length;
+function drawCR(){const el=document.getElementById('crch');if(!el)return;const ser=crSeries(),cur=curSem(),sel=(typeof hSel=='function'&&hSel()=='all')?'':(nSemV()||cur),n=ser.length;
  const vals=ser.flatMap(x=>[x.cr,x.ac]).filter(v=>v!=null);if(!vals.length)return;
  let lo=Math.max(0,Math.floor(Math.min(...vals)-.4)),hi=Math.min(10,Math.ceil(Math.max(...vals)+.2));if(hi-lo<2){lo=Math.max(0,hi-2)}
  const cw=el.clientWidth||600,mob=cw<520,H=mob?170:200,pl=28,pr=10,pt=14,pb=24,colW=Math.max(mob?22:44,(cw-pl-pr)/n),W=Math.max(cw,pl+pr+colW*n),
@@ -92,7 +92,7 @@ function drawCR(){const el=document.getElementById('crch');if(!el)return;const s
  const tt=el.querySelector('.crh-tt'),show=r=>{const x=ser[+r.dataset.i],i=+r.dataset.i;
    tt.innerHTML='<b>'+x.k+(x.k==cur?' · atual':'')+'</b>'+(x.ac!=null?'<span>CRA'+(x.pj=='prev'?' previsto':'')+' <b>'+fx(x.ac)+'</b></span>':'')+(x.cr!=null?'<span>CR do período'+(x.pj=='prev'?' (parcial)':x.pj=='arch'?' (pelas notas lançadas)':'')+' <b>'+fx(x.cr)+'</b></span>':'')+(x.tipo?'<span>'+esc(x.tipo)+'</span>':'')+(x.cr==null&&x.ac==null&&!x.tipo?'<span>sem dados de CR</span>':'')+(x.n?'<span>'+x.n+' disciplina'+(x.n>1?'s':'')+' com notas</span>':'');
    tt.hidden=false;const sl=el.scrollLeft;tt.style.left=Math.max(sl+4,Math.min(sl+el.clientWidth-tt.offsetWidth-4,X(i)-tt.offsetWidth/2))+'px';tt.style.top=Math.max(0,(x.ac!=null?Y(x.ac):x.cr!=null?Y(x.cr):pt)-tt.offsetHeight-12)+'px'},
-  pick=r=>{S.nSem=r.dataset.ck==cur?'':r.dataset.ck;S._crf=r.dataset.ck;save();render()};
+  pick=r=>{S.nSem='';S.hSem=r.dataset.ck==cur?'':r.dataset.ck;S._crf=r.dataset.ck;save();render()};
  el.querySelectorAll('.hit').forEach(r=>{r.onmouseenter=()=>show(r);r.onfocus=()=>show(r);r.onmouseleave=()=>{if(document.activeElement!=r)tt.hidden=true};r.onblur=()=>tt.hidden=true;r.onclick=()=>pick(r);
   r.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(r)}else if(e.key=='ArrowRight'||e.key=='ArrowLeft'){e.preventDefault();const nx=el.querySelector('.hit[data-i="'+(+r.dataset.i+(e.key=='ArrowRight'?1:-1))+'"]');if(nx)nx.focus()}}});
  const si=ser.findIndex(x=>x.k==sel);if(W>cw&&si>=0)el.scrollLeft=X(si)-cw/2;

@@ -268,7 +268,7 @@ function semRecord(c,st,old){const cur=curSem();if(!cur)return;S.hist=S.hist||{}
  if(st=='done'&&old=='doing'&&!semKnown(S.psem[c]))S.psem[c]=cur;
  h.at=Date.now()}
 function bindSem(){const s=$('#plsem');if(!s)return;s.onchange=()=>{if(s.value=='+'){const old=curSem(),n=prompt('Qual é o novo semestre? (ex.: '+(typeof semNow=='function'?semNow():'2027.1')+')','');
-  if(n&&SEMOK.test(n.trim())){S.me=S.me||{};if(old){S.hist[old]=Object.assign({},S.hist[old],{codes:PL.filter(x=>stOf(x.c)=='doing').map(x=>x.c),at:Date.now()})}S.me.sem=n.trim();S.plSem='';
+  if(n&&SEMOK.test(n.trim())){S.me=S.me||{};if(typeof hStamp=='function')hStamp(old);if(old){S.hist[old]=Object.assign({},S.hist[old],{codes:PL.filter(x=>stOf(x.c)=='doing').map(x=>x.c),at:Date.now()})}S.me.sem=n.trim();S.plSem='';
    if(old&&PL.some(x=>stOf(x.c)=='doing'))setTimeout(()=>alert('Semestre '+S.me.sem+' iniciado. As disciplinas que estavam em Cursando continuam lá: marque como Concluídas as que você passou e tire as que não vai continuar.'),50)}
   else if(n)alert('Use o formato ano.semestre, por exemplo 2027.1.');save();render();return}S.plSem=s.value==curSem()?'':s.value;save();render()};
  const b=$('#semback');if(b)b.onclick=()=>{S.plSem='';save();render()}}

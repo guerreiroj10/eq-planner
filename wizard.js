@@ -25,6 +25,7 @@ function gradeApply(G){const sem=G.sem||(S.me&&S.me.sem)||'';
     as que têm notas, faltas ou sala vão para o histórico em vez de serem apagadas */
  S.arch=S.arch||[];S.courses=S.courses.filter(c=>{if(!PM[c.c]||doing.includes(c.c))return true;
   if(c.av.length||c.falt||c.dadas||c.r||c.p||c.sl.length)S.arch.push(Object.assign({},c,{sem:c.sem||'sem registro',arch:Date.now()}));return false});
+ if(SEMOK.test(sem))S.courses=S.courses.map(c=>{if(!doing.includes(c.c)||!SEMOK.test(c.sem||'')||c.sem>=sem)return c;if(c.av.length||c.falt||(c.plog||[]).length)S.arch.push(Object.assign({},c,{arch:Date.now()}));return Object.assign({},c,{id:uid()+Math.floor(Math.random()*1e4),sem,av:[],falt:0,dadas:0,plog:[],ex:'',nobs:''})});
  doing.forEach(c=>{const d=PM[c];if(!S.courses.some(x=>x.c==c))S.courses.push({id:uid()+Math.floor(Math.random()*1e4),n:d.n,c:d.c,p:'',r:'',sl:[],prev:d.cr>=4?60:30,dadas:0,falt:0,av:[],sem})});
  if(sem){S.hist[sem]=Object.assign({},S.hist[sem],{codes:doing,at:Date.now()})}
  return doing.length}

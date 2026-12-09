@@ -120,7 +120,7 @@ function simUse(b){const c=simCfg(),cur=curSem(),doing=PL.filter(x=>stOf(x.c)=='
  if(!d.open)d.showModal();
  d.querySelector('#suok').onclick=()=>{const dn=d.querySelector('#sudn'),sel={};
   PL.forEach(x=>{const st=stOf(x.c);if(st=='done')sel[x.c]='done';else if(st=='doing'&&c.sem==cur)sel[x.c]='doing';else if(st=='doing'&&dn&&dn.checked)sel[x.c]='done'});
-  if(c.sem!=cur){S.hist=S.hist||{};if(cur)S.hist[cur]=Object.assign({},S.hist[cur],{codes:doing.map(x=>x.c),at:Date.now()});if(dn&&dn.checked&&cur)doing.forEach(x=>{if(!semKnown((S.psem||{})[x.c]))S.psem[x.c]=cur});S.me=S.me||{};S.me.sem=c.sem;S.plSem=''}
+  if(c.sem!=cur){if(typeof hStamp=='function')hStamp(cur);S.hist=S.hist||{};if(cur)S.hist[cur]=Object.assign({},S.hist[cur],{codes:doing.map(x=>x.c),at:Date.now()});if(dn&&dn.checked&&cur)doing.forEach(x=>{if(!semKnown((S.psem||{})[x.c]))S.psem[x.c]=cur});S.me=S.me||{};S.me.sem=c.sem;S.plSem=''}
   b.pick.forEach(p=>{if(p.x.opt){const ex=(S.opt||[]).find(o=>o.c==p.x.c);if(ex){ex.st='doing';ex.sem=c.sem}else S.opt.push({id:uid(),c:p.x.c,n:p.x.n,cr:p.x.cr,ch:(OPM[p.x.c]||{}).ch||0,cat:'cond',st:'doing',sem:c.sem});return}
    sel[p.x.c]='doing';if(p.x.slot&&p.t)S.erPick[p.x.c]=p.t.code});
   gradeApply({sel,sem:c.sem});

@@ -16,7 +16,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typ
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Date.now()+Math.floor(Math.random()*999);
 const $=s=>document.querySelector(s);
-const cname=id=>(S.courses.find(c=>c.id==id)||{}).n||'Geral';
+const cname=id=>((typeof nAll=='function'?nAll():S.courses).find(c=>c.id==id)||{}).n||'Geral';
 const today=()=>new Date().toISOString().slice(0,10);
 const left=d=>Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5);
 const fmt=n=>n.toFixed(1).replace('.',',');
@@ -29,7 +29,7 @@ function ask(title,fields,ok,del){
  d.onclose=()=>{if(d.returnValue=='ok'){const o={};new FormData(f).forEach((v,k)=>o[k]=v);ok(o);save();render()}else if(d.returnValue=='del'){del();save();render()}};
  d.showModal();
 }
-const CS=()=>[['','Geral']].concat(S.courses.map(c=>[c.id,c.n]));
+const CS=()=>[['','Geral']].concat((typeof hCS=='function'?hCS():S.courses).map(c=>[c.id,c.n]));
 function parseSlots(t){const r=[];(t||'').replace(/(Dom|Seg|Ter|Qua|Qui|Sex|Sáb|Sab)\w*\s*(\d{1,2}:\d{2})\s*[-–a]+\s*(\d{1,2}:\d{2})/gi,(m,d,s,e)=>{const i=DIAS.findIndex(x=>x.toLowerCase()==d.slice(0,3).toLowerCase().replace('sab','sáb'));if(i>=0)r.push({d:i,s:s.padStart(5,'0'),e:e.padStart(5,'0')})});return r}
 const slotTxt=c=>c.sl.map(s=>DIAS[s.d]+' '+s.s+'-'+s.e).join(', ');
 function media(c){const g=c.av.filter(a=>a.g!==''&&a.g!=null);const w=g.reduce((a,b)=>a+ +b.w,0),s=g.reduce((a,b)=>a+b.g*b.w,0);return{w,s,m:w?s/w:null,need:w<100?(500-s)/(100-w):null}}

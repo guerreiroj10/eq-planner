@@ -1,0 +1,106 @@
+/* Histórico por período: uma barra de períodos compartilhada por Notas, Presença, Agenda e Anotações.
+   "Todos" mostra o histórico agrupado por semestre; um semestre mostra só o que é dele.
+   Disciplinas do semestre atual = as que estão em Aulas + as já arquivadas neste semestre (concluídas no meio do caminho).
+   Também guarda o KPI de reprovações (boletim + o que foi lançado em Notas e Presença). */
+const H_ALL='all',H_SR='—';
+const hCur=()=>curSem()||'';
+const hLive=c=>(S.courses||[]).includes(c);
+/* semestre de uma disciplina: as de Aulas são do semestre atual, salvo se foram carimbadas com um semestre anterior */
+const hSemC=c=>hLive(c)?(SEMOK.test(c.sem||'')&&c.sem<hCur()?c.sem:hCur()):(SEMOK.test(c.sem||'')?c.sem:H_SR);
+const hCourse=id=>nAll().find(c=>c.id==id);
+const hSemItem=t=>{if(SEMOK.test(t.sem||''))return t.sem;const c=t.c&&hCourse(t.c);return c?hSemC(c):hCur()};
+function hSems(){const s=new Set(nSems());const cur=hCur();if(cur)s.add(cur);
+ (S.tasks||[]).concat(S.notes||[]).forEach(t=>{const k=hSemItem(t);if(SEMOK.test(k))s.add(k)});
+ const L=[...s].filter(k=>SEMOK.test(k)).sort();if(nAll().some(c=>hSemC(c)==H_SR))L.unshift(H_SR);return L}
+function hSel(){const v=S.hSem;if(v==H_ALL)return H_ALL;return v&&hSems().includes(v)?v:hCur()}
+function hCourses(k){const L=nAll().filter(c=>hSemC(c)==k);return L.filter((c,i)=>L.findIndex(x=>x.id==c.id)==i)}
+/* disciplinas do período sem registro em Notas (vêm do Plano: cursadas ou concluídas naquele semestre) */
+function hMissing(k){if(k==H_SR)return[];const have=new Set(hCourses(k).map(c=>c.c));return [...semCodes(k)].filter(c=>!have.has(c)&&(PM[c]||OPM[c]))}
+function hCount(kind,k){if(kind=='agenda')return (S.tasks||[]).filter(t=>hSemItem(t)==k).length;if(kind=='notes')return (S.notes||[]).filter(t=>hSemItem(t)==k).length;
+ if(kind=='notas'){const C=hCourses(k),M=hMissing(k);return C.length+M.length+repList().filter(r=>r.sem==k&&!C.some(c=>c.c==r.c)&&!M.includes(r.c)).length}
+ return hCourses(k).length}
+function hBar(kind){const L=hSems(),sel=hSel(),cur=hCur(),tot=L.reduce((a,k)=>a+hCount(kind,k),0);
+ if(L.length<1)return '';
+ return '<nav class="hbar" aria-label="Escolher período"><span class="hb-l">Período</span><div class="hb-s">'+
+  '<button data-hs="'+H_ALL+'" class="'+(sel==H_ALL?'on':'')+'" aria-pressed="'+(sel==H_ALL)+'"><b>Todos</b><small>'+tot+'</small></button>'+
+  [...L].reverse().map(k=>{const n=hCount(kind,k),h=(S.crHist||{})[k]||{};return '<button data-hs="'+k+'" class="'+(sel==k?'on':'')+(k==cur?' cur':'')+(n?'':' vz')+'" aria-pressed="'+(sel==k)+'"><b>'+(k==H_SR?'Sem semestre':k)+'</b><small>'+(k==cur?'atual · ':h.tipo&&!n?esc(h.tipo.toLowerCase())+' · ':'')+n+'</small></button>'}).join('')+'</div></nav>'}
+function bindHBar(){q('[data-hs]',b=>b.onclick=()=>{const v=b.dataset.hs;S.hSem=v==hCur()?'':v;S.nSem='';save();render();const t=document.querySelector('#app h2');if(t&&t.scrollIntoView&&v!=hCur())t.scrollIntoView({block:'start'})});
+ const on=document.querySelector('.hb-s .on');if(on){const p=on.parentNode;p.scrollLeft=on.offsetLeft-p.clientWidth/2+on.clientWidth/2}
+ q('[data-hsa]',s=>s.onchange=()=>{const c=hCourse(s.dataset.hsa);if(c&&SEMOK.test(s.value)){c.sem=s.value;save();render()}})}
+/* ---------- reprovações ---------- */
+const REP_T={RM:'nota',RF:'frequência',RFM:'nota e frequência',nota:'nota',falta:'frequência'};
+function repList(){const out=[],bol=S.repD||null,key=(c,s)=>c+'|'+s;const seen=new Set();
+ if(bol)bol.forEach(r=>{out.push({c:r.c,sem:r.sem,t:r.sf,src:'boletim'});seen.add(key(r.c,r.sem))});
+ else Object.entries(S.rep||{}).forEach(([c,n])=>{for(let i=0;i<n;i++)out.push({c,sem:'',t:'',src:'boletim'});seen.add(c)});
+ nAll().forEach(c=>{const s=hSemC(c),m=media(c),st=nSit(c,m),p=pres(c);let t='';
+  if(st[1]=='bad'&&(st[2]=='final'||st[2]=='exame'))t='nota';else if(!p.off&&(c.falt||0)>p.lim&&p.lim>=0&&(c.prev||0)>0)t='falta';
+  if(t&&!seen.has(key(c.c,s))&&!(!bol&&seen.has(c.c)))out.push({c:c.c,n:c.n,sem:s,t,src:'notas'})});
+ return out}
+function repKPI(){const L=repList(),cur=hCur(),nota=L.filter(r=>/^(RM|nota)$/.test(r.t)).length,freq=L.filter(r=>/^(RF|falta)$/.test(r.t)).length,amb=L.filter(r=>r.t=='RFM').length,
+  semT=L.length-nota-freq-amb,agora=L.filter(r=>r.sem==cur).length,risco=(S.courses||[]).filter(c=>hSemC(c)==cur&&!L.some(r=>r.c==c.c&&r.sem==cur)&&(nSit(c,media(c))[1]=='bad'||prTone(c)=='bad')),
+  ult=L.filter(r=>SEMOK.test(r.sem)).sort((a,b)=>a.sem<b.sem?1:-1)[0],rep2=Object.entries(L.reduce((a,r)=>(a[r.c]=(a[r.c]||0)+1,a),{})).filter(([c,n])=>n>1);
+ const nm=c=>(PM[c]||OPM[c]||{}).n||c;
+ return '<section class="rk-box" data-tone="'+(L.length?(L.length>=4?'bad':'warn'):'ok')+'" aria-label="Reprovações"><div class="rk-n"><b>'+L.length+'</b><span>'+(L.length==1?'reprovação':'reprovações')+'<br>no curso</span></div>'+
+  '<div class="rk-d">'+(L.length?'<div class="rk-chips">'+(nota?'<span>por nota <b>'+nota+'</b></span>':'')+(freq?'<span>por frequência <b>'+freq+'</b></span>':'')+(amb?'<span>nota e frequência <b>'+amb+'</b></span>':'')+(semT?'<span>sem tipo <b>'+semT+'</b></span>':'')+'</div>'+
+    '<p>'+(ult?'Última em <b>'+ult.sem+'</b> ('+esc(ult.n||nm(ult.c))+'). ':'')+(agora?'<b>'+agora+'</b> neste semestre. ':'Nenhuma neste semestre. ')+(rep2.length?'Repetida: '+rep2.map(([c,n])=>esc(nm(c))+' ('+n+'×)').join(', ')+'.':'')+'</p>'
+   :'<p class="rk-ok">Nenhuma reprovação registrada. 🎉 Continue assim!</p>')+
+   (risco.length?'<p class="rk-risk">⚠ Em risco agora: '+risco.map(c=>'<b>'+esc(c.n)+'</b>').join(', ')+'</p>':'')+
+   '<p class="mut rk-src">'+(S.repD||S.rep?'Fonte: boletim importado'+(L.some(r=>r.src=='notas')?' + notas e faltas lançadas aqui':''):'Fonte: notas e faltas lançadas aqui. Importe o boletim no Plano para trazer o histórico completo.')+'</p>'+
+   (L.length?'<details class="rk-l"><summary>Ver disciplinas</summary><ul>'+L.sort((a,b)=>(b.sem||'')<(a.sem||'')?-1:1).map(r=>'<li><b>'+esc(r.n||nm(r.c))+'</b> <span class="mut">'+r.c+(r.sem?' · '+r.sem:'')+(r.t?' · '+(REP_T[r.t]||r.t):'')+'</span></li>').join('')+'</ul></details>':'')+'</div></section>'}
+/* ---------- Notas ---------- */
+function nSitTxt(c){const m=media(c),st=nSit(c,m);return st}
+function nAllRows(k){const C=hCourses(k),miss=hMissing(k),reps=repList().filter(r=>r.sem==k),
+  row=(nm,cd,cr,mf,sit,cls)=>'<tr><td><b>'+esc(nm)+'</b><small>'+cd+'</small></td><td class="r">'+(cr||'—')+'</td><td class="r">'+mf+'</td><td><span class="hs-st" data-tone="'+cls+'">'+sit+'</span></td></tr>';
+ return C.map(c=>{const f=nFinal(c),st=nSitTxt(c),rp=reps.find(r=>r.c==c.c);return row(c.n,c.c||'',nCr(c),f==null?'—':fmt(f),rp?'Reprovado ('+(REP_T[rp.t]||rp.t)+')':hLive(c)&&st[2]=='parcial'?'Cursando · '+st[0].toLowerCase():st[0],rp?'bad':st[1]||'')}).join('')+
+  miss.map(cd=>{const d=PM[cd]||OPM[cd]||{},rp=reps.find(r=>r.c==cd),s=stOf(cd);return row(d.n||cd,cd,d.cr,'—',rp?'Reprovado ('+(REP_T[rp.t]||rp.t)+')':s=='done'?'Aprovada · sem notas lançadas':s=='doing'?'Cursando':'Sem notas lançadas',rp?'bad':s=='done'?'ok':'')}).join('')+
+  reps.filter(r=>!C.some(c=>c.c==r.c)&&!miss.includes(r.c)).map(r=>{const d=PM[r.c]||OPM[r.c]||{};return row(d.n||r.c,r.c,d.cr,'—','Reprovado ('+(REP_T[r.t]||r.t||'boletim')+')','bad')}).join('')}
+function nAllView(){const L=hSems().slice().reverse();if(!L.length)return '<div class="empty">Nenhum período registrado ainda.</div>';
+ return L.map(k=>{const h=(S.crHist||{})[k]||{},rows=nAllRows(k),n=(rows.match(/<tr>/g)||[]).length,nr=repList().filter(r=>r.sem==k).length;
+  return '<section class="card hs-g"><button class="hs-h" data-hs="'+k+'"><b>'+(k==H_SR?'Sem semestre definido':k)+(k==hCur()?' · atual':'')+'</b><span>'+(h.cr!=null?'CR '+fcr(h.cr)+' · ':'')+n+' disciplina'+(n==1?'':'s')+(nr?' · <i class="bad">'+nr+' reprovação'+(nr>1?'ões':'')+'</i>':'')+(h.tipo?' · '+esc(h.tipo):'')+'</span><em>abrir →</em></button>'+
+   (k==H_SR?'<p class="mut">Estas disciplinas foram arquivadas sem semestre. Escolha o semestre de cada uma:</p>'+hCourses(k).map(c=>'<label class="hs-as">'+esc(c.n)+' <select data-hsa="'+c.id+'"><option value="">escolha</option>'+hSems().filter(s=>s!=H_SR).reverse().map(s=>'<option>'+s+'</option>').join('')+'</select></label>').join(''):'')+
+   (n?'<div class="nt-tw"><table class="hs-t"><thead><tr><th>Disciplina</th><th class="r">Créd.</th><th class="r">Nota final</th><th>Situação</th></tr></thead><tbody>'+rows+'</tbody></table></div>':(h.tipo?'<p class="mut">Período de '+esc(h.tipo.toLowerCase())+'.</p>':'<p class="mut">Sem disciplinas registradas.</p>'))+'</section>'}).join('')}
+function nSemView(k){const cur=hCur(),C=hCourses(k),live=C.filter(hLive),arq=C.filter(c=>!hLive(c)),miss=hMissing(k),h=(S.crHist||{})[k]||{};
+ const head=k!=cur?'<div class="nt-ps"><b>'+(k==H_SR?'Sem semestre definido':k)+'</b>'+(h.cr!=null?' · CR do período <b>'+fcr(h.cr)+'</b>':'')+(h.acum!=null?' · CR acumulado <b>'+fcr(h.acum)+'</b>':'')+(h.tipo?' · '+esc(h.tipo):'')+' <button class="b o sm" data-hs="'+cur+'">Voltar ao semestre atual</button></div>':'';
+ return head+(live.length?'<div class="nt-grid">'+live.map(nCard).join('')+'</div>':'')+
+  (arq.length?'<h3 class="hs-sub">'+(k==cur?'Concluídas ou encerradas neste semestre':'Disciplinas do período')+'</h3><div class="nt-grid">'+arq.map(nCard).join('')+'</div>':'')+
+  (miss.length?'<div class="card nt-pl"><h4>'+(k==cur?'Do Plano neste semestre, ainda sem notas':'Disciplinas do período sem notas lançadas')+'</h4>'+miss.map(cd=>{const d=PM[cd]||OPM[cd]||{c:cd,n:cd};return '<div class="row"><span>'+esc(d.n||cd)+' <span class="tag">'+esc(cd)+(d.cr?' · '+d.cr+' cr':'')+(stOf(cd)=='done'?' · concluída':'')+'</span></span><button class="b o sm" data-nlan="'+k+'|'+cd+'">Lançar notas</button></div>'}).join('')+'</div>':'')+
+  (!C.length&&!miss.length?'<div class="empty">'+(k==cur?'Cadastre disciplinas na aba Aulas ou escolha as que está cursando no Plano de estudos.':'Nenhuma disciplina registrada em '+k+'. Marque o semestre de conclusão das disciplinas no Plano de estudos.')+'</div>':'')}
+function vNotas(){const k=hSel();
+ return '<h2>Notas</h2><p class="mut">Preencha direto na tabela: peso em %, nota de 0 a 10. Pelo Regimento da EQ (art. 54), média ≥ 7,0 aprova; entre 3,0 e 7,0 vai a exame final; abaixo de 3,0 reprova. <a href="#" data-go="normas">Ver regras</a></p>'+
+  crDash()+repKPI()+hBar('notas')+(k==H_ALL?nAllView():nSemView(k))}
+/* ---------- Presença ---------- */
+function prAllView(){const L=hSems().slice().reverse();
+ return L.map(k=>{const C=hCourses(k);if(!C.length)return '';const tp=C.reduce((a,c)=>a+(+c.prev||0),0),tf=C.reduce((a,c)=>a+(c.falt||0),0),fr=tp?Math.max(0,Math.round((tp-tf)/tp*100)):null;
+  return '<section class="card hs-g"><button class="hs-h" data-hs="'+k+'"><b>'+(k==H_SR?'Sem semestre definido':k)+(k==hCur()?' · atual':'')+'</b><span>'+tf+' falta'+(tf==1?'':'s')+(fr!=null?' · frequência '+fr+'%':'')+'</span><em>abrir →</em></button>'+
+   '<div class="nt-tw"><table class="hs-t"><thead><tr><th>Disciplina</th><th class="r">Faltas</th><th class="r">Frequência</th><th>Situação</th></tr></thead><tbody>'+C.map(c=>{const p=pres(c),f=c.falt||0,q=prFreq(c);
+    return '<tr><td><b>'+esc(c.n)+'</b><small>'+esc(c.c||'')+'</small></td><td class="r">'+f+(p.off?'':'/'+p.lim)+'</td><td class="r">'+(q==null?'—':q+'%')+'</td><td><span class="hs-st" data-tone="'+(p.off?'':p.rest<0?'bad':p.used>=.5?'warn':'ok')+'">'+(p.off?'Contador desligado':p.rest<0?'Acima do limite':p.used>=.5?'Mais da metade das faltas':'Dentro do limite')+'</span></td></tr>'}).join('')+'</tbody></table></div></section>'}).join('')||'<div class="empty">Nenhum período com disciplinas ainda.</div>'}
+const _prDash=prDash;
+function vPres(){const k=hSel(),cur=hCur(),C=k==H_ALL?[]:hCourses(k),dw=new Date().getDay(),today=prDay(),hj=k==cur?C.filter(c=>hLive(c)&&(c.sl||[]).some(s=>s.d==dw)):[];
+ const intro='<h2>Presença</h2><p class="mut">Sua presença começa em 100% e é contada automaticamente: registre só as faltas. Pelo Regimento da EQ (art. 54, § 1º), a frequência mínima é de 75% das aulas, ou seja, até 25% de faltas. O limite pode ser ajustado em ⚙ Ajustar, e o contador pode ser desligado quando o professor não cobra presença.</p>';
+ if(k==H_ALL)return intro+hBar('pres')+prAllView();
+ const sv=S.courses;S.courses=C;let dash='';try{dash=C.length?_prDash():''}finally{S.courses=sv}
+ return intro+hBar('pres')+(k!=cur?'<div class="nt-ps"><b>'+(k==H_SR?'Sem semestre definido':k)+'</b> · histórico de faltas <button class="b o sm" data-hs="'+cur+'">Voltar ao semestre atual</button></div>':'')+
+  (C.length?dash+(hj.length?'<section class="pr-today"><b>Aulas de hoje</b>'+hj.map(c=>{const x=prFal(c).some(f=>f.d==today),s=(c.sl||[]).find(s=>s.d==dw);
+     return '<div class="pr-tr"><span><b>'+esc(c.n)+'</b> <small>'+s.s+'–'+s.e+(c.r?' · '+esc(c.r):'')+'</small></span>'+(x?'<span class="bad">✗ falta registrada <button class="lk" data-pra="'+c.id+'|u">desfazer</button></span>':'<span><span class="ok">✓ presença contada</span> <button class="b sm pr-fb" data-pra="'+c.id+'|f">✗ Faltei</button></span>')+'</div>'}).join('')+'</section>':'')+
+   '<div class="pr-grid">'+C.map(prCard).join('')+'</div>':'<div class="empty">'+(k==cur?'Cadastre disciplinas na aba Aulas ou escolha as que está cursando no Plano de estudos.':'Nenhuma disciplina com faltas registradas em '+k+'.')+'</div>')}
+/* ---------- Agenda e Anotações ---------- */
+const hGroup=(L,fn)=>{const g={};L.forEach(t=>{const k=hSemItem(t);(g[k]=g[k]||[]).push(t)});return Object.keys(g).sort().reverse().map(k=>'<h3 class="hs-sub"><button class="lk" data-hs="'+k+'">'+(k==hCur()?k+' · atual':k)+'</button> <small class="mut">'+g[k].length+'</small></h3>'+g[k].map(fn).join('')).join('')};
+function taskRow(t){const d=left(t.due);return '<div class="card row"><label style="display:flex;gap:10px;align-items:center;margin:0;color:var(--tx);font-size:15px"><input type="checkbox" style="width:20px" data-tk="'+t.id+'"'+(t.done?' checked':'')+'><span style="'+(t.done?'text-decoration:line-through;opacity:.6':'')+'">'+esc(t.t)+'<div class="mut">'+esc(cname(t.c))+' · '+t.due.split('-').reverse().join('/')+'</div></span></label><span><span class="'+(!t.done&&d<=2&&hSemItem(t)==hCur()?'warn':'mut')+'">'+(t.done?'ok':hSemItem(t)!=hCur()?'não entregue':d<0?'atrasado':d+' d')+'</span><button class="x" data-et="'+t.id+'" aria-label="Editar trabalho">✎</button></span></div>'}
+function vAgenda(){const k=hSel(),cur=hCur(),L=[...(S.tasks||[])].filter(t=>k==H_ALL||hSemItem(t)==k).sort((a,b)=>a.done-b.done||a.due.localeCompare(b.due));
+ return '<h2>Agenda de trabalhos</h2>'+(k==cur?gBtn()+(typeof mtAgendaHTML=='function'?mtAgendaHTML():''):'')+hBar('agenda')+
+  (k==H_ALL?(L.length?hGroup(L,taskRow):'<div class="empty">Nenhum trabalho registrado.</div>'):(L.map(taskRow).join('')||'<div class="empty">'+(k==cur?'Nenhum trabalho. Toque em “+ Trabalho”.':'Nenhum trabalho registrado em '+k+'.')+'</div>'))+'<button class="b fab" id="add">+ Trabalho</button>'}
+function noteCard(n){return '<div class="card"><div class="row"><h3>'+esc(n.t)+'</h3><button class="x" data-en="'+n.id+'" aria-label="Editar anotação">✎</button></div><div class="mut">'+esc(cname(n.c))+'</div><p style="white-space:pre-wrap;margin:6px 0 0">'+esc(n.x)+'</p></div>'}
+function vNotes(){const k=hSel(),qq=(window._q||'').toLowerCase(),L=(S.notes||[]).filter(n=>(k==H_ALL||hSemItem(n)==k)&&(n.t+n.x).toLowerCase().includes(qq));
+ return '<h2>Anotações</h2>'+hBar('notes')+'<input id="qs" placeholder="Buscar nas anotações'+(k==H_ALL?'':' de '+k)+'" value="'+esc(window._q||'')+'" style="margin-bottom:10px">'+
+  (k==H_ALL?(L.length?hGroup(L,noteCard):'<div class="empty">Nenhuma anotação encontrada.</div>'):(L.map(noteCard).join('')||'<div class="empty">Nenhuma anotação'+(k==hCur()?' ainda.':' em '+k+'.')+'</div>'))+'<button class="b fab" id="add">+ Anotação</button>'}
+/* disciplinas oferecidas nos diálogos: as do período que está aberto */
+function hCS(){const k=hSel();return k==H_ALL||k==hCur()?(S.courses||[]):hCourses(k)}
+function editTask(t){const n=!t,k=hSel();t=t||{id:uid(),t:'',c:'',due:today(),done:false,sem:k==H_ALL||k==H_SR?hCur():k};
+ ask(n?'Novo trabalho':'Editar trabalho',[{k:'t',l:'Título',v:t.t},{k:'c',l:'Disciplina',t:'sel',o:CS(),v:t.c},{k:'due',l:'Entrega',t:'date',v:t.due}],
+ o=>{Object.assign(t,{t:o.t||'Trabalho',c:o.c,due:o.due});if(n)S.tasks.push(t)},n?null:()=>{S.tasks=S.tasks.filter(x=>x!=t)})}
+function editNote(t){const n=!t,k=hSel();t=t||{id:uid(),t:'',c:'',x:'',sem:k==H_ALL||k==H_SR?hCur():k};
+ ask(n?'Nova anotação':'Editar anotação',[{k:'t',l:'Título',v:t.t},{k:'c',l:'Disciplina',t:'sel',o:CS(),v:t.c},{k:'x',l:'Texto',t:'area',v:t.x}],
+ o=>{Object.assign(t,{t:o.t||'Sem título',c:o.c,x:o.x});if(n)S.notes.unshift(t)},n?null:()=>{S.notes=S.notes.filter(x=>x!=t)})}
+/* ao virar o semestre, carimba o semestre antigo no que ainda não tem */
+function hStamp(old){if(!SEMOK.test(old||''))return;(S.courses||[]).forEach(c=>{if(!SEMOK.test(c.sem||''))c.sem=old});
+ (S.tasks||[]).concat(S.notes||[]).forEach(t=>{if(!SEMOK.test(t.sem||'')){const c=t.c&&hCourse(t.c);t.sem=c&&SEMOK.test(c.sem||'')?c.sem:old}})}

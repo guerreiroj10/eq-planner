@@ -71,7 +71,7 @@ function vPres(){const C=S.courses||[],dw=new Date().getDay(),today=prDay(),hj=C
   (C.length?prDash()+(hj.length?'<section class="pr-today"><b>Aulas de hoje</b>'+hj.map(c=>{const x=prFal(c).some(f=>f.d==today),s=(c.sl||[]).find(s=>s.d==dw);
      return '<div class="pr-tr"><span><b>'+esc(c.n)+'</b> <small>'+s.s+'–'+s.e+(c.r?' · '+esc(c.r):'')+'</small></span>'+(x?'<span class="bad">✗ falta registrada <button class="lk" data-pra="'+c.id+'|u">desfazer</button></span>':'<span><span class="ok">✓ presença contada</span> <button class="b sm pr-fb" data-pra="'+c.id+'|f">✗ Faltei</button></span>')+'</div>'}).join('')+'</section>':'')+
    '<div class="pr-grid">'+C.map(prCard).join('')+'</div>':'<div class="empty">Cadastre disciplinas na aba Aulas ou escolha as que está cursando no Plano de estudos.</div>')}
-function bindPres(){if(S.tab!='pres')return;const F=id=>S.courses.find(x=>x.id==id);
+function bindPres(){if(S.tab!='pres')return;const F=id=>(typeof nAll=='function'?nAll():S.courses).find(x=>x.id==id);
  const addF=(c,d)=>{const L=prFal(c);L.push({d});prSetF(c,L);
   if(!c.pOff&&typeof flash=='function'){const p=pres(c);flash(p.rest<0?'⚠ '+esc(c.n)+': você passou do limite de faltas.':p.rest==0?'⚠ '+esc(c.n)+': limite de faltas atingido.':p.rest==1?'⚠ '+esc(c.n)+': resta 1 falta.':p.used>=.5?'⚠ '+esc(c.n)+': você já usou '+Math.round(p.used*100)+'% das faltas permitidas.':'Falta registrada em '+esc(c.n)+'. Frequência: '+prFreq(c)+'%.')}};
  q('[data-pra]',b=>b.onclick=()=>{const[i,k]=b.dataset.pra.split('|'),c=F(i);if(k=='f')addF(c,prDay());else{const L=prFal(c);if(!L.length)return;const td=L.map(x=>x.d).lastIndexOf(prDay());L.splice(td>=0?td:L.length-1,1);prSetF(c,L)}save();render()});

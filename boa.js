@@ -115,7 +115,7 @@ function bolApply(B,hasBoa){credInit();S.psem=S.psem||{};
   S.opt.filter(o=>o.c==d.c).forEach(o=>{o.sem=d.sem;if(o.st!='done')o.st='done'})});
  B.ativ.forEach(a=>{S.opt.filter(o=>o.c==a.c&&!SEMOK.test(o.sem||'')).slice(0,1).forEach(o=>o.sem=a.fim)});
  S.crHist={};Object.entries(B.sems).forEach(([k,v])=>{S.crHist[k]={cr:v.cr==null?null:v.cr,acum:v.acum==null?null:v.acum,crO:v.crO||0,tipo:v.tipo||'',crR:v.crR==null?null:v.crR,crRac:v.crRac==null?null:v.crRac,ptsAc:v.ptsAc==null?null:v.ptsAc}});
- S.rep=B.rep;S.inter=B.inter.inst?{inst:B.inter.inst,pais:B.inter.pais||''}:S.inter;
+ S.rep=B.rep;S.repD=B.disc.filter(d=>/^R/.test(d.sf)).map(d=>({c:d.c,sem:d.sem,sf:d.sf}));S.inter=B.inter.inst?{inst:B.inter.inst,pais:B.inter.pais||''}:S.inter;
  S.me=S.me||{};if(B.ing&&!SEMOK.test(S.me.ing||''))S.me.ing=B.ing;
  S.hist=S.hist||{};Object.keys(B.sems).filter(k=>SEMOK.test(k)).forEach(k=>{S.hist[k]=S.hist[k]||{codes:[]}});
  S.bolAt=Date.now();save()}
