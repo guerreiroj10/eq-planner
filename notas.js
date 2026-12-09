@@ -51,7 +51,7 @@ function crBase(){const cur=curSem(),H=S.crHist||{},fech=cur&&H[cur]&&H[cur].cr!
   b={acum:+h.acum,crR,sem:k,src:'boletim',est,fech:fech&&k==cur}}
  const M=S.crMan;if(M&&M.acum!==''&&M.acum!=null&&+M.crR>0&&(!b||(M.at||0)>(S.bolAt||0)))b={acum:+M.acum,crR:+M.crR,sem:M.sem||'',src:'informado',est:false};
  return b}
-function crCalc(){const b=crBase(),C=S.courses||[],G=C.map(c=>[c,nFinal(c),nCr(c)]).filter(x=>x[1]!=null),cw=G.reduce((a,x)=>a+x[2],0),
+function crCalc(){const b=crBase(),C=(typeof curCourses=='function'?curCourses():S.courses)||[],G=C.map(c=>[c,nFinal(c),nCr(c)]).filter(x=>x[1]!=null),cw=G.reduce((a,x)=>a+x[2],0),
   crS=cw?G.reduce((a,x)=>a+x[1]*x[2],0)/cw:null,prev=b&&!b.fech&&crS!=null?(b.acum*b.crR+crS*cw)/(b.crR+cw):null;
  return{b,C,cw,crS,prev,fe:C.filter(nClosed).length,sit:C.map(c=>nSit(c,media(c))[1])}}
 /* série do gráfico: CR do período (barras) e CRA (linha); o semestre atual entra como previsão */

@@ -907,3 +907,4 @@ body.sb-collapsed .nav-i.acct .lab{display:none}
 @media(max-width:560px){.rk-box{flex-direction:column;gap:6px}}
 .hs-t{table-layout:fixed}.hs-t th:nth-child(2),.hs-t td:nth-child(2){width:64px}.hs-t th:nth-child(3),.hs-t td:nth-child(3){width:92px}.hs-t th:nth-child(4),.hs-t td:nth-child(4){width:42%}
 @media(max-width:560px){.hs-t th:nth-child(2),.hs-t td:nth-child(2){width:44px}.hs-t th:nth-child(3),.hs-t td:nth-child(3){width:62px}.hs-t th:nth-child(4),.hs-t td:nth-child(4){width:38%}.hs-t td,.hs-t th{padding:5px 2px;font-size:12px}}
+.hs-fora{border-left:5px solid #d9952b;margin-bottom:12px}.hs-fora h4{margin:0 0 4px}.hs-fora .row{padding:6px 0;border-top:1px dashed var(--line)}

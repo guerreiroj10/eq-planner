@@ -24,7 +24,7 @@ function iaPerfil(){const L=[],me=S.me||{};
  try{const A=(typeof schItems=='function'?schItems():S.courses),min=A.reduce((a,c)=>a+(c.sl||[]).reduce((b,s)=>b+((+s.e.slice(0,2)*60+ +s.e.slice(3))-(+s.s.slice(0,2)*60+ +s.s.slice(3))),0),0),h=Math.round(min/60),
    atv=Object.entries(me.atv||{}).filter(([k,a])=>a&&a.on),ha=atv.reduce((a,[k,x])=>a+(+x.h||0),0);
   L.push('Carga semanal de aulas cadastrada: '+(h?h+' h':'sem horários cadastrados')+'.'+(atv.length?' Atividades: '+atv.map(([k,x])=>({est:'estágio',ic:'IC',ext:'extensão'}[k]||k)+' '+(x.h||'?')+' h/sem').join(', ')+' (total com aulas: '+(h+ha)+' h/sem).':' Sem estágio, IC ou extensão cadastrados.'))}catch(e){}
- try{const C=S.courses||[];if(C.length)L.push('Disciplinas deste semestre: '+C.map(c=>{const m=media(c),p=pres(c);return c.n+(m.m!=null?' (média '+fmt(m.m)+(m.w<100?' parcial':'')+')':'')+(!p.off&&c.falt?' ['+c.falt+' de '+p.lim+' faltas]':'')}).join('; ')+'.')}catch(e){}
+ try{const C=(typeof curCourses=='function'?curCourses():S.courses)||[];if(C.length)L.push('Disciplinas deste semestre: '+C.map(c=>{const m=media(c),p=pres(c);return c.n+(m.m!=null?' (média '+fmt(m.m)+(m.w<100?' parcial':'')+')':'')+(!p.off&&c.falt?' ['+c.falt+' de '+p.lim+' faltas]':'')}).join('; ')+'.')}catch(e){}
  try{const K=crCalc();if(K.b)L.push('CR acumulado: '+fcr(K.b.acum)+(K.prev!=null?'; previsto ao fim do semestre: '+fcr(K.prev):'')+'.');const H=S.crHist||{},ks=Object.keys(H).filter(k=>SEMOK.test(k)&&H[k].cr!=null).sort().slice(-3);if(ks.length)L.push('CR dos últimos períodos: '+ks.map(k=>k+' '+fcr(H[k].cr)).join(', ')+'.')}catch(e){}
  try{const tr=(S.tasks||[]).filter(t=>!t.done).length;if(tr)L.push('Trabalhos pendentes: '+tr+'.')}catch(e){}
  return 'PERFIL DO ALUNO (dados do EQ Planner): '+L.join(' ')}
