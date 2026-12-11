@@ -3,6 +3,7 @@ function afterRender(){if(typeof bindNotas=='function')bindNotas();if(typeof bin
 const V={home:vHome,aulas:vAulas,plano:vPlano,insc:vInsc,notas:vNotas,pres:vPres,agenda:vAgenda,notes:vNotes,emp:vEmp,opor:vOpor,est:vEst,inter:vInter,prof:vProf,org:vOrg,bot:vBot,forum:vForum,mentoria:vMentoria,normas:vNormas,bunker:vBunker,inic:vInic};
 if(typeof applyCurso=='function')applyCurso(cursoK());
 try{if(typeof hRepair=='function'&&hRepair())save()}catch(e){console.error(e)}
+try{if(nSyncOk()){S._nOkMsg=null;save()}}catch(e){console.error(e)}
 if(!V[S.tab])S.tab='home';
 initShell();
 render();

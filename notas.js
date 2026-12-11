@@ -25,9 +25,9 @@ function nCard(c){const m=media(c),st=nSit(c,m),L=c.av||[],reg=L.filter(a=>avTyp
    '<td><button class="x" data-nd="'+c.id+'|'+a.id+'" aria-label="Remover '+esc(a.n||'avaliação')+'">✕</button></td></tr>'};
  const pw=Math.min(100,m.tot||0),pd=Math.min(100,m.w);
  return '<article class="card nt-card '+st[1]+'"><header class="nt-h"><button class="nt-tg" data-nopen="'+c.id+'" aria-expanded="'+open+'"><span class="nt-nm"><small>'+esc(c.c||'')+(c.p?' · Prof. '+esc(c.p):'')+'</small><b>'+esc(c.n)+'</b></span></button>'+
-  (()=>{const ex=num(c.ex),fin=st[2]=='exame'&&ex!==''?(m.m+ex)/2:null;return '<div class="nt-md'+(fin!=null?' fin':'')+'" title="'+(fin!=null?'Nota final = (média '+fmt(m.m)+' + exame '+fmt(ex)+') ÷ 2':'')+'"><b>'+(m.m===null?'—':fmt(fin!=null?fin:m.m))+'</b><small>'+(fin!=null?'nota final':st[2]=='parcial'?'média parcial':'média')+'</small>'+(fin!=null?'<span class="nt-md2">média '+fmt(m.m)+'</span>':'')+'</div>'})()+'</header>'+
+  (()=>{const ex=num(c.ex),fin=st[2]=='exame'&&ex!==''?(m.m+ex)/2:null;return '<div class="nt-md'+(fin!=null?' fin':'')+'"><b>'+(m.m===null?'—':fmt(fin!=null?fin:m.m))+'</b><small>'+(fin!=null?'média final':st[2]=='parcial'?'média parcial':st[2]=='final'?'média final':'média')+'</small></div>'})()+'</header>'+
   '<div class="nt-prog" title="'+m.w+'% dos pesos já têm nota"><i class="d" style="width:'+pd+'%"></i><i class="p" style="width:'+Math.max(0,pw-pd)+'%"></i></div>'+
-  '<p class="nt-st '+st[1]+'">'+st[0]+'</p>'+(!open&&c.nobs?'<p class="nt-obs-r">📝 '+esc(c.nobs.length>120?c.nobs.slice(0,120)+'…':c.nobs)+'</p>':'')+
+  '<p class="nt-st '+st[1]+'">'+st[0]+'</p>'+nOkRow(c)+(!open&&c.nobs?'<p class="nt-obs-r">📝 '+esc(c.nobs.length>120?c.nobs.slice(0,120)+'…':c.nobs)+'</p>':'')+
   (open?'<div class="nt-tw"><table class="nt-t"><thead><tr><th>Tipo</th><th>Avaliação</th><th class="r">Peso</th><th class="r">Nota</th><th class="r">Vale</th><th><span class="sr">Remover</span></th></tr></thead><tbody>'+
    (reg.length?reg.map(row).join(''):'<tr><td colspan="6" class="mut nt-empty">Nenhuma avaliação. Use os botões abaixo ou o modelo P1 40% · P2 40% · Trabalhos 20%.</td></tr>')+
    (ext.length?'<tr class="nt-sep"><td colspan="6">Pontos extras (somam direto na média, até 10)</td></tr>'+ext.map(row).join(''):'')+
@@ -113,7 +113,16 @@ function vNotas(){const C=S.courses||[],ps=nSemV();
  return '<h2>Notas</h2><p class="mut">Preencha direto na tabela: peso em %, nota de 0 a 10. Pelo Regimento da EQ (art. 54), média ≥ 7,0 aprova; entre 3,0 e 7,0 vai a exame final; abaixo de 3,0 reprova. <a href="#" data-go="normas">Ver regras</a></p>'+
   crDash()+(crSeries().filter(x=>x.cr!=null||x.ac!=null).length>=2?'':semChips())+
   (ps?nPast(ps):C.length?'<div class="nt-grid">'+C.map(nCard).join('')+'</div>':'<div class="empty">Cadastre disciplinas na aba Aulas ou escolha as que está cursando no Plano de estudos.</div>')}
-function bindNotas(){if(S.tab!='notas')return;const fc=S._nf;S._nf=null;
+function bindNotas(){if(S.tab!='notas')return;if(nSyncOk()){save();render();return}
+ if(S._nOkMsg&&S._nOkMsg.length){const L=S._nOkMsg;S._nOkMsg=null;nOkToast(L)}
+ const fc=S._nf;S._nf=null;
+ q('[data-nok]',i=>i.onchange=()=>{const c=nAll().find(x=>x.id==i.dataset.nok);if(!c)return;const v=i.checked;
+  if(v===nOkAuto(c))delete c.okM;else c.okM=v;
+  if(c.c&&nNow(c)){const P=planSt(c.c);if(P){if(v&&P.st=='doing'){nPlanSet(c,'done');c.autoOk=1}else if(!v&&P.st=='done'){nPlanSet(c,'doing');delete c.autoOk}}}
+  save();render()});
+ q('[data-nokr]',b=>b.onclick=()=>{const c=nAll().find(x=>x.id==b.dataset.nokr);if(!c)return;delete c.okM;
+  if(c.c&&nNow(c)){const P=planSt(c.c);if(P){if(nOkAuto(c)&&P.st=='doing'){nPlanSet(c,'done');c.autoOk=1}else if(!nOkAuto(c)&&P.st=='done'){nPlanSet(c,'doing');delete c.autoOk}}}
+  save();render()});
  const find=k=>{const[ci,ai]=k.split('|');const c=nAll().find(x=>x.id==ci);return[c,c&&c.av.find(a=>a.id==ai)]};
  const keep=()=>{const e=document.activeElement,k=e&&['nk','nex','nd','nt','nadd','nmod','nopen'].find(x=>e.dataset&&e.dataset[x]);S._nf=k?{k:k+':'+e.dataset[k]}:null};
  q('[data-nk]',i=>i.onchange=()=>{const[c,a]=find(i.dataset.nk),f=i.dataset.nk.split('|')[2];if(!a)return;let v=i.value.trim().replace(',','.');
@@ -136,3 +145,29 @@ function bindNotas(){if(S.tab!='notas')return;const fc=S._nf;S._nf=null;
  {const on=document.querySelector('.nt-sems .on');if(on&&on.scrollIntoView)on.parentNode.scrollLeft=on.offsetLeft-on.parentNode.clientWidth/2+on.clientWidth/2}
  q('[data-nopen]',b=>b.onclick=()=>{S.nOpen=S.nOpen||{};S.nOpen[b.dataset.nopen]=!((S.nOpen[b.dataset.nopen])!==false);save();render()});
  if(fc){const[t,k]=[fc.k.slice(0,fc.k.indexOf(':')),fc.k.slice(fc.k.indexOf(':')+1)],el=document.querySelector('[data-'+t+'="'+k+'"]');if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}}}
+
+/* Aprovação reconhecida pelas notas: com média final suficiente (≥ 7,0 direto, ou ≥ 5,0 depois do exame) a disciplina
+   passa de Cursando para Concluída no Plano de estudos. O check do cartão cobre as exceções (c.okM: true = concluída à mão,
+   false = não concluir mesmo com nota). c.autoOk marca o que o app mudou, para desfazer se a nota mudar. */
+function nOkAuto(c){const m=media(c),st=nSit(c,m);return st[1]=='ok'&&(st[2]=='final'||st[2]=='exame')}
+function nOk(c){return c.okM===true||(c.okM!==false&&nOkAuto(c))}
+function nNow(c){const cur=curSem();return !!cur&&(hLive(c)||hSemC(c)==cur)}
+function nPlanSet(c,st){const cur=curSem(),P=planSt(c.c);if(!P)return false;
+ if(P.opt){P.opt.st=st;if(st=='done')P.opt.sem=SEMOK.test(P.opt.sem||'')?P.opt.sem:cur;else if(P.opt.sem==cur)delete P.opt.sem;return true}
+ const k=P.key||(PM[c.c]?c.c:Object.keys(S.erPick||{}).find(x=>S.erPick[x]==c.c));if(!k)return false;
+ const old=stOf(k);S.pst=S.pst||{};S.psem=S.psem||{};S.pst[k]=st;
+ if(st=='done'){if(!SEMOK.test(S.psem[k]||''))S.psem[k]=cur;semRecord(k,'done','doing')}else{if(S.psem[k]==cur)delete S.psem[k];semRecord(k,'doing',old)}return true}
+function nSyncOk(){if(typeof planSt!='function'||!curSem())return false;let ch=false;
+ nAll().forEach(c=>{if(!c.c||!nNow(c))return;const P=planSt(c.c);if(!P)return;const ok=nOk(c);
+  if(ok&&P.st=='doing'){if(nPlanSet(c,'done')){c.autoOk=1;ch=true;S._nOkMsg=(S._nOkMsg||[]).concat(c.n)}}
+  else if(!ok&&c.autoOk&&P.st=='done'){nPlanSet(c,'doing');delete c.autoOk;ch=true}});
+ return ch}
+function nOkRow(c){if(!c.c&&c.okM==null&&!nOkAuto(c))return '';
+ const P=typeof planSt=='function'&&c.c?planSt(c.c):null,ok=nOk(c)||(P&&P.st=='done'&&nNow(c)),man=c.okM!=null&&c.okM!==nOkAuto(c);
+ const why=man?(c.okM?'Marcada à mão como concluída.':'Marcada à mão: não concluir, mesmo com a nota.')+' <button class="lnk" data-nokr="'+c.id+'">Voltar ao automático</button>'
+  :ok?(nOkAuto(c)?'Reconhecida pelas notas'+(P?' e marcada como Concluída no Plano de estudos.':'.'):'Concluída no Plano de estudos.')
+  :'Vira Concluída sozinha quando a média final aprovar. Marque à mão se o professor usar outro critério.';
+ return '<div class="nt-ok'+(ok?' on':'')+'"><label><input type="checkbox" data-nok="'+c.id+'"'+(ok?' checked':'')+'> <b>Concluída</b></label><span>'+why+'</span></div>'}
+function nOkToast(L){const d=document.createElement('div');d.className='nt-toast';d.setAttribute('role','status');
+ d.innerHTML='🎉 <b>'+esc(L.length>1?L.length+' disciplinas concluídas':L[0]+' concluída')+'</b><span>Aprovação reconhecida pelas notas e marcada no Plano de estudos.</span>';
+ document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),4200);setTimeout(()=>d.remove(),4800)}
