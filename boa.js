@@ -1,6 +1,7 @@
 /* Importar o BOA (Boletim de Orientação Acadêmica) em PDF.
    O arquivo é lido só no navegador do aluno, com o pdf.js (vendor/pdfjs, licença Apache 2.0); nada do PDF é enviado.
-   Guardamos apenas a situação de cada disciplina (concluída, cursando, pendente); nome, matrícula e notas são descartados. */
+   Do BOA guardamos a situação de cada disciplina; do boletim, também o grau (nota final) e a situação por semestre, para o histórico em Notas.
+   Nome, matrícula, filiação e demais dados pessoais são descartados. */
 const PDFJS_BASE=(()=>{try{return new URL('vendor/pdfjs/',document.baseURI).href}catch(e){return 'vendor/pdfjs/'}})();
 const PDFJS_CDN='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
 async function pdfLib(){let lib,base=PDFJS_BASE;try{lib=await import(base+'pdf.min.mjs')}catch(e){base=PDFJS_CDN;lib=await import(base+'pdf.min.mjs')}lib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.mjs';return lib}
@@ -103,7 +104,7 @@ function parseBoletim(lines){const B={ok:false,sems:{},disc:[],rep:{},ativ:[],in
   if(/^acumulado/.test(l.trim())&&pend){const n=t.map(numTok).filter(v=>v!=null);B.sems[pend].acum=/\*{3}/.test(l)||n.length<5?(n.length>=4&&n[0]?Math.round(n[3]/n[0]*10)/10:null):n[n.length-1];B.sems[pend].crOac=n[2];if(n.length>=4){B.sems[pend].crRac=n[0];B.sems[pend].ptsAc=n[3]}pend=null;return}
   const ci=t.findIndex(isCode);if(ci<0||ci>1||!sem)return;
   const sf=t.slice(ci+1).find(s=>/^(AP|RM|RF|RFM|TR|DI|CA|IN)$/.test(s));if(!sf)return;
-  const nums=t.slice(ci+1).map(numTok).filter(v=>v!=null);B.disc.push({c:t[ci],sem,sf,cr:nums[0]||0});
+  const nums=t.slice(ci+1).map(numTok).filter(v=>v!=null);const g=nums.length>=5&&nums[2]>=0&&nums[2]<=10?nums[2]:null;B.disc.push({c:t[ci],sem,sf,cr:nums[0]||0,g});
   if(/^R/.test(sf))B.rep[t[ci]]=(B.rep[t[ci]]||0)+1});
  return B}
 
@@ -115,7 +116,7 @@ function bolApply(B,hasBoa){credInit();S.psem=S.psem||{};
   S.opt.filter(o=>o.c==d.c).forEach(o=>{o.sem=d.sem;if(o.st!='done')o.st='done'})});
  B.ativ.forEach(a=>{S.opt.filter(o=>o.c==a.c&&!SEMOK.test(o.sem||'')).slice(0,1).forEach(o=>o.sem=a.fim)});
  S.crHist={};Object.entries(B.sems).forEach(([k,v])=>{S.crHist[k]={cr:v.cr==null?null:v.cr,acum:v.acum==null?null:v.acum,crO:v.crO||0,tipo:v.tipo||'',crR:v.crR==null?null:v.crR,crRac:v.crRac==null?null:v.crRac,ptsAc:v.ptsAc==null?null:v.ptsAc}});
- S.rep=B.rep;S.repD=B.disc.filter(d=>/^R/.test(d.sf)).map(d=>({c:d.c,sem:d.sem,sf:d.sf}));S.inter=B.inter.inst?{inst:B.inter.inst,pais:B.inter.pais||''}:S.inter;
+ S.bolN=B.disc.filter(d=>d.g!=null||/^(AP|R|TR|CA|DI|IN)/.test(d.sf)).map(d=>({c:d.c,t:target(d.c)||d.c,sem:d.sem,g:d.g,sf:d.sf,cr:d.cr}));S.rep=B.rep;S.repD=B.disc.filter(d=>/^R/.test(d.sf)).map(d=>({c:d.c,sem:d.sem,sf:d.sf}));S.inter=B.inter.inst?{inst:B.inter.inst,pais:B.inter.pais||''}:S.inter;
  S.me=S.me||{};if(B.ing&&!SEMOK.test(S.me.ing||''))S.me.ing=B.ing;
  S.hist=S.hist||{};Object.keys(B.sems).filter(k=>SEMOK.test(k)).forEach(k=>{S.hist[k]=S.hist[k]||{codes:[]}});
  S.bolAt=Date.now();save()}

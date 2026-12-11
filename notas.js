@@ -25,7 +25,7 @@ function nCard(c){const m=media(c),st=nSit(c,m),L=c.av||[],reg=L.filter(a=>avTyp
    '<td><button class="x" data-nd="'+c.id+'|'+a.id+'" aria-label="Remover '+esc(a.n||'avaliação')+'">✕</button></td></tr>'};
  const pw=Math.min(100,m.tot||0),pd=Math.min(100,m.w);
  return '<article class="card nt-card '+st[1]+'"><header class="nt-h"><button class="nt-tg" data-nopen="'+c.id+'" aria-expanded="'+open+'"><span class="nt-nm"><small>'+esc(c.c||'')+(c.p?' · Prof. '+esc(c.p):'')+'</small><b>'+esc(c.n)+'</b></span></button>'+
-  '<div class="nt-md"><b>'+(m.m===null?'—':fmt(m.m))+'</b><small>'+(st[2]=='parcial'?'média parcial':st[2]=='final'||st[2]=='exame'?'média':'média')+'</small></div></header>'+
+  (()=>{const ex=num(c.ex),fin=st[2]=='exame'&&ex!==''?(m.m+ex)/2:null;return '<div class="nt-md'+(fin!=null?' fin':'')+'" title="'+(fin!=null?'Nota final = (média '+fmt(m.m)+' + exame '+fmt(ex)+') ÷ 2':'')+'"><b>'+(m.m===null?'—':fmt(fin!=null?fin:m.m))+'</b><small>'+(fin!=null?'nota final':st[2]=='parcial'?'média parcial':'média')+'</small>'+(fin!=null?'<span class="nt-md2">média '+fmt(m.m)+'</span>':'')+'</div>'})()+'</header>'+
   '<div class="nt-prog" title="'+m.w+'% dos pesos já têm nota"><i class="d" style="width:'+pd+'%"></i><i class="p" style="width:'+Math.max(0,pw-pd)+'%"></i></div>'+
   '<p class="nt-st '+st[1]+'">'+st[0]+'</p>'+(!open&&c.nobs?'<p class="nt-obs-r">📝 '+esc(c.nobs.length>120?c.nobs.slice(0,120)+'…':c.nobs)+'</p>':'')+
   (open?'<div class="nt-tw"><table class="nt-t"><thead><tr><th>Tipo</th><th>Avaliação</th><th class="r">Peso</th><th class="r">Nota</th><th class="r">Vale</th><th><span class="sr">Remover</span></th></tr></thead><tbody>'+
