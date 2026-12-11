@@ -66,7 +66,7 @@ function impPreview(res){const d=crDlg();
   (res.boa?boaSection(res.boa):'<p class="gp-tip">💡 Importe também o <b>BOA</b> para marcar cursando, optativas, escolha restrita e conferir os créditos por categoria.</p>')+
   (res.bol?bolSection(res.bol):'<p class="gp-tip">💡 Importe também o <b>Boletim</b> para preencher o semestre de cada disciplina e ativar o monitor de CR.</p>')+
   (res.bad.length?'<p class="gp-warn">Não reconheci: '+res.bad.map(esc).join(', ')+'.</p>':'')+
-  '<p class="mut">'+(res.boa?'O BOA substitui o que você marcou na grade e as optativas importadas antes; lançamentos feitos à mão continuam. ':'')+'Nome, matrícula, CPF, filiação, documentos, professores e notas de cada disciplina não são guardados'+(res.bol?'; do boletim ficam só os semestres, o CR por período, a contagem de reprovações e os períodos de intercâmbio ou trancamento':'')+'.</p>'+
+  '<p class="mut">'+(res.boa?'O BOA substitui o que você marcou na grade e as optativas importadas antes; lançamentos feitos à mão continuam. ':'')+'Nome, matrícula, CPF, filiação, documentos e professores não são guardados'+(res.bol?'; do boletim ficam os semestres, a nota final e a situação de cada disciplina, o CR por período e os períodos de intercâmbio ou trancamento':'')+'.</p>'+
   (res.boa&&(S.opt||[]).some(o=>!o.c&&/sem detalhe/.test(o.n))?'<label class="ck"><input type="checkbox" id="boarm" checked> Remover os créditos de eletivas lançados antes sem detalhe (o BOA já traz cada um)</label>':'')+
   '<div class="sub" style="margin-top:10px"><button type="button" class="b g" id="boaok">Importar</button><button type="button" class="b o" id="boamore">+ Adicionar outro PDF</button><button class="b o" value="x">Cancelar</button></div></form>';
  d.querySelector('#boamore').onclick=()=>{const i=document.createElement('input');i.type='file';i.multiple=true;i.accept='.pdf,application/pdf';i.onchange=async()=>{for(const f of i.files){const L=await boaLines(f),R=parseBOA(L);if(R.ok&&Object.keys(R.ob).length>=10){res.boa=R;continue}const B=parseBoletim(L);if(B.ok&&B.disc.length){res.bol=B;continue}res.bad.push(f.name)}impPreview(res)};i.click()};
@@ -85,8 +85,8 @@ function boaApply(R,o){credInit();const sel={};
 
 /* ---------- Boletim (histórico por período) ---------- */
 /* Do boletim aproveitamos: em que semestre cada disciplina foi aprovada, o CR de cada período e o acumulado,
-   quantas reprovações houve e os semestres de intercâmbio ou trancamento. Nome, CPF, filiação, documentos,
-   professores e notas individuais são descartados na leitura. */
+   a nota final e a situação de cada disciplina, as reprovações e os semestres de intercâmbio ou trancamento.
+   Nome, CPF, filiação, documentos e professores são descartados na leitura. */
 const EQUIV={IQF231:'IQF241',MAE125:'MAE245',MAD231:'MAD469',IQF362:'IQF351'};
 const numTok=s=>/^\d{1,3}(,\d{3})*(\.\d+)?$/.test(s)?+s.replace(/,/g,''):null;
 function parseBoletim(lines){const B={ok:false,sems:{},disc:[],rep:{},ativ:[],ing:'',inter:{}};let sem='',inAtiv=false,pend=null;
@@ -109,8 +109,9 @@ function parseBoletim(lines){const B={ok:false,sems:{},disc:[],rep:{},ativ:[],in
  return B}
 
 const semKnown=v=>SEMOK.test(v||'')||/^aprov \d{4}$/.test(v||'');
+function bolTarget(c){if(PM[c]&&!ERG[c])return c;if(EQUIV[c]&&PM[EQUIV[c]])return EQUIV[c];const slot=Object.keys(ERG).find(k=>ERG[k].o.some(o=>o[0]==c));return slot||''}
 function bolApply(B,hasBoa){credInit();S.psem=S.psem||{};
- const target=c=>{if(PM[c]&&!ERG[c])return c;if(EQUIV[c]&&PM[EQUIV[c]])return EQUIV[c];const slot=Object.keys(ERG).find(k=>ERG[k].o.some(o=>o[0]==c));return slot||''};
+ const target=bolTarget;
  B.disc.filter(d=>d.sf=='AP').forEach(d=>{const t=target(d.c);
   if(t){S.psem[t]=d.sem;if(ERG[t]&&!S.erPick[t])S.erPick[t]=d.c;if(!hasBoa&&stOf(t)!='done'){S.pst[t]='done'}}
   S.opt.filter(o=>o.c==d.c).forEach(o=>{o.sem=d.sem;if(o.st!='done')o.st='done'})});

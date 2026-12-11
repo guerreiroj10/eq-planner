@@ -36,7 +36,7 @@ function openGrade(from){const d=$('#cld'),G={mode:'doing',sel:Object.assign({},
 /* ---------- apresentação inicial ---------- */
 function openWizard(){const d=$('#cld'),me=S.me||{},a0=me.atv||{};
  const W={curso:me.curso||cursoK(),sem:me.sem||'',ing:me.ing||'',per:me.per||'',obj:me.obj||OBJ[0],areas:new Set(me.areas||[]),atv:{est:Object.assign({on:false,n:'',h:20},a0.est),ic:Object.assign({on:false,n:'',h:12},a0.ic),ext:Object.assign({on:false,n:'',h:4},a0.ext)},G:{mode:'doing',sel:Object.assign({},S.pst),sem:''},err:''};
- const steps=['curso','sem','perfil','atv','grade','fim'];let i=0;
+ const steps=['curso','sem','perfil','atv','imp','grade','fim'];let i=0;W.imp=W.imp||{};
  const estPer=()=>SEMRX.test(W.sem)&&SEMRX.test(W.ing)&&semIdx(W.sem)>=semIdx(W.ing)?Math.min(15,semIdx(W.sem)-semIdx(W.ing)+1):'';
  function body(){const s=steps[i];
   if(s=='curso')return '<p class="wz-q">Oi! Eu sou o Claudinei e vou montar o EQ Planner do seu jeito. Primeiro, <b>qual é o seu curso?</b></p><div class="wz-cur">'+
@@ -49,6 +49,16 @@ function openWizard(){const d=$('#cld'),me=S.me||{},a0=me.atv||{};
    '<p class="wz-q" style="margin-top:16px"><b>Quais áreas despertam seu interesse?</b> Escolha quantas quiser.</p><div class="chips2 row2">'+Object.keys(AREAS).map(a=>'<button type="button" class="chip2'+(W.areas.has(a)?' on':'')+'" data-wa="'+esc(a)+'">'+esc(a)+'</button>').join('')+'</div>';
   if(s=='atv')return '<p class="wz-q"><b>Além das aulas, você faz alguma destas atividades em '+esc(W.sem)+'?</b> Elas entram no seu calendário semanal.</p>'+
    Object.entries(ATVK).map(([k,v])=>{const a=W.atv[k];return '<div class="wz-atv'+(a.on?' on':'')+'"><label class="ck2"><input type="checkbox" data-wk="'+k+'"'+(a.on?' checked':'')+'><span><b>'+v[0]+'</b></span></label>'+(a.on?'<div class="wz-g2"><div><label>Nome ou local</label><input data-wn="'+k+'" placeholder="'+(k=='est'?'ex.: Estágio na Empresa X':k=='ic'?'ex.: IC no Laboratório Y':'ex.: Projeto de extensão Z')+'" value="'+esc(a.n)+'"></div><div><label>Horas por semana</label><input data-wh="'+k+'" type="number" min="1" max="40" value="'+esc(a.h)+'"></div></div>':'')+'</div>'}).join('');
+  if(s=='imp'){const I=W.imp,R=I.boa,B=I.bol;
+   const nB=R?Object.values(R.ob).filter(v=>v=='done').length:0,nC=R?Object.values(R.ob).filter(v=>v=='doing').length:0;
+   const bk=B?Object.keys(B.sems).filter(k=>SEMOK.test(k)).sort():[],ac=B?[...bk].reverse().map(k=>B.sems[k].acum).find(v=>v!=null):null;
+   return '<p class="wz-q"><b>Tem o seu BOA ou o Boletim em PDF?</b> Com eles eu marco a grade por você: o que já concluiu, o que está cursando e em que semestre fez cada disciplina.</p>'+
+    '<div class="wz-imp"><button type="button" class="b '+(R||B?'o':'g')+'" id="w-imp"'+(I.busy?' disabled':'')+'>'+(I.busy?'Lendo…':R||B?'Trocar ou adicionar PDF':'Escolher PDFs')+'</button><span class="mut">Baixe no SIGA o <b>BOA</b> (Boletim de Orientação Acadêmica) e o <b>Boletim</b>. Pode escolher os dois de uma vez.</span></div>'+
+    (R||B?'<ul class="wz-res">'+(R?'<li>✓ <b>BOA:</b> '+nB+' disciplina'+(nB==1?'':'s')+' concluída'+(nB==1?'':'s')+(nC?', '+nC+' cursando':'')+(R.opt.length||R.nexp.length?', '+(R.opt.length+R.nexp.length)+' optativa(s)':'')+'</li>':'')+
+     (B?'<li>✓ <b>Boletim:</b> '+bk.length+' semestre'+(bk.length==1?'':'s')+(bk.length?' ('+bk[0]+' a '+bk[bk.length-1]+')':'')+(ac!=null?' · CR acumulado '+fmt(ac):'')+'</li>':'')+'</ul>'+
+     '<p class="mut">Na próxima etapa a grade já vem marcada: confira e ajuste o que precisar.'+(B&&!R?' Só com o boletim eu marco as concluídas; as que você cursa agora, marque com "Vou cursar".':'')+(R&&!B?' Com o boletim eu também saberia o semestre e a nota de cada disciplina.':'')+'</p>':'')+
+    (I.bad&&I.bad.length?'<p class="gp-warn">Não reconheci: '+I.bad.map(esc).join(', ')+'. Use os PDFs baixados no SIGA.</p>':'')+
+    '<p class="mut">Os PDFs são lidos aqui no seu navegador e nada é enviado. Ficam as disciplinas, os semestres, as notas finais e o CR; nome, matrícula, CPF e filiação são descartados. Sem os PDFs agora? Continue e importe depois no Plano de estudos.</p>'}
   if(s=='grade')return '<p class="wz-q"><b>Marque suas disciplinas na grade.</b> Escolha "Vou cursar" para as de '+esc(W.sem)+' e "Já concluí" para as que você já fez, de qualquer período.</p>'+gradeHTML(W.G);
   const doing=Object.keys(W.G.sel).filter(c=>W.G.sel[c]=='doing'),done=Object.keys(W.G.sel).filter(c=>W.G.sel[c]=='done'),atv=Object.entries(W.atv).filter(([k,a])=>a.on);
   return '<p class="wz-q"><b>Tudo pronto!</b> Confira o resumo:</p><ul class="wz-res"><li><b>Curso:</b> '+esc(cursoNome(W.curso))+'</li><li><b>Semestre:</b> '+esc(W.sem)+(W.ing?' · entrou em '+esc(W.ing):'')+(estPer()?' · '+estPer()+'º semestre do curso':'')+'</li><li><b>Objetivo:</b> '+esc(W.obj)+(W.areas.size?' · '+[...W.areas].map(esc).join(', '):'')+'</li>'+
@@ -64,15 +74,30 @@ function openWizard(){const d=$('#cld'),me=S.me||{},a0=me.atv||{};
   q('[data-wo]',b=>b.onclick=()=>{W.obj=b.dataset.wo;paint()});q('[data-wa]',b=>b.onclick=()=>{const a=b.dataset.wa;W.areas.has(a)?W.areas.delete(a):W.areas.add(a);paint()});
   q('[data-wk]',b=>b.onchange=()=>{W.atv[b.dataset.wk].on=b.checked;paint()});q('[data-wn]',b=>b.oninput=()=>W.atv[b.dataset.wn].n=b.value);q('[data-wh]',b=>b.oninput=()=>W.atv[b.dataset.wh].h=+b.value||'');
   if(steps[i]=='grade'){W.G.sem=W.sem;gradeBind(d,W.G,paint)}
+  const wi=$('#w-imp');if(wi)wi.onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.multiple=true;inp.accept='application/pdf,.pdf';
+   inp.onchange=async()=>{const fs=[...inp.files];if(!fs.length)return;W.imp.busy=1;W.imp.bad=[];paint();
+    try{for(const f of fs){const L=await boaLines(f),R=parseBOA(L);if(R.ok&&Object.keys(R.ob).length>=10){W.imp.boa=R;continue}const B=parseBoletim(L);if(B.ok&&B.disc.length){W.imp.bol=B;continue}W.imp.bad.push(f.name)}
+     wzImpFill(W)}catch(e){W.err='Não consegui ler o PDF ('+(e.message||e)+'). Baixe de novo no SIGA e tente outra vez.'}
+    W.imp.busy=0;paint()};inp.click()};
   const wb=$('#wb');if(wb)wb.onclick=()=>{i--;paint()};
   $('#wn').onclick=()=>{if(steps[i]=='sem'){if(!SEMRX.test(W.sem)){W.err='Digite o semestre atual no formato ano.semestre, por exemplo '+semNow()+'.';return paint()}if(W.ing&&(!SEMRX.test(W.ing)||semIdx(W.ing)>semIdx(W.sem))){W.err='O semestre de entrada precisa estar no formato 2023.1 e não pode ser depois do semestre atual.';return paint()}}
    if(steps[i]=='grade'&&!Object.values(W.G.sel).includes('doing')){W.err='Marque pelo menos uma disciplina com "Vou cursar", ou volte depois pelo botão "Escolher disciplinas na grade" na aba Aulas.';if(!W.skipOk){W.skipOk=1;return paint()}}
    if(i<steps.length-1){i++;return paint()}finish()}}
  function finish(){const atv={};Object.entries(W.atv).forEach(([k,a])=>{if(a.on)atv[k]={on:true,n:a.n,h:a.h}});
   S.me={curso:W.curso,sem:W.sem,ing:W.ing,per:estPer()||W.per||'',obj:W.obj,areas:[...W.areas],atv};
-  W.G.sem=W.sem;W.G.prevSem=true;gradeApply(W.G);
+  if(W.imp&&W.imp.boa){try{boaApply(W.imp.boa,{rmOld:false})}catch(e){console.error(e)}}
+ W.G.sem=W.sem;W.G.prevSem=true;gradeApply(W.G);
+ if(W.imp&&W.imp.bol){try{bolApply(W.imp.bol,!!W.imp.boa);if(typeof hHistFix=='function')hHistFix()}catch(e){console.error(e)}}
   Object.entries(atv).forEach(([k,a])=>{const ex=S.atv.find(x=>x.k==k);if(ex){ex.n=a.n||ATVK[k][0];ex.h=a.h}else S.atv.push({id:'a'+uid()+k,k,n:a.n||ATVK[k][0],h:a.h,sl:[],sem:W.sem})});
   S.atv=S.atv.filter(x=>!x.k||atv[x.k]||x.sl.length);
   save();d.close();go('aulas');setTimeout(()=>{openSched();const sd=$('#schd');if(sd&&typeof jorStart=='function'&&!(S.jor&&S.jor.started))sd.addEventListener('close',()=>setTimeout(jorStart,250),{once:true})},300)}
  d.onclose=()=>{if(CURSO_ATUAL!=cursoK()){applyCurso(cursoK());if(typeof render=='function')render()}};
  paint();d.showModal()}
+
+/* marca a grade do assistente a partir do BOA (concluídas e cursando) ou, sem ele, das aprovações do boletim */
+function wzImpFill(W){const R=W.imp.boa,B=W.imp.bol,sel={};
+ if(R){PL.forEach(x=>{if(ERG[x.c])return;const st=R.ob[x.c];if(st=='done'||st=='doing')sel[x.c]=st});
+  [1,2,3].forEach(g=>{const x=R.er[g],slot=ERSLOT[g];if(x&&x.st!='todo'&&PM[slot])sel[slot]=x.st})}
+ else if(B){B.disc.filter(d=>d.sf=='AP').forEach(d=>{const t=bolTarget(d.c);if(t&&PM[t])sel[t]='done'})}
+ if(Object.keys(sel).length)W.G.sel=sel;
+ if(B&&B.ing&&!SEMRX.test(W.ing||''))W.ing=B.ing}
