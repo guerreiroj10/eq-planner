@@ -29,12 +29,15 @@ function hSems(){const s=new Set(nSems());const cur=hCur();if(cur)s.add(cur);
 function hSel(){const v=S.hSem;if(v==H_ALL)return H_ALL;return v&&hSems().includes(v)?v:hCur()}
 function hCourses(k){const L=nAll().filter(c=>hSemC(c)==k);return L.filter((c,i)=>L.findIndex(x=>x.id==c.id)==i)}
 /* disciplinas do período sem registro em Notas (vêm do Plano: cursadas ou concluídas naquele semestre) */
+function hCursouEm(c,k){return (S.repD||[]).some(r=>r.c==c&&r.sem==k)||(S.bolN||[]).some(b=>(b.c==c||b.t==c)&&b.sem==k)||nAll().some(x=>x.c==c&&x.sem==k&&hData(x))}
 function planCodes(k){const out=new Set,cur=hCur();
  PL.forEach(x=>{const st=stOf(x.c),code=ERG[x.c]?(S.erPick||{})[x.c]||x.c:x.c;
   if(st=='doing'&&k==cur)out.add(code);else if(st=='done'&&(S.psem||{})[x.c]==k)out.add(code)});
  (S.opt||[]).forEach(o=>{if((o.st=='doing'&&k==cur)||(o.st=='done'&&o.sem==k))out.add(o.c)});
  /* cursada em k segundo o histórico do Plano, mas sem conclusão em outro semestre (ex.: reprovou e ainda não refez) */
- if(k!=cur)(((S.hist||{})[k]||{}).codes||[]).forEach(c=>{const P=planSt(c);if(!P||(!P.sem&&P.st!='doing'))out.add(c);else if((S.repD||[]).some(r=>r.c==c&&r.sem==k))out.add(c)});
+ /* só entra com prova de que foi cursada em k: reprovação no boletim, nota do boletim ou registro de notas daquele semestre.
+    O histórico sozinho não basta: ele guarda o que estava em Cursando quando o semestre do app era k, e isso pode ter sido um semestre escolhido por engano. */
+ if(k!=cur&&!((S.crHist||{})[k]||{}).tipo)(((S.hist||{})[k]||{}).codes||[]).forEach(c=>{if(hCursouEm(c,k))out.add(c)});
  return out}
 function hMissing(k){if(k==H_SR)return[];const have=new Set(hCourses(k).map(c=>c.c));return [...planCodes(k)].filter(c=>!have.has(c)&&(PM[c]||OPM[c]||(S.opt||[]).some(o=>o.c==c)))}
 /* disciplinas do semestre atual segundo o Plano (para CR previsto, alertas do Início e contexto da IA) */
@@ -149,3 +152,11 @@ function hRepair(){if(!Array.isArray(S.arch)||!S.arch.length)return false;const 
   return true});
  if(Object.keys(remap).length)(S.tasks||[]).concat(S.notes||[]).forEach(t=>{if(remap[t.c])t.c=remap[t.c]});
  return mudou||S.arch.length!=before}
+
+/* Limpa do histórico de semestres o que o boletim desmente: em período de intercâmbio/trancamento não há disciplina cursada;
+   nos demais períodos cobertos pelo boletim fica só o que ele confirma (concluída, reprovada ou com nota naquele semestre). */
+function hHistFix(){const H=S.hist||{},CH=S.crHist||{},cur=hCur();let mudou=false;
+ Object.keys(H).forEach(k=>{if(k==cur||!CH[k]||!Array.isArray((H[k]||{}).codes))return;
+  const ok=c=>{if(CH[k].tipo)return false;if((S.psem||{})[c]==k)return true;const P=planSt(c);if(P&&P.st=='done'&&P.sem==k)return true;return hCursouEm(c,k)};
+  const L=H[k].codes.filter(ok);if(L.length!=H[k].codes.length){H[k].codes=L;mudou=true}});
+ return mudou}
